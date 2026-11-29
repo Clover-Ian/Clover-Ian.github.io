@@ -38,7 +38,10 @@
     try {
       // 一次激活、绑定账号；重复提交只会返回当前状态
       const { data, error } = await c.rpc('activate_site_license', { p_key: key });
-      if (error) return { pro: false, status: 'error' };
+      if (error) {
+        console.warn('[license] activation failed:', error.message);
+        return { pro: false, status: 'error', message: error.message };
+      }
 
       const status = data?.status ?? 'unknown';
       const pro = status === 'active';
@@ -52,9 +55,11 @@
       };
 
       writeState(payload);
+      console.info('[license] activation:', status, data);
       return payload;
-    } catch {
-      return { pro: false, status: 'error' };
+    } catch (error) {
+      console.warn('[license] activation crashed:', error);
+      return { pro: false, status: 'error', message: String(error?.message || error) };
     }
   }
 

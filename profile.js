@@ -880,7 +880,9 @@
       'wrong-product': 'That key was not issued for the website.',
       signin: 'Please sign in again.',
     };
-    status('license', messages[result.status] || 'This key could not be activated.', false);
+    const reason = messages[result.status]
+      || (result.message ? `Activation failed: ${result.message}` : 'This key could not be activated.');
+    status('license', reason, false);
   });
 
   document.querySelector('[data-license-remove]')?.addEventListener('click', async () => {
