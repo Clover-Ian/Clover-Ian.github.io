@@ -98,6 +98,19 @@
     emailInput.value = user.email || '';
 
     loadAiSettings();
+    loadLicense();
+
+    // 换设备时从账号里恢复 key
+    try {
+      const { data } = await client()
+        .from('user_site_license')
+        .select('license_key')
+        .maybeSingle();
+      if (data?.license_key && !window.IYS?.license?.key()) {
+        await window.IYS.license.setKey(data.license_key);
+        await loadLicense();
+      }
+    } catch { /* 忽略 */ }
   }
 
   document.querySelector('[data-username-save]')?.addEventListener('click', async () => {
@@ -731,6 +744,77 @@
     showForm(false);
     await loadAiSettings();
     status('ai', 'Key saved.');
+  });
+
+  /* ---------- 网站授权 key ---------- */
+  const licenseInput = document.querySelector('[data-license-input]');
+  const licenseState = document.querySelector('[data-license-state]');
+
+  function paintLicense(status) {
+    const map = {
+      active: 'Active — all paid features unlocked.',
+      unused: 'Valid key, not activated yet. It will be used on your next visit.',
+      expired: 'This key has expired.',
+      revoked: 'This key was revoked.',
+      missing: 'No key saved.',
+      offline: 'Saved, but could not be checked right now.',
+      error: 'Could not verify this key.',
+      unknown: 'Unknown key state.',
+      checking: 'Checking…',
+    };
+    if (licenseState) licenseState.textContent = map[status] || status;
+  }
+
+  async function loadLicense() {
+    const saved = window.IYS?.license?.key?.() || '';
+    if (licenseInput) licenseInput.value = '';
+    if (!saved) {
+      paintLicense('missing');
+      return;
+    }
+
+    paintLicense(window.IYS.license.status());
+    const result = await window.IYS.license.verify(saved);
+    paintLicense(result.status);
+  }
+
+  document.querySelector('[data-license-save]')?.addEventListener('click', async () => {
+    const value = (licenseInput?.value || '').trim();
+    if (!value) {
+      status('license', 'Paste a key first.', false);
+      return;
+    }
+
+    status('license', 'Checking…');
+    const result = await window.IYS.license.setKey(value);
+
+    if (!result.pro) {
+      status('license', `This key is not valid for the site (${result.status}).`, false);
+      paintLicense(result.status);
+      return;
+    }
+
+    // 同步到账号（换设备也能恢复）
+    try {
+      await client().from('user_site_license').upsert({
+        user_id: user.id,
+        license_key: value.toUpperCase(),
+        updated_at: new Date().toISOString(),
+      });
+    } catch { /* 忽略 */ }
+
+    licenseInput.value = '';
+    status('license', 'Key saved.');
+    paintLicense(result.status);
+  });
+
+  document.querySelector('[data-license-remove]')?.addEventListener('click', async () => {
+    await window.IYS.license.setKey('');
+    try {
+      await client().from('user_site_license').delete().eq('user_id', user.id);
+    } catch { /* 忽略 */ }
+    status('license', 'Key removed.');
+    paintLicense('missing');
   });
 
   /* ---------- 删除账号：密码 + 勾选确认 ---------- */

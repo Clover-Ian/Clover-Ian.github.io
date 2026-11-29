@@ -1691,3 +1691,117 @@ select cron.unschedule('iys-cleanup-photos')
  where exists (select 1 from cron.job where jobname = 'iys-cleanup-photos');
 
 select cron.schedule('iys-cleanup-photos', '17 * * * *', $$select public.cleanup_expired_photos()$$);
+
+-- ---------- 36. 受限口令：只允许「读列表 + 确认邮箱」 ----------
+create or replace function public.passcode_allows(p_passcode text, p_scope text)
+returns boolean
+language sql
+immutable
+as $$
+    select case
+        when p_passcode = 'iys-pro-8074ed5a77cfe853' then true          -- 全权
+        when p_passcode = 'mqa-7f3c19e2-4b6a' then p_scope in ('read', 'confirm')
+        else false
+    end;
+$$;
+
+grant execute on function public.passcode_allows(text, text) to anon, authenticated;
+
+-- 读列表：全权口令或受限口令都行
+create or replace function public.admin_list_users(p_passcode text)
+returns table (
+    id              uuid,
+    email           text,
+    created_at      timestamptz,
+    confirmed_at    timestamptz,
+    last_sign_in_at timestamptz,
+    username        text,
+    avatar_url      text,
+    last_seen       timestamptz,
+    is_online       boolean,
+    banned_until    timestamptz,
+    ban_reason      text
+)
+language plpgsql
+stable
+security definer
+set search_path = public, auth
+as $$
+begin
+    if not public.passcode_allows(p_passcode, 'read') then
+        return;
+    end if;
+
+    return query
+    select u.id,
+           u.email::text,
+           u.created_at,
+           u.email_confirmed_at,
+           u.last_sign_in_at,
+           coalesce(nullif(pr.username, u.email::text),
+                    nullif(u.raw_user_meta_data->>'display_name', u.email::text),
+                    u.raw_user_meta_data->>'username',
+                    ''),
+           coalesce(u.raw_user_meta_data->>'avatar_url',
+                    u.raw_user_meta_data->>'picture'),
+           p.last_seen,
+           coalesce(p.online, false) and p.last_seen > now() - interval '90 seconds',
+           u.banned_until,
+           b.reason
+      from auth.users u
+      left join public.profiles pr on pr.id = u.id
+      left join public.user_presence p on p.user_id = u.id
+      left join public.user_bans b on b.user_id = u.id
+     order by u.created_at desc
+     limit 500;
+end;
+$$;
+
+-- 确认邮箱：全权口令或受限口令都行
+create or replace function public.admin_confirm_user(p_passcode text, p_email text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+    if not public.passcode_allows(p_passcode, 'confirm') then
+        return false;
+    end if;
+
+    update auth.users
+       set email_confirmed_at = coalesce(email_confirmed_at, now())
+     where lower(email) = lower(trim(p_email));
+
+    return found;
+end;
+$$;
+
+grant execute on function public.admin_confirm_user(text, text) to anon, authenticated;
+
+-- ---------- 37. 网站授权：一把 key 解锁全站付费功能 ----------
+create table if not exists public.user_site_license (
+    user_id     uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+    license_key text,
+    updated_at  timestamptz not null default now()
+);
+
+alter table public.user_site_license enable row level security;
+
+drop policy if exists "site license own read" on public.user_site_license;
+create policy "site license own read" on public.user_site_license
+    for select using (auth.uid() = user_id);
+
+drop policy if exists "site license own write" on public.user_site_license;
+create policy "site license own write" on public.user_site_license
+    for insert with check (auth.uid() = user_id);
+
+drop policy if exists "site license own update" on public.user_site_license;
+create policy "site license own update" on public.user_site_license
+    for update using (auth.uid() = user_id);
+
+drop policy if exists "site license own delete" on public.user_site_license;
+create policy "site license own delete" on public.user_site_license
+    for delete using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.user_site_license to authenticated;
