@@ -5618,3 +5618,8 @@ body.theme-dark .tool-field input[type="number"] {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.ai-key-badge.is-queued {
+    background: rgb(0 102 204 / 10%);
+    color: var(--blue);
+}

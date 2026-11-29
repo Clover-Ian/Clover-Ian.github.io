@@ -816,17 +816,44 @@
       key.textContent = maskKey(row.key);
 
       const badge = document.createElement('span');
-      badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : 'is-off');
-      badge.textContent = row.active ? 'Pro' : 'Expired';
+      badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : (row.queued ? 'is-queued' : 'is-off'));
+      badge.textContent = row.active ? 'Pro' : (row.queued ? 'Queued' : 'Expired');
 
       const left = document.createElement('span');
       left.className = 'ai-key-note';
       left.dataset.licenseRemaining = '';
-      left.textContent = remainingText(row.expires_at, row.active);
+      left.textContent = row.queued
+        ? `Starts in ${remainingText(row.starts_at, true)}`
+        : remainingText(row.expires_at, row.active);
 
       const actions = document.createElement('span');
       actions.className = 'ai-key-actions';
 
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ai-key-delete';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', async () => {
+        const ok = await askConfirm(
+          'Remove this key?',
+          'The key is cancelled permanently — it cannot be activated again by anyone.',
+          'Remove',
+        );
+        if (!ok) return;
+
+        try {
+          await client()
+            .from('site_license_activations')
+            .delete()
+            .eq('license_key', row.key);
+        } catch { /* 忽略 */ }
+
+        status('license', 'Key removed and cancelled.');
+        await window.IYS.license.loadAll();
+        paintLicense();
+      });
+
+      actions.append(remove);
       line.append(key, badge, left, actions);
       licenseRows?.append(line);
     });
@@ -898,6 +925,7 @@
 
     const messages = {
       taken: 'This key is already activated on another account.',
+      used: 'This key was already used and cannot be activated again.',
       expired: 'This key has expired.',
       'not-found': 'This key is not in the IYS database.',
       revoked: 'This key was revoked.',

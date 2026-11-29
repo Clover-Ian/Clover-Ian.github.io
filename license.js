@@ -71,19 +71,25 @@
     try {
       const { data, error } = await c
         .from('site_license_activations')
-        .select('license_key, activated_at, expires_at')
+        .select('license_key, starts_at, activated_at, expires_at')
         .order('activated_at', { ascending: false });
 
       if (error || !Array.isArray(data)) return [];
 
       const now = Date.now();
       const rows = data.map((row) => {
+        const starts = row.starts_at ? new Date(row.starts_at).getTime() : new Date(row.activated_at).getTime();
         const expires = row.expires_at ? new Date(row.expires_at).getTime() : null;
+        const notStarted = starts > now;
+        const expired = expires !== null && expires <= now;
         return {
           key: row.license_key,
+          starts_at: row.starts_at,
           activated_at: row.activated_at,
           expires_at: row.expires_at,
-          active: expires === null || expires > now,
+          queued: notStarted && !expired,
+          active: !notStarted && !expired,
+          expired,
         };
       });
 
