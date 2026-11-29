@@ -36,19 +36,23 @@
     if (!c) return { pro: false, status: 'offline' };
 
     try {
-      const { data, error } = await c.rpc('key_status', { p_candidate: key, p_app: APP });
+      // 一次激活、绑定账号；重复提交只会返回当前状态
+      const { data, error } = await c.rpc('activate_site_license', { p_key: key });
       if (error) return { pro: false, status: 'error' };
 
-      const row = Array.isArray(data) ? data[0] : data;
-      if (!row) {
-        writeState({ pro: false, status: 'not-found', key });
-        return { pro: false, status: 'not-found' };
-      }
-      const status = row?.st ?? row?.status ?? 'unknown';
-      const pro = status === 'active' || status === 'unused';
+      const status = data?.status ?? 'unknown';
+      const pro = status === 'active';
+      const payload = {
+        pro,
+        status,
+        key,
+        expires_at: data?.expires_at ?? null,
+        activated_at: data?.activated_at ?? null,
+        days: data?.days ?? null,
+      };
 
-      writeState({ pro, status, key });
-      return { pro, status };
+      writeState(payload);
+      return payload;
     } catch {
       return { pro: false, status: 'error' };
     }

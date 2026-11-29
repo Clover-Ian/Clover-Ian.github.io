@@ -7,13 +7,13 @@
     <title>IYS Account</title>
     <link rel="icon" type="image/png" href="IYS.png">
     <link rel="apple-touch-icon" href="IYS.png">
-    <link rel="stylesheet" href="style.css?v=20261129p">
+    <link rel="stylesheet" href="style.css?v=20261129q">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
-    <script src="license.js?v=20261129b" defer></script>
+    <script src="license.js?v=20261129c" defer></script>
     <script src="account-nav.js?v=20261127r" defer></script>
     <script src="messages.js?v=20261116e" defer></script>
-    <script src="profile.js?v=20261129i" defer></script>
+    <script src="profile.js?v=20261129j" defer></script>
     <script src="ai-assistant.js?v=20261130i" defer></script>
 </head>
 <body class="corner-background profile-page">
@@ -187,17 +187,38 @@
                         Pick a plan, then paste the key you receive after payment.
                     </p>
 
+                    <div class="ai-key-table" data-license-table hidden>
+                        <div class="ai-key-row ai-key-head">
+                            <span>Key</span>
+                            <span>Status</span>
+                            <span>Remaining</span>
+                            <span></span>
+                        </div>
+                        <div class="ai-key-row" data-license-row>
+                            <span class="ai-key-value" data-license-key></span>
+                            <span class="ai-key-badge" data-license-badge></span>
+                            <span class="ai-key-note" data-license-remaining></span>
+                            <span class="ai-key-actions">
+                                <button type="button" class="ai-key-delete" data-license-remove>Remove</button>
+                            </span>
+                        </div>
+                    </div>
+
+                    <p class="profile-note" data-license-empty>
+                        No licence yet — enter a key below to unlock Pro.
+                    </p>
+
                     <label class="profile-label" for="license-input">Key</label>
                     <input id="license-input" type="text" data-license-input
-                           placeholder="IYS-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" autocomplete="off">
+                           placeholder="IYS-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+                           autocomplete="off">
 
                     <div class="avatar-actions" style="margin-top:16px">
-                        <button type="button" class="profile-button" data-license-save>Save key</button>
-                        <button type="button" class="profile-button profile-button--ghost" data-license-remove>Remove</button>
+                        <button type="button" class="profile-button" data-license-save>Activate key</button>
                     </div>
 
                     <p class="profile-status" data-status="license"></p>
-                    <p class="profile-note" data-license-state style="margin-top:10px">No key saved.</p>
+                    <p class="profile-note" data-license-state style="margin-top:10px"></p>
                 </section>
 
                 <section class="profile-panel" data-panel="danger">

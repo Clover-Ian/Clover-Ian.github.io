@@ -1805,3 +1805,96 @@ create policy "site license own delete" on public.user_site_license
     for delete using (auth.uid() = user_id);
 
 grant select, insert, update, delete on public.user_site_license to authenticated;
+
+-- ---------- 38. 网站 key：一次激活，绑定一个账号 ----------
+create table if not exists public.site_license_activations (
+    license_key  text primary key,
+    user_id      uuid not null references auth.users (id) on delete cascade,
+    activated_at timestamptz not null default now(),
+    expires_at   timestamptz
+);
+
+alter table public.site_license_activations enable row level security;
+
+drop policy if exists "site activation own read" on public.site_license_activations;
+create policy "site activation own read" on public.site_license_activations
+    for select using (auth.uid() = user_id);
+
+grant select on public.site_license_activations to authenticated;
+
+create or replace function public.activate_site_license(p_key text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+    canonical text := upper(trim(coalesce(p_key, '')));
+    k         record;
+    a         record;
+    exp       timestamptz;
+begin
+    if auth.uid() is null then
+        return jsonb_build_object('status', 'signin');
+    end if;
+
+    select * into k from public.issued_keys i
+     where upper(i.license_key) = canonical limit 1;
+
+    if k.license_key is null then
+        return jsonb_build_object('status', 'not-found');
+    end if;
+
+    if k.revoked then
+        return jsonb_build_object('status', 'revoked');
+    end if;
+
+    -- 必须是为网站发的 key
+    if not ('clover-ian.github.io' = any(k.products)) then
+        return jsonb_build_object('status', 'wrong-product');
+    end if;
+
+    select * into a from public.site_license_activations s
+     where s.license_key = canonical limit 1;
+
+    if a.user_id is not null then
+        if a.user_id <> auth.uid() then
+            return jsonb_build_object('status', 'taken');
+        end if;
+
+        if a.expires_at is not null and a.expires_at < now() then
+            return jsonb_build_object('status', 'expired', 'expires_at', a.expires_at);
+        end if;
+
+        return jsonb_build_object(
+            'status', 'active',
+            'expires_at', a.expires_at,
+            'activated_at', a.activated_at,
+            'days', k.days);
+    end if;
+
+    exp := case when k.days = 0 then null
+                else now() + make_interval(days => k.days) end;
+
+    insert into public.site_license_activations (license_key, user_id, expires_at)
+    values (canonical, auth.uid(), exp);
+
+    insert into public.license_activations (license_key, user_id, product)
+    values (canonical, auth.uid(), 'clover-ian.github.io')
+    on conflict (license_key, product) do nothing;
+
+    insert into public.user_site_license (user_id, license_key, updated_at)
+    values (auth.uid(), canonical, now())
+    on conflict (user_id) do update
+        set license_key = excluded.license_key,
+            updated_at  = excluded.updated_at;
+
+    return jsonb_build_object(
+        'status', 'active',
+        'expires_at', exp,
+        'activated_at', now(),
+        'days', k.days);
+end;
+$$;
+
+grant execute on function public.activate_site_license(text) to authenticated;

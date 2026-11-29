@@ -748,8 +748,94 @@
 
   /* ---------- 网站授权 key ---------- */
   const licenseInput = document.querySelector('[data-license-input]');
+  const licenseState = document.querySelector('[data-license-state]');
+  const licenseTable = document.querySelector('[data-license-table]');
+  const licenseRowKey = document.querySelector('[data-license-key]');
+  const licenseBadge = document.querySelector('[data-license-badge]');
+  const licenseRemaining = document.querySelector('[data-license-remaining]');
+  const licenseEmpty = document.querySelector('[data-license-empty]');
+
   const planNote = document.querySelector('[data-plan-note]');
   let chosenPlan = localStorage.getItem('iys.plan') || '';
+
+  function maskKey(key) {
+    if (!key) return '';
+    const head = key.slice(0, 9);
+    const rest = Math.max(0, key.length - head.length);
+    return head + '•'.repeat(rest);
+  }
+
+  function remainingText(state) {
+    if (!state) return '—';
+    if (!state.expires_at) return state.pro ? 'Never expires' : '—';
+
+    const left = new Date(state.expires_at).getTime() - Date.now();
+    if (left <= 0) return 'Expired';
+
+    const days = Math.floor(left / 86400000);
+    const hours = Math.floor((left % 86400000) / 3600000);
+    return days > 0 ? `${days} days` : `${hours} hours`;
+  }
+
+  function paintLicense() {
+    const state = window.IYS?.license?.state?.();
+    const key = window.IYS?.license?.key?.() || '';
+    const status = state?.status || (key ? 'checking' : 'missing');
+
+    if (!key) {
+      if (licenseTable) licenseTable.hidden = true;
+      if (licenseEmpty) licenseEmpty.hidden = false;
+      if (licenseState) licenseState.textContent = '';
+      return;
+    }
+
+    if (licenseTable) licenseTable.hidden = false;
+    if (licenseEmpty) licenseEmpty.hidden = true;
+
+    if (licenseRowKey) licenseRowKey.textContent = maskKey(key);
+
+    if (licenseBadge) {
+      licenseBadge.textContent = state?.pro ? 'Pro' : (status === 'expired' ? 'Expired' : 'Inactive');
+      licenseBadge.className = 'ai-key-badge ' + (state?.pro ? 'is-on' : 'is-off');
+    }
+
+    if (licenseRemaining) {
+      licenseRemaining.textContent = state?.pro || status === 'expired'
+        ? remainingText(state)
+        : '—';
+    }
+
+    if (licenseState) {
+      const map = {
+        active: 'Pro is active on this account.',
+        expired: 'This key has expired — renew to unlock Pro again.',
+        taken: 'This key is already activated on another account.',
+        'not-found': 'This key is not in the IYS database — check for typos.',
+        revoked: 'This key was revoked.',
+        'wrong-product': 'This key was not issued for the website.',
+        singin: 'Sign in first.',
+        signin: 'Sign in first.',
+        missing: '',
+        error: 'Could not reach the licence server.',
+      };
+      licenseState.textContent = map[status] ?? '';
+    }
+  }
+
+  async function loadLicense() {
+    if (licenseInput) licenseInput.value = '';
+
+    const saved = window.IYS?.license?.key?.() || '';
+    if (!saved) {
+      paintLicense();
+      return;
+    }
+
+    paintLicense();
+    const result = await window.IYS.license.verify(saved);
+    paintLicense();
+    if (result.pro) status('license', 'Pro is active on this account.');
+  }
 
   document.querySelectorAll('[data-plan]').forEach((card) => {
     if (card.dataset.plan === chosenPlan) card.classList.add('is-selected');
@@ -768,36 +854,6 @@
       }
     });
   });
-  const licenseState = document.querySelector('[data-license-state]');
-
-  function paintLicense(status) {
-    const map = {
-      active: 'Active — all paid features unlocked.',
-      unused: 'Valid key, not activated yet. It will be used on your next visit.',
-      expired: 'This key has expired.',
-      revoked: 'This key was revoked.',
-      missing: 'No key saved.',
-      offline: 'Saved, but could not be checked right now.',
-      error: 'Could not verify this key.',
-      unknown: 'Unknown key state.',
-      'not-found': 'This key is not in the IYS database — generate it again in IYS Pro.',
-      checking: 'Checking…',
-    };
-    if (licenseState) licenseState.textContent = map[status] || status;
-  }
-
-  async function loadLicense() {
-    const saved = window.IYS?.license?.key?.() || '';
-    if (licenseInput) licenseInput.value = '';
-    if (!saved) {
-      paintLicense('missing');
-      return;
-    }
-
-    paintLicense(window.IYS.license.status());
-    const result = await window.IYS.license.verify(saved);
-    paintLicense(result.status);
-  }
 
   document.querySelector('[data-license-save]')?.addEventListener('click', async () => {
     const value = (licenseInput?.value || '').trim();
@@ -806,36 +862,43 @@
       return;
     }
 
-    status('license', 'Checking…');
+    status('license', 'Activating…');
     const result = await window.IYS.license.setKey(value);
+    paintLicense();
 
-    if (!result.pro) {
-      status('license', `This key is not valid for the site (${result.status}).`, false);
-      paintLicense(result.status);
+    if (result.pro) {
+      licenseInput.value = '';
+      status('license', 'Key activated.');
       return;
     }
 
-    // 同步到账号（换设备也能恢复）
-    try {
-      await client().from('user_site_license').upsert({
-        user_id: user.id,
-        license_key: value.toUpperCase(),
-        updated_at: new Date().toISOString(),
-      });
-    } catch { /* 忽略 */ }
-
-    licenseInput.value = '';
-    status('license', 'Key saved.');
-    paintLicense(result.status);
+    const messages = {
+      taken: 'This key is already activated on another account.',
+      expired: 'This key has expired.',
+      'not-found': 'This key is not in the IYS database.',
+      revoked: 'This key was revoked.',
+      'wrong-product': 'That key was not issued for the website.',
+      signin: 'Please sign in again.',
+    };
+    status('license', messages[result.status] || 'This key could not be activated.', false);
   });
 
   document.querySelector('[data-license-remove]')?.addEventListener('click', async () => {
-    await window.IYS.license.setKey('');
+    const ok = await askConfirm(
+      'Remove this licence?',
+      'Pro features will stop working on this account until you activate a key again. The key itself stays bound to your account.',
+      'Remove',
+    );
+    if (!ok) return;
+
+    // 只清本地显示；数据库里的激活记录保留，防止把 key 腾出来给别人用
     try {
-      await client().from('user_site_license').delete().eq('user_id', user.id);
+      localStorage.removeItem('iys.site.license');
+      localStorage.removeItem('iys.site.license.state');
     } catch { /* 忽略 */ }
-    status('license', 'Key removed.');
-    paintLicense('missing');
+
+    status('license', 'Licence removed from this device.');
+    paintLicense();
   });
 
   /* ---------- 删除账号：密码 + 勾选确认 ---------- */
