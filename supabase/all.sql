@@ -188,7 +188,8 @@ returns table (
     avatar_url   text,
     note         text,
     days         int,
-    expires_at   timestamptz
+    expires_at   timestamptz,
+    starts_at    timestamptz
 )
 language plpgsql
 stable
@@ -214,10 +215,15 @@ begin
                     u.raw_user_meta_data->>'picture'),
            coalesce(n.note, ''),
            k.days,
-           case when k.days is null then null
-                when k.days = 0 then null
-                else a.activated_at + make_interval(days => k.days) end
+           coalesce(sl.expires_at,
+                    case when k.days is null then null
+                         when k.days = 0 then null
+                         else a.activated_at + make_interval(days => k.days) end),
+           coalesce(sl.starts_at, a.activated_at)
       from public.license_activations a
+      left join public.site_license_activations sl
+             on sl.license_key = a.license_key
+            and a.product = 'clover-ian.github.io'
       join auth.users u on u.id = a.user_id
       left join public.profiles pr on pr.id = a.user_id
       left join public.key_notes n on n.license_key = a.license_key
