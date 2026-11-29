@@ -66,9 +66,8 @@
           ['IYS QR Code', 'IYS QR Code.html'],
           ['IYS Photo URL', 'IYS Photo URL.html'],
         ] },
-        { heading: 'Pro', links: [
+        { heading: 'Pro (included)', links: [
           ['Photo URL Pro', 'IYS Pro.html#developer'],
-          ['IYS AI Pro', 'IYS Pro.html#developer'],
         ] },
       ],
     },
