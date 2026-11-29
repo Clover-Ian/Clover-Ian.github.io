@@ -5661,3 +5661,94 @@ body.theme-dark .tool-field input[type="number"] {
     background: rgb(192 39 29 / 18%);
     color: #a8201a;
 }
+
+/* IYS Pro 页面 */
+.pro-plan-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 22px 0 30px;
+}
+
+.pro-plan {
+    padding: 20px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.pro-plan--best {
+    border-color: rgb(0 102 204 / 45%);
+    background: linear-gradient(135deg, #FFE7FF 0%, #F4EFFF 45%, #DCF1FF 100%);
+}
+
+.pro-plan-name {
+    margin: 0;
+    font-size: 11px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pro-plan-price {
+    margin: 6px 0 4px;
+    font-family: "Iowan Old Style", Georgia, serif;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.pro-plan-note {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.pro-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+    margin-bottom: 26px;
+}
+
+.pro-features h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+}
+
+.pro-features ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 13.5px;
+    line-height: 1.65;
+}
+
+.pro-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.pro-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+}
+
+.pro-row h3 {
+    margin: 0 0 4px;
+    font-size: 14.5px;
+}
+
+.pro-row p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}

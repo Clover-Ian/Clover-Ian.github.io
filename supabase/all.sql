@@ -213,7 +213,7 @@ begin
                     '—'),
            coalesce(u.raw_user_meta_data->>'avatar_url',
                     u.raw_user_meta_data->>'picture'),
-           coalesce(n.note, ''),
+           coalesce(nullif(n.note, ''), k.note, ''),
            k.days,
            coalesce(sl.expires_at,
                     case when k.days is null then null

@@ -17,6 +17,23 @@
         ] },
       ],
     },
+    pro: {
+      title: 'Pro',
+      columns: [
+        { heading: 'clover-ian.github.io', links: [
+          ['IYS Pro — website', 'IYS Pro.html#website'],
+          ['Activate a key', 'IYS Account Profile.html?tab=license'],
+        ] },
+        { heading: 'Software', links: [
+          ['IYS Archiver Pro', 'IYS Archiver Pro.html'],
+          ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html'],
+        ] },
+        { heading: 'Developer', links: [
+          ['Photo URL Pro', 'IYS Pro.html#developer'],
+          ['IYS AI Pro', 'IYS Pro.html#developer'],
+        ] },
+      ],
+    },
     software: {
       title: 'Software',
       columns: [
@@ -49,6 +66,10 @@
           ['IYS QR Code', 'IYS QR Code.html'],
           ['IYS Photo URL', 'IYS Photo URL.html'],
         ] },
+        { heading: 'Pro', links: [
+          ['Photo URL Pro', 'IYS Pro.html#developer'],
+          ['IYS AI Pro', 'IYS Pro.html#developer'],
+        ] },
       ],
     },
     website: {
@@ -66,6 +87,7 @@
     if (!link) return null;
     const href = link.getAttribute('href') ?? '';
     if (href === 'IYM.html') return 'iym';
+    if (href === 'IYS Pro.html') return 'pro';
     if (href === 'IYS Software.html') return 'software';
     if (href === 'IYS Studio.html') return 'studio';
     if (href === 'IYS Website.html') return 'website';
