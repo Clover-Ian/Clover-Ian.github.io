@@ -878,10 +878,19 @@
 
     status('license', 'Activating…');
     const result = await window.IYS.license.setKey(value);
-    await window.IYS.license.loadAll();
-    paintLicense();
 
-    if (result.pro) {
+    if (!result.pro) {
+      // 没激活成功：不要把 key 留在表格里
+      try {
+        localStorage.removeItem('iys.site.license');
+        localStorage.removeItem('iys.site.license.state');
+      } catch { /* 忽略 */ }
+      if (licenseTable) licenseTable.hidden = true;
+      if (licenseEmpty) licenseEmpty.hidden = false;
+      if (licenseState) licenseState.textContent = '';
+    } else {
+      await window.IYS.license.loadAll();
+      paintLicense();
       licenseInput.value = '';
       status('license', 'Key activated.');
       return;
