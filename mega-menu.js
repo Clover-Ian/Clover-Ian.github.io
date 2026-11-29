@@ -21,14 +21,14 @@
       title: 'Pro',
       columns: [
         { heading: 'clover-ian.github.io', links: [
-          ['IYS Pro — website', 'IYS Pro.html#website'],
+          ['Website & Developer Pro', 'IYS Pro.html#website'],
           ['Activate a key', 'IYS Account Profile.html?tab=license'],
         ] },
         { heading: 'Software', links: [
           ['IYS Archiver Pro', 'IYS Archiver Pro.html'],
           ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html'],
         ] },
-        { heading: 'Developer', links: [
+        { heading: 'Developer (included)', links: [
           ['Photo URL Pro', 'IYS Pro.html#developer'],
           ['IYS AI Pro', 'IYS Pro.html#developer'],
         ] },
