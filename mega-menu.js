@@ -22,6 +22,7 @@
       columns: [
         { heading: 'clover-ian.github.io', links: [
           ['Website & Developer Pro', 'IYS Pro.html#website'],
+          ['IYS AI Pro', 'IYS Pro.html#ai'],
           ['Activate a key', 'IYS Account Profile.html?tab=license'],
         ] },
         { heading: 'Software', links: [
@@ -30,7 +31,6 @@
         ] },
         { heading: 'Developer (included)', links: [
           ['Photo URL Pro', 'IYS Pro.html#developer'],
-          ['IYS AI Pro', 'IYS Pro.html#developer'],
         ] },
       ],
     },
