@@ -152,7 +152,7 @@
     inbox.textContent = 'Inbox';
 
     const settings = document.createElement('a');
-    settings.href = 'IYS Account Profile.html';
+    settings.href = 'IYS Account Profile.html?v=20261129';
     settings.className = 'account-menu-profile';
     settings.textContent = 'Settings';
 
