@@ -24,7 +24,7 @@
       title: 'Pro',
       columns: [
         { heading: 'clover-ian.github.io', links: [
-          ['Website & Developer Pro', 'IYS Pro.html#website'],
+          ['Website Pro', 'IYS Pro.html#website'],
           ['IYS AI Pro', 'IYS Pro.html#ai'],
           ['Activate a key', 'IYS Account Profile.html?tab=license'],
         ] },
@@ -69,7 +69,7 @@
           ['IYS QR Code', 'IYS QR Code.html'],
           ['IYS Photo URL', 'IYS Photo URL.html'],
         ] },
-        { heading: 'Pro (included)', links: [
+        { heading: 'Developer', links: [
           ['Photo URL Pro', 'IYS Pro.html#developer'],
         ] },
       ],
