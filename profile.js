@@ -760,6 +760,7 @@
       offline: 'Saved, but could not be checked right now.',
       error: 'Could not verify this key.',
       unknown: 'Unknown key state.',
+      'not-found': 'This key is not in the IYS database — generate it again in IYS Pro.',
       checking: 'Checking…',
     };
     if (licenseState) licenseState.textContent = map[status] || status;

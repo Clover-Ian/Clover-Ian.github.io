@@ -40,6 +40,10 @@
       if (error) return { pro: false, status: 'error' };
 
       const row = Array.isArray(data) ? data[0] : data;
+      if (!row) {
+        writeState({ pro: false, status: 'not-found', key });
+        return { pro: false, status: 'not-found' };
+      }
       const status = row?.st ?? row?.status ?? 'unknown';
       const pro = status === 'active' || status === 'unused';
 
