@@ -12,7 +12,7 @@
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261129a" defer></script>
     <script src="account-nav.js?v=20261127q" defer></script>
-    <script src="photo-url.js?v=20261129c" defer></script>
+    <script src="photo-url.js?v=20261129d" defer></script>
     <script src="ai-assistant.js?v=20261130i" defer></script>
 </head>
 <body class="theme-dark">
@@ -38,6 +38,11 @@
                     <span class="tool-note">or click to choose — PNG, JPEG, WebP, HEIC</span>
                     <input id="photo-input" type="file" accept="image/*" hidden>
                 </div>
+
+                <p class="tool-note" id="photo-pro-note" hidden style="margin-top:12px;color:#9a9aa4">
+                    “Never” and custom days are part of IYS Pro — paste your site key in
+                    <a href="IYS Account Profile.html">Settings → License</a>.
+                </p>
 
                 <div class="tool-row" style="margin-top:18px">
                     <div class="tool-field">
@@ -70,6 +75,11 @@
                         <input id="photo-quality" type="range" min="70" max="100" value="95">
                     </div>
                 </div>
+
+                <p class="tool-note" id="photo-pro-note" hidden style="margin-top:12px;color:#9a9aa4">
+                    “Never” and custom days are part of IYS Pro — paste your site key in
+                    <a href="IYS Account Profile.html">Settings → License</a>.
+                </p>
 
                 <div class="tool-row" style="margin-top:18px">
                     <button class="tool-button" id="photo-run" disabled>Upload</button>

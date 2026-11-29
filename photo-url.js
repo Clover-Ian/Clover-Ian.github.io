@@ -32,6 +32,30 @@
   expiry.addEventListener('change', syncExpiry);
   syncExpiry();
 
+  /* ---- 付费控制：Never / Custom 需要全站授权 ---- */
+  function applyProLimits() {
+    const pro = Boolean(window.IYS?.license?.isPro());
+    Array.from(expiry.options).forEach((option) => {
+      if (option.value === 'forever' || option.value === 'custom') {
+        option.disabled = !pro;
+      }
+    });
+
+    if (!pro && (expiry.value === 'forever' || expiry.value === 'custom')) {
+      expiry.value = '7';
+      syncExpiry();
+    }
+
+    const note = document.getElementById('photo-pro-note');
+    if (note) note.hidden = pro;
+  }
+
+  applyProLimits();
+  window.addEventListener('load', () => {
+    applyProLimits();
+    window.IYS?.license?.verify?.().then(applyProLimits).catch(() => applyProLimits());
+  });
+
   function pickImage(chosen) {
     if (!chosen || !chosen.type.startsWith('image/')) {
       say('That is not an image.', true);
