@@ -63,12 +63,59 @@
     }
   }
 
+  /** 读这个账号所有已激活的 key（可能有好几把） */
+  async function loadAll() {
+    const c = client();
+    if (!c) return [];
+
+    try {
+      const { data, error } = await c
+        .from('site_license_activations')
+        .select('license_key, activated_at, expires_at')
+        .order('activated_at', { ascending: false });
+
+      if (error || !Array.isArray(data)) return [];
+
+      const now = Date.now();
+      const rows = data.map((row) => {
+        const expires = row.expires_at ? new Date(row.expires_at).getTime() : null;
+        return {
+          key: row.license_key,
+          activated_at: row.activated_at,
+          expires_at: row.expires_at,
+          active: expires === null || expires > now,
+        };
+      });
+
+      const activeRows = rows.filter((row) => row.active);
+      const best = activeRows.sort((a, b) => {
+        const av = a.expires_at ? new Date(a.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+        const bv = b.expires_at ? new Date(b.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
+        return bv - av;
+      })[0] || null;
+
+      writeState({
+        pro: activeRows.length > 0,
+        status: activeRows.length ? 'active' : (rows.length ? 'expired' : 'missing'),
+        key: best?.key ?? null,
+        expires_at: best?.expires_at ?? null,
+        rows,
+      });
+
+      return rows;
+    } catch {
+      return [];
+    }
+  }
+
   const cached = readState();
 
   window.IYS = window.IYS || {};
   window.IYS.license = {
     APP,
     key: readKey,
+    rows: () => readState()?.rows ?? [],
+    loadAll,
     state: () => readState(),
     isPro: () => Boolean(readState()?.pro),
     status: () => readState()?.status ?? (readKey() ? 'checking' : 'missing'),

@@ -750,9 +750,7 @@
   const licenseInput = document.querySelector('[data-license-input]');
   const licenseState = document.querySelector('[data-license-state]');
   const licenseTable = document.querySelector('[data-license-table]');
-  const licenseRowKey = document.querySelector('[data-license-key]');
-  const licenseBadge = document.querySelector('[data-license-badge]');
-  const licenseRemaining = document.querySelector('[data-license-remaining]');
+  const licenseRows = document.querySelector('[data-license-rows]');
   const licenseEmpty = document.querySelector('[data-license-empty]');
 
   const planNote = document.querySelector('[data-plan-note]');
@@ -777,48 +775,66 @@
     return days > 0 ? `${days} days` : `${hours} hours`;
   }
 
-  function paintLicense() {
-    const state = window.IYS?.license?.state?.();
-    const key = window.IYS?.license?.key?.() || '';
-    const status = state?.status || (key ? 'checking' : 'missing');
+  function maskKey(key) {
+    if (!key) return '';
+    const head = key.slice(0, 9);
+    return head + '*'.repeat(Math.max(0, key.length - head.length));
+  }
 
-    if (!key) {
+  function remainingText(expiresAt, active) {
+    if (!expiresAt) return active ? 'Never expires' : '—';
+
+    const left = new Date(expiresAt).getTime() - Date.now();
+    if (left <= 0) return 'Expired';
+
+    const days = Math.floor(left / 86400000);
+    const hours = Math.floor((left % 86400000) / 3600000);
+    return days > 0 ? `${days} days` : `${hours} hours`;
+  }
+
+  function paintLicense() {
+    const rows = window.IYS?.license?.rows?.() ?? [];
+    const pro = Boolean(window.IYS?.license?.isPro());
+
+    if (!rows.length) {
       if (licenseTable) licenseTable.hidden = true;
       if (licenseEmpty) licenseEmpty.hidden = false;
-      if (licenseState) licenseState.textContent = '';
       return;
     }
 
     if (licenseTable) licenseTable.hidden = false;
     if (licenseEmpty) licenseEmpty.hidden = true;
+    if (licenseRows) licenseRows.innerHTML = '';
 
-    if (licenseRowKey) licenseRowKey.textContent = maskKey(key);
+    rows.forEach((row) => {
+      const line = document.createElement('div');
+      line.className = 'ai-key-row';
 
-    if (licenseBadge) {
-      licenseBadge.textContent = state?.pro ? 'Pro' : (status === 'expired' ? 'Expired' : 'Inactive');
-      licenseBadge.className = 'ai-key-badge ' + (state?.pro ? 'is-on' : 'is-off');
-    }
+      const key = document.createElement('span');
+      key.className = 'ai-key-value';
+      key.dataset.licenseKey = '';
+      key.textContent = maskKey(row.key);
 
-    if (licenseRemaining) {
-      licenseRemaining.textContent = state?.pro || status === 'expired'
-        ? remainingText(state)
-        : '—';
-    }
+      const badge = document.createElement('span');
+      badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : 'is-off');
+      badge.textContent = row.active ? 'Pro' : 'Expired';
+
+      const left = document.createElement('span');
+      left.className = 'ai-key-note';
+      left.dataset.licenseRemaining = '';
+      left.textContent = remainingText(row.expires_at, row.active);
+
+      const actions = document.createElement('span');
+      actions.className = 'ai-key-actions';
+
+      line.append(key, badge, left, actions);
+      licenseRows?.append(line);
+    });
 
     if (licenseState) {
-      const map = {
-        active: 'Pro is active on this account.',
-        expired: 'This key has expired — renew to unlock Pro again.',
-        taken: 'This key is already activated on another account.',
-        'not-found': 'This key is not in the IYS database — check for typos.',
-        revoked: 'This key was revoked.',
-        'wrong-product': 'This key was not issued for the website.',
-        singin: 'Sign in first.',
-        signin: 'Sign in first.',
-        missing: '',
-        error: 'Could not reach the licence server.',
-      };
-      licenseState.textContent = map[status] ?? '';
+      licenseState.textContent = pro
+        ? `${rows.filter((row) => row.active).length} active key(s) — Pro is on.`
+        : 'No active key — Pro features are locked.';
     }
   }
 
@@ -826,15 +842,13 @@
     if (licenseInput) licenseInput.value = '';
 
     const saved = window.IYS?.license?.key?.() || '';
-    if (!saved) {
+    if (!saved && !(window.IYS?.license?.rows?.()?.length)) {
       paintLicense();
       return;
     }
 
+    await window.IYS.license.loadAll();
     paintLicense();
-    const result = await window.IYS.license.verify(saved);
-    paintLicense();
-    if (result.pro) status('license', 'Pro is active on this account.');
   }
 
   document.querySelectorAll('[data-plan]').forEach((card) => {
@@ -864,6 +878,7 @@
 
     status('license', 'Activating…');
     const result = await window.IYS.license.setKey(value);
+    await window.IYS.license.loadAll();
     paintLicense();
 
     if (result.pro) {
@@ -883,24 +898,6 @@
     const reason = messages[result.status]
       || (result.message ? `Activation failed: ${result.message}` : 'This key could not be activated.');
     status('license', reason, false);
-  });
-
-  document.querySelector('[data-license-remove]')?.addEventListener('click', async () => {
-    const ok = await askConfirm(
-      'Remove this licence?',
-      'Pro features will stop working on this account until you activate a key again. The key itself stays bound to your account.',
-      'Remove',
-    );
-    if (!ok) return;
-
-    // 只清本地显示；数据库里的激活记录保留，防止把 key 腾出来给别人用
-    try {
-      localStorage.removeItem('iys.site.license');
-      localStorage.removeItem('iys.site.license.state');
-    } catch { /* 忽略 */ }
-
-    status('license', 'Licence removed from this device.');
-    paintLicense();
   });
 
   /* ---------- 删除账号：密码 + 勾选确认 ---------- */
