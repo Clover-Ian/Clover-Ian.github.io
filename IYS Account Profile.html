@@ -7,13 +7,13 @@
     <title>IYS Account</title>
     <link rel="icon" type="image/png" href="IYS.png">
     <link rel="apple-touch-icon" href="IYS.png">
-    <link rel="stylesheet" href="style.css?v=20261130c">
+    <link rel="stylesheet" href="style.css?v=20261129p">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261129b" defer></script>
     <script src="account-nav.js?v=20261127r" defer></script>
     <script src="messages.js?v=20261116e" defer></script>
-    <script src="profile.js?v=20261129h" defer></script>
+    <script src="profile.js?v=20261129i" defer></script>
     <script src="ai-assistant.js?v=20261130i" defer></script>
 </head>
 <body class="corner-background profile-page">
@@ -164,7 +164,27 @@
                     <h2>License</h2>
                     <p class="profile-note">
                         One key unlocks every paid feature on clover-ian.github.io.
-                        Keys are issued in IYS Pro under the product “clover-ian.github.io”.
+                    </p>
+
+
+                    <div class="plan-grid" data-plans>
+                        <button type="button" class="plan-card" data-plan="month">
+                            <span class="plan-name">Monthly</span>
+                            <span class="plan-price">$2<span class="plan-unit">/month</span></span>
+                        </button>
+                        <button type="button" class="plan-card" data-plan="quarter">
+                            <span class="plan-name">3 months</span>
+                            <span class="plan-price">$4<span class="plan-unit">/3 months</span></span>
+                        </button>
+                        <button type="button" class="plan-card" data-plan="year">
+                            <span class="plan-name">Yearly</span>
+                            <span class="plan-price">$8<span class="plan-unit">/year</span></span>
+                            <span class="plan-badge">Best value</span>
+                        </button>
+                    </div>
+
+                    <p class="profile-note" data-plan-note style="margin-top:12px">
+                        Pick a plan, then paste the key you receive after payment.
                     </p>
 
                     <label class="profile-label" for="license-input">Key</label>
