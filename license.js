@@ -48,6 +48,7 @@
       const payload = {
         pro,
         status,
+        products: data?.products ?? null,
         key,
         expires_at: data?.expires_at ?? null,
         activated_at: data?.activated_at ?? null,

@@ -1879,9 +1879,10 @@ begin
     insert into public.site_license_activations (license_key, user_id, expires_at)
     values (canonical, auth.uid(), exp);
 
+    -- 同一把 key 可能同时在 App 里激活过，冲突就跳过（不指定列，避免主键不匹配）
     insert into public.license_activations (license_key, user_id, product)
     values (canonical, auth.uid(), 'clover-ian.github.io')
-    on conflict (license_key, product) do nothing;
+    on conflict do nothing;
 
     insert into public.user_site_license (user_id, license_key, updated_at)
     values (auth.uid(), canonical, now())
