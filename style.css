@@ -5592,13 +5592,32 @@ body.theme-dark .tool-field input[type="number"] {
 }
 
 /* 授权表：用 div 行时也要对齐成四列 */
+.ai-key-table {
+    max-width: 720px;              /* 不要让四列散到两边 */
+}
+
 .ai-key-table .ai-key-row {
     display: grid;
-    grid-template-columns: minmax(0, 2.2fr) 80px 110px 24px;
+    grid-template-columns: minmax(0, 1fr) 84px 132px 78px;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     padding: 10px 2px;
     border-bottom: 1px solid var(--line);
+}
+
+.ai-key-table .ai-key-row > * {
+    min-width: 0;
+}
+
+.ai-key-table .ai-key-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.ai-key-table [data-license-remaining] {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .ai-key-table .ai-key-head {
