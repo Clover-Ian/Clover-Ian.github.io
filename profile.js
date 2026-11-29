@@ -762,7 +762,7 @@
     if (!key) return '';
     const head = key.slice(0, 9);
     const rest = Math.max(0, key.length - head.length);
-    return head + '•'.repeat(rest);
+    return head + '*'.repeat(rest);
   }
 
   function remainingText(state) {
