@@ -36,8 +36,18 @@
     if (!c) return { pro: false, status: 'offline' };
 
     try {
+      // 先确认会话有效，否则 RPC 会因为 auth.uid() 为空而失败
+      const { data: sessionData } = await c.auth.getSession();
+      if (!sessionData?.session) return { pro: false, status: 'signin' };
+
       // 一次激活、绑定账号；重复提交只会返回当前状态
-      const { data, error } = await c.rpc('activate_site_license', { p_key: key });
+      let { data, error } = await c.rpc('activate_site_license', { p_key: key });
+
+      // 偶发的首次失败（令牌刚刷新）重试一次
+      if (error) {
+        await new Promise((r) => setTimeout(r, 500));
+        ({ data, error } = await c.rpc('activate_site_license', { p_key: key }));
+      }
       if (error) {
         console.warn('[license] activation failed:', error.message);
         return { pro: false, status: 'error', message: error.message };
