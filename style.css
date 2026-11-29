@@ -5642,3 +5642,22 @@ body.theme-dark .tool-field input[type="number"] {
     background: rgb(0 102 204 / 10%);
     color: var(--blue);
 }
+
+/* 授权表里的 Remove：红色胶囊 */
+.ai-key-table .ai-key-delete {
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(192 39 29 / 10%);
+    color: #c0271d;
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 580;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+}
+
+.ai-key-table .ai-key-delete:hover {
+    background: rgb(192 39 29 / 18%);
+    color: #a8201a;
+}
