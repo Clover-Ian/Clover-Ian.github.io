@@ -905,28 +905,28 @@
 
     status('license', 'Activating…');
     const result = await window.IYS.license.setKey(value);
+    const ok = result.status === 'active' || result.status === 'queued';
 
-    if (!result.pro) {
-      // 只是这次没成功：已有的 key 继续显示，别清空表格
-      if (result.products) {
-        status('license', `This key was issued for: ${result.products.join(', ')} — the website is not included.`, false);
-        return;
-      }
-    } else {
+    if (ok) {
       await window.IYS.license.loadAll();
       paintLicense();
       licenseInput.value = '';
-      status('license', 'Key activated.');
+      status('license', result.status === 'queued'
+        ? 'Key added — it starts after your current key ends.'
+        : 'Key activated.');
       return;
     }
 
+    // 失败：不动表格，只显示原因
     const messages = {
       taken: 'This key is already activated on another account.',
       used: 'This key was already used and cannot be activated again.',
       expired: 'This key has expired.',
       'not-found': 'This key is not in the IYS database.',
       revoked: 'This key was revoked.',
-      'wrong-product': 'That key was not issued for the website.',
+      'wrong-product': result.products
+        ? `This key was issued for: ${result.products.join(', ')} — the website is not included.`
+        : 'That key was not issued for the website.',
       signin: 'Please sign in again.',
     };
     const reason = messages[result.status]
