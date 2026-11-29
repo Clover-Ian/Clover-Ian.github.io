@@ -15,6 +15,9 @@
           ['IYM AutoClicker', 'IYM.html#iym-autoclicker'],
           ['About IYM', 'IYM.html'],
         ] },
+        { heading: 'Pro', links: [
+          ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html'],
+        ] },
       ],
     },
     pro: {
