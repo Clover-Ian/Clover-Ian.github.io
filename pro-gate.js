@@ -50,7 +50,7 @@
   const payCode = document.querySelector('[data-pay-code]');
   const payQR = document.querySelector('[data-pay-qr]');
   const payTabs = Array.from(document.querySelectorAll('[data-pay-method]'));
-  let payMethod = 'wechat';
+  let payMethod = '';
   const paySrc = { wechat: 'wechat-pay.png', alipay: 'alipay-pay.png' };
 
   payTabs.forEach((tab) => {
@@ -140,8 +140,8 @@
       if (payCode) payCode.textContent = `$${price} · ${code}`;
       if (payQR) {
         payQR.onerror = () => { payQR.hidden = true; };
-        payQR.hidden = false;
-        payQR.src = `${paySrc[payMethod]}?t=${Date.now()}`;
+        payQR.hidden = !payMethod;
+        if (payMethod) payQR.src = `${paySrc[payMethod]}?t=${Date.now()}`;
       }
       payPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
