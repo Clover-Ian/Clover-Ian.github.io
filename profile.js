@@ -46,7 +46,12 @@
     });
   }
 
-  let current = 'account';
+
+  // 支持 ?tab=ai / ?tab=license（Pro）/ ?tab=danger 直接打开某一页
+  const wanted = new URLSearchParams(location.search).get('tab');
+  const alias = { pro: 'license', licence: 'license', key: 'license' };
+  const initial = alias[(wanted || '').toLowerCase()] || (wanted || '').toLowerCase();
+  let current = ['account', 'ai', 'license', 'danger'].includes(initial) ? initial : 'account';
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {
