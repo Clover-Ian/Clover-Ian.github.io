@@ -17,9 +17,16 @@
 
   let plan = null;
   let method = '';
-  let orderId = '';
-  let syncing = false;
-  let pending = false;
+  // 订单号在本地生成，先给用户看；点「我已付款」才写进数据库
+  function makeRef() {
+    const alphabet = '0123456789ABCDEF';
+    let out = '';
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    for (const byte of bytes) out += alphabet[byte % 16];
+    return out;
+  }
+
+  let reference = makeRef();
 
   function say(text, isError = false) {
     if (!note) return;
@@ -46,57 +53,34 @@
 
   function amountText() {
     if (!plan) return '—';
-    const price = plan.dataset.price;
-    if (!orderId) return `$${price}`;          // 还没下单，先只显示金额
-    const code = String(orderId).slice(0, 8).toUpperCase();
-    return `$${price} · ${code}`;
+    return `$${plan.dataset.price} · ${reference}`;
   }
 
-  async function syncOrder() {
-    // 连点时只跑一个请求，其余等它完成后再跑一次
-    if (syncing) { pending = true; return; }
-    syncing = true;
-    try { await doSync(); } finally {
-      syncing = false;
-      if (pending) { pending = false; syncOrder(); }
-    }
-  }
-
-  async function doSync() {
+  async function submitOrder() {
     const client = window.iysSupabase;
-    if (!client || !plan || !method) return;
-
-    const payload = {
-      plan: plan.dataset.plan,
-      price_usd: Number(plan.dataset.price),
-      product: 'site',
-      note: `pay with ${labels[method]}`,
-    };
-
-    if (orderId) {
-      const { error } = await client.from('site_orders').update(payload).eq('id', orderId);
-      if (!error) return;
-      // 更新失败（例如已被标记）就重新建一条
-      orderId = '';
-    }
+    if (!client || !plan || !method) return false;
 
     const { data: sessionData } = await client.auth.getSession();
     if (!sessionData?.session) {
       window.location.href = `IYS Account Sign In.html?next=${encodeURIComponent('IYS Pro Checkout.html')}`;
-      return;
+      return false;
     }
 
-    const { data, error } = await client.from('site_orders').insert(payload).select('id').single();
+    const { error } = await client.from('site_orders').insert({
+      plan: plan.dataset.plan,
+      price_usd: Number(plan.dataset.price),
+      product: 'site',
+      note: `pay with ${labels[method]}`,
+      ref: reference,
+      status: 'claimed',
+    });
+
     if (error) {
       say(`Could not save the order: ${error.message}`, true);
-      return;
+      return false;
     }
 
-    orderId = data.id;
-    if (note) note.hidden = true;
-    if (payCode) payCode.textContent = amountText();
-    if (confirm) confirm.disabled = false;
-    say(`Order #${String(orderId).slice(0, 8).toUpperCase()} — pay $${plan.dataset.price} with the reference above.`);
+    return true;
   }
 
   function paintPay() {
@@ -136,8 +120,6 @@
       plan = item;
       paintPlans();
       paintPay();
-      if (confirm) confirm.disabled = true;
-      syncOrder();
       if (payStep) payStep.hidden = false;
       if (note) note.hidden = true;
       payStep?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -148,32 +130,20 @@
     item.addEventListener('click', () => {
       method = item.dataset.method;
       paintMethods();
-      if (confirm) confirm.disabled = true;
-      syncOrder();
     });
   });
 
   confirm?.addEventListener('click', async () => {
     const client = window.iysSupabase;
-    if (!client || !orderId) return;
+    if (!client) return;
 
     confirm.disabled = true;
     say('Sending…');
 
-    if (!orderId) {
-      await syncOrder();
-      if (!orderId) { confirm.disabled = false; return; }
-    }
+    const ok = await submitOrder();
+    if (!ok) { confirm.disabled = false; return; }
 
-    const { data, error } = await client.rpc('claim_order', { p_order: orderId });
-
-    if (error || data === false) {
-      say(error?.message || 'Could not mark it — email iys-ian@outlook.com instead.', true);
-      confirm.disabled = false;
-      return;
-    }
-
-    say('Thanks — payment is being checked. Your key appears in Settings → Pro once issued.');
+    say(`Order ${reference} sent — payment is being checked. Your key appears in Settings → Pro once issued.`);
   });
 
   // 从 ?plan= 进入时预选方案
