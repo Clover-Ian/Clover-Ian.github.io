@@ -45,7 +45,8 @@
   function amountText() {
     if (!plan) return '—';
     const price = plan.dataset.price;
-    const code = orderId ? String(orderId).slice(0, 8).toUpperCase() : '…';
+    if (!orderId) return `$${price}`;          // 还没下单，先只显示金额
+    const code = String(orderId).slice(0, 8).toUpperCase();
     return `$${price} · ${code}`;
   }
 
