@@ -99,7 +99,11 @@
     buy.disabled = true;
     say('Saving your order…');
 
-    const { error } = await client.from('site_orders').insert({ plan, price_usd: price });
+    const { data: saved, error } = await client
+      .from('site_orders')
+      .insert({ plan, price_usd: price, product: 'site' })
+      .select('id')
+      .single();
 
     buy.disabled = false;
 
@@ -108,7 +112,8 @@
       return;
     }
 
-    say(`Order saved: ${plan} days ($${price}). Payment is arranged with Ian — your key appears in Settings → Pro once issued.`);
+    const code = String(saved?.id || '').slice(0, 8).toUpperCase();
+    say(`Order #${code} saved — ${plan} days, $${price}. Pay with the reference “${code}”, then the key appears in Settings → Pro.`);
   });
 
   paint();
