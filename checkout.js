@@ -50,6 +50,41 @@
     return `$${price} · ${code}`;
   }
 
+  async function syncOrder() {
+    const client = window.iysSupabase;
+    if (!client || !plan || !method) return;
+
+    const payload = {
+      plan: plan.dataset.plan,
+      price_usd: Number(plan.dataset.price),
+      product: 'site',
+      note: `pay with ${labels[method]}`,
+    };
+
+    if (orderId) {
+      const { error } = await client.from('site_orders').update(payload).eq('id', orderId);
+      if (!error) return;
+      // 更新失败（例如已被标记）就重新建一条
+      orderId = '';
+    }
+
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData?.session) {
+      window.location.href = `IYS Account Sign In.html?next=${encodeURIComponent('IYS Pro Checkout.html')}`;
+      return;
+    }
+
+    const { data, error } = await client.from('site_orders').insert(payload).select('id').single();
+    if (error) {
+      say(`Could not save the order: ${error.message}`, true);
+      return;
+    }
+
+    orderId = data.id;
+    if (note) note.hidden = true;
+    say(`Order #${String(orderId).slice(0, 8).toUpperCase()} — pay $${plan.dataset.price} with the reference above.`);
+  }
+
   function paintPay() {
     if (!method || !plan) {
       if (payBox) payBox.hidden = true;
@@ -87,6 +122,7 @@
       plan = item;
       paintPlans();
       paintPay();
+      syncOrder();
       if (payStep) payStep.hidden = false;
       if (note) note.hidden = true;
       payStep?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -96,41 +132,10 @@
   methods.forEach((item) => {
     item.addEventListener('click', () => {
       method = item.dataset.method;
-      if (note) note.hidden = true;
       paintMethods();
+      syncOrder();
     });
   });
-
-  async function createOrder() {
-    const client = window.iysSupabase;
-    if (!client || !plan || !method) return null;
-
-    const { data: sessionData } = await client.auth.getSession();
-    if (!sessionData?.session) {
-      window.location.href = `IYS Account Sign In.html?next=${encodeURIComponent('IYS Pro Checkout.html')}`;
-      return null;
-    }
-
-    const { data, error } = await client
-      .from('site_orders')
-      .insert({
-        plan: plan.dataset.plan,
-        price_usd: Number(plan.dataset.price),
-        product: 'site',
-        note: `pay with ${labels[method]}`,
-      })
-      .select('id')
-      .single();
-
-    if (error) {
-      say(`Could not save the order: ${error.message}`, true);
-      return null;
-    }
-
-    orderId = data.id;
-    if (payCode) payCode.textContent = amountText();
-    return orderId;
-  }
 
   confirm?.addEventListener('click', async () => {
     const client = window.iysSupabase;
@@ -139,13 +144,12 @@
     confirm.disabled = true;
     say('Sending…');
 
-    const id = orderId || await createOrder();
-    if (!id) {
-      confirm.disabled = false;
-      return;
+    if (!orderId) {
+      await syncOrder();
+      if (!orderId) { confirm.disabled = false; return; }
     }
 
-    const { data, error } = await client.rpc('claim_order', { p_order: id });
+    const { data, error } = await client.rpc('claim_order', { p_order: orderId });
 
     if (error || data === false) {
       say(error?.message || 'Could not mark it — email iys-ian@outlook.com instead.', true);
