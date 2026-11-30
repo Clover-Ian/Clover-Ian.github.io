@@ -50,22 +50,27 @@
   const cards = Array.from(document.querySelectorAll('[data-plan]'));
   if (!buy || !cards.length) return;
 
-  const saved = localStorage.getItem('iys.pro.plan');
-  let chosen = cards.find((card) => card.dataset.plan === saved) || cards[cards.length - 1];
+  // 默认不选，必须先点一个方案
+  let chosen = null;
 
   function paint() {
     cards.forEach((card) => {
       card.classList.toggle('is-selected', card === chosen);
       card.setAttribute('aria-pressed', String(card === chosen));
     });
-    const price = chosen?.dataset.price || '';
-    buy.textContent = `Buy ${chosen?.dataset.plan || ''} days — $${price}`;
+
+    if (chosen) {
+      buy.disabled = false;
+      buy.textContent = `Buy ${chosen.dataset.plan} days — $${chosen.dataset.price}`;
+    } else {
+      buy.disabled = true;
+      buy.textContent = 'Choose a plan';
+    }
   }
 
   cards.forEach((card) => {
     card.addEventListener('click', () => {
       chosen = card;
-      localStorage.setItem('iys.pro.plan', card.dataset.plan);
       if (note) note.hidden = true;
       paint();
     });

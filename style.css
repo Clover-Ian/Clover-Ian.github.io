@@ -5779,3 +5779,7 @@ body.theme-dark .tool-field input[type="number"] {
     font-size: 13px;
     color: var(--muted);
 }
+
+.pro-plan[aria-pressed="false"] {
+    background: #fff;
+}
