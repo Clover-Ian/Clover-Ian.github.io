@@ -67,6 +67,7 @@
   const buy = document.querySelector('[data-buy]');
   const cards = Array.from(document.querySelectorAll('[data-plan]'));
   if (!buy || !cards.length) return;
+  if (buy.tagName === 'A') return;      // Pro 页现在是跳到结账页，不再就地下单
 
   // 默认不选，必须先点一个方案
   let chosen = null;
