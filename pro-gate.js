@@ -46,6 +46,9 @@
 /* ---------- 站内下单 ---------- */
 (() => {
   const note = document.querySelector('[data-order-note]');
+  const payPanel = document.querySelector('[data-pay-panel]');
+  const payCode = document.querySelector('[data-pay-code]');
+  const payQR = document.querySelector('[data-pay-qr]');
   const buy = document.querySelector('[data-buy]');
   const cards = Array.from(document.querySelectorAll('[data-plan]'));
   if (!buy || !cards.length) return;
@@ -113,7 +116,18 @@
     }
 
     const code = String(saved?.id || '').slice(0, 8).toUpperCase();
-    say(`Order #${code} saved — ${plan} days, $${price}. Pay with the reference “${code}”, then the key appears in Settings → Pro.`);
+    say(`Order #${code} saved — ${plan} days, $${price}.`);
+
+    if (payPanel) {
+      payPanel.hidden = false;
+      if (payCode) payCode.textContent = `$${price} · ${code}`;
+      if (payQR) {
+        payQR.onerror = () => { payQR.hidden = true; };
+        payQR.hidden = false;
+        payQR.src = `wechat-pay.png?t=${Date.now()}`;
+      }
+      payPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   });
 
   paint();

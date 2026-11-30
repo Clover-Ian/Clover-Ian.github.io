@@ -7,14 +7,14 @@
     <title>IYS Pro</title>
     <link rel="icon" type="image/png" href="IYS AI.png">
     <link rel="apple-touch-icon" href="IYS AI.png">
-    <link rel="stylesheet" href="style.css?v=20261201e">
+    <link rel="stylesheet" href="style.css?v=20261201f">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261129h" defer></script>
     <script src="account-nav.js?v=20261127q" defer></script>
     <script src="mega-menu.js?v=20261129l" defer></script>
     <script src="ai-assistant.js?v=20261201a" defer></script>
-    <script src="pro-gate.js?v=20261201f" defer></script>
+    <script src="pro-gate.js?v=20261201g" defer></script>
 </head>
 <body class="corner-background">
     <header class="site-header">
@@ -97,6 +97,18 @@
             </div>
 
             <p class="pro-order-note" data-order-note hidden></p>
+
+            <div class="pro-pay" data-pay-panel hidden>
+                <div class="pro-pay-text">
+                    <p class="pro-pay-title">Pay with the reference below</p>
+                    <p class="pro-pay-code" data-pay-code></p>
+                    <p class="pro-pay-hint">
+                        Scan the code, pay the exact amount, and keep the reference in the
+                        transfer note. Your key appears in Settings → Pro once it is checked.
+                    </p>
+                </div>
+                <img class="pro-pay-qr" src="wechat-pay.png" alt="Payment code" data-pay-qr>
+            </div>
 
             <div class="action-row">
                 <a class="button-link" href="IYS Account Profile.html?tab=license">Activate a key</a>

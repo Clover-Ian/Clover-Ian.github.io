@@ -5805,3 +5805,52 @@ button.button-link:disabled {
 [data-buy-row] {
     margin-bottom: 10px;
 }
+
+/* 站内付款：订单号 + 收款码 */
+.pro-pay {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    margin: 18px 0 6px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fff;
+    max-width: 560px;
+}
+
+.pro-pay-title {
+    margin: 0 0 4px;
+    font-size: 11px;
+    letter-spacing: 0.10em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.pro-pay-code {
+    margin: 0 0 8px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.pro-pay-hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+.pro-pay-qr {
+    width: 132px;
+    height: 132px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    object-fit: contain;
+    background: #fff;
+}
+
+.pro-pay-qr[hidden] {
+    display: none !important;
+}
