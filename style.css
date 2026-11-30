@@ -5783,3 +5783,25 @@ body.theme-dark .tool-field input[type="number"] {
 .pro-plan[aria-pressed="false"] {
     background: #fff;
 }
+
+/* 用 <button> 当 .button-link 时，清掉浏览器默认边框和字体 */
+button.button-link {
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    line-height: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+button.button-link:disabled {
+    background: #e6e6ea;
+    color: #86868b;
+    cursor: not-allowed;
+}
+
+/* Pro 页：下单按钮和激活那一行之间留一点距离 */
+[data-buy-row] {
+    margin-bottom: 10px;
+}
