@@ -7,14 +7,14 @@
     <title>IYS Pro</title>
     <link rel="icon" type="image/png" href="IYS AI.png">
     <link rel="apple-touch-icon" href="IYS AI.png">
-    <link rel="stylesheet" href="style.css?v=20261201g">
+    <link rel="stylesheet" href="style.css?v=20261201h">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261129h" defer></script>
     <script src="account-nav.js?v=20261127q" defer></script>
     <script src="mega-menu.js?v=20261129l" defer></script>
     <script src="ai-assistant.js?v=20261201a" defer></script>
-    <script src="pro-gate.js?v=20261201h" defer></script>
+    <script src="pro-gate.js?v=20261201i" defer></script>
 </head>
 <body class="corner-background">
     <header class="site-header">
@@ -107,7 +107,13 @@
                         transfer note. Your key appears in Settings → Pro once it is checked.
                     </p>
                 </div>
-                <img class="pro-pay-qr" src="wechat-pay.png" alt="Payment code" data-pay-qr>
+                <div class="pro-pay-codes">
+                    <div class="pro-pay-tabs">
+                        <button type="button" class="pro-pay-tab is-active" data-pay-method="wechat">WeChat</button>
+                        <button type="button" class="pro-pay-tab" data-pay-method="alipay">Alipay</button>
+                    </div>
+                    <img class="pro-pay-qr" src="wechat-pay.png" alt="WeChat payment code" data-pay-qr>
+                </div>
             </div>
 
             <div class="action-row" data-claim-row hidden>

@@ -49,6 +49,20 @@
   const payPanel = document.querySelector('[data-pay-panel]');
   const payCode = document.querySelector('[data-pay-code]');
   const payQR = document.querySelector('[data-pay-qr]');
+  const payTabs = Array.from(document.querySelectorAll('[data-pay-method]'));
+  let payMethod = 'wechat';
+  const paySrc = { wechat: 'wechat-pay.png', alipay: 'alipay-pay.png' };
+
+  payTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      payMethod = tab.dataset.payMethod;
+      payTabs.forEach((item) => item.classList.toggle('is-active', item === tab));
+      if (payQR) {
+        payQR.hidden = false;
+        payQR.src = `${paySrc[payMethod]}?t=${Date.now()}`;
+      }
+    });
+  });
   const claimRow = document.querySelector('[data-claim-row]');
   const buy = document.querySelector('[data-buy]');
   const cards = Array.from(document.querySelectorAll('[data-plan]'));
@@ -127,7 +141,7 @@
       if (payQR) {
         payQR.onerror = () => { payQR.hidden = true; };
         payQR.hidden = false;
-        payQR.src = `wechat-pay.png?t=${Date.now()}`;
+        payQR.src = `${paySrc[payMethod]}?t=${Date.now()}`;
       }
       payPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }

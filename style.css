@@ -5877,3 +5877,33 @@ button.button-link:disabled {
     gap: 6px;
     justify-content: flex-end;
 }
+
+.pro-pay-codes {
+    display: grid;
+    gap: 8px;
+    justify-items: center;
+}
+
+.pro-pay-tabs {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: rgb(118 118 128 / 10%);
+}
+
+.pro-pay-tab {
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.pro-pay-tab.is-active {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+}
