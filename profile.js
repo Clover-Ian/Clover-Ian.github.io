@@ -105,6 +105,14 @@
     loadAiSettings();
     loadLicense();
 
+    // 定时检查：管理员刚发的 key 会自动出现，不用手动刷新
+    setInterval(async () => {
+      if (current !== 'license') return;
+      await adoptIssuedKey();
+      await window.IYS.license.loadAll();
+      paintLicense();
+    }, 20000);
+
     // 换设备时从账号里恢复 key
     try {
       const { data } = await client()
@@ -882,6 +890,26 @@
         ? `${rows.filter((row) => row.active).length} active key(s) — Pro is on.`
         : 'No active key — Pro features are locked.';
     }
+  }
+
+  async function adoptIssuedKey() {
+    try {
+      const { data: session } = await client().auth.getUser();
+      if (!session?.user) return;
+
+      const { data, error } = await client()
+        .from('site_orders')
+        .select('issued_key')
+        .not('issued_key', 'is', null)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error || !data?.length) return;
+      const key = data[0].issued_key;
+      if (!key || window.IYS?.license?.key?.() === key) return;
+
+      await window.IYS.license.setKey(key);
+    } catch { /* 忽略 */ }
   }
 
   async function loadLicense() {
