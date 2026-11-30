@@ -46,8 +46,30 @@
 /* ---------- 站内下单 ---------- */
 (() => {
   const note = document.querySelector('[data-order-note]');
-  const prices = { '30': 2, '90': 4, '365': 8 };
-  const target = 'IYS Account Profile.html?tab=license';
+  const buy = document.querySelector('[data-buy]');
+  const cards = Array.from(document.querySelectorAll('[data-plan]'));
+  if (!buy || !cards.length) return;
+
+  const saved = localStorage.getItem('iys.pro.plan');
+  let chosen = cards.find((card) => card.dataset.plan === saved) || cards[cards.length - 1];
+
+  function paint() {
+    cards.forEach((card) => {
+      card.classList.toggle('is-selected', card === chosen);
+      card.setAttribute('aria-pressed', String(card === chosen));
+    });
+    const price = chosen?.dataset.price || '';
+    buy.textContent = `Buy ${chosen?.dataset.plan || ''} days — $${price}`;
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      chosen = card;
+      localStorage.setItem('iys.pro.plan', card.dataset.plan);
+      if (note) note.hidden = true;
+      paint();
+    });
+  });
 
   const say = (text) => {
     if (!note) return;
@@ -55,34 +77,34 @@
     note.textContent = text;
   };
 
-  document.querySelectorAll('[data-buy]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const client = window.iysSupabase;
-      if (!client) return;
+  buy.addEventListener('click', async () => {
+    const client = window.iysSupabase;
+    if (!client) return;
 
-      const { data } = await client.auth.getSession();
-      if (!data?.session) {
-        window.location.href = `IYS Account Sign In.html?next=${encodeURIComponent('IYS Pro.html')}`;
-        return;
-      }
+    const { data } = await client.auth.getSession();
+    if (!data?.session) {
+      window.location.href = `IYS Account Sign In.html?next=${encodeURIComponent('IYS Pro.html')}`;
+      return;
+    }
 
-      const plan = button.dataset.buy;
-      button.disabled = true;
-      say('Saving your order…');
+    const plan = chosen?.dataset.plan;
+    const price = Number(chosen?.dataset.price || 0);
+    if (!plan) return;
 
-      const { error } = await client.from('site_orders').insert({
-        plan,
-        price_usd: prices[plan] ?? 0,
-      });
+    buy.disabled = true;
+    say('Saving your order…');
 
-      button.disabled = false;
+    const { error } = await client.from('site_orders').insert({ plan, price_usd: price });
 
-      if (error) {
-        say(`Could not save the order: ${error.message}`);
-        return;
-      }
+    buy.disabled = false;
 
-      say(`Order saved for ${plan} days ($${prices[plan]}). Payment is arranged with Ian — your key appears in Settings → Pro once issued.`);
-    });
+    if (error) {
+      say(`Could not save the order: ${error.message}`);
+      return;
+    }
+
+    say(`Order saved: ${plan} days ($${price}). Payment is arranged with Ian — your key appears in Settings → Pro once issued.`);
   });
+
+  paint();
 })();

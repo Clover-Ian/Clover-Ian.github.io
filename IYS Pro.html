@@ -7,14 +7,14 @@
     <title>IYS Pro</title>
     <link rel="icon" type="image/png" href="IYS AI.png">
     <link rel="apple-touch-icon" href="IYS AI.png">
-    <link rel="stylesheet" href="style.css?v=20261201a">
+    <link rel="stylesheet" href="style.css?v=20261201b">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261129h" defer></script>
     <script src="account-nav.js?v=20261127q" defer></script>
     <script src="mega-menu.js?v=20261129l" defer></script>
     <script src="ai-assistant.js?v=20261201a" defer></script>
-    <script src="pro-gate.js?v=20261201b" defer></script>
+    <script src="pro-gate.js?v=20261201c" defer></script>
 </head>
 <body class="corner-background">
     <header class="site-header">
@@ -54,22 +54,22 @@
                 </div>
             </div>
 
-            <div class="pro-plan-row">
-                <article class="pro-plan">
-                    <p class="pro-plan-name">30 days</p>
-                    <p class="pro-plan-price">$2</p>
-                    <p class="pro-plan-note">Roughly $0.07 a day.</p>
-                </article>
-                <article class="pro-plan">
-                    <p class="pro-plan-name">90 days</p>
-                    <p class="pro-plan-price">$4</p>
-                    <p class="pro-plan-note">A term's worth of use.</p>
-                </article>
-                <article class="pro-plan pro-plan--best">
-                    <p class="pro-plan-name">365 days</p>
-                    <p class="pro-plan-price">$8</p>
-                    <p class="pro-plan-note">Best value — under $0.03 a day.</p>
-                </article>
+            <div class="pro-plan-row" data-plans>
+                <button type="button" class="pro-plan" data-plan="30" data-price="2">
+                    <span class="pro-plan-name">30 days</span>
+                    <span class="pro-plan-price">$2</span>
+                    <span class="pro-plan-note">Roughly $0.07 a day.</span>
+                </button>
+                <button type="button" class="pro-plan" data-plan="90" data-price="4">
+                    <span class="pro-plan-name">90 days</span>
+                    <span class="pro-plan-price">$4</span>
+                    <span class="pro-plan-note">A term's worth of use.</span>
+                </button>
+                <button type="button" class="pro-plan" data-plan="365" data-price="8">
+                    <span class="pro-plan-name">365 days</span>
+                    <span class="pro-plan-price">$8</span>
+                    <span class="pro-plan-note">Best value — under $0.03 a day.</span>
+                </button>
             </div>
 
             <div class="pro-features">
@@ -93,9 +93,7 @@
             </div>
 
             <div class="action-row" data-buy-row>
-                <button type="button" class="button-link" data-buy="30">Buy 30 days — $2</button>
-                <button type="button" class="button-link" data-buy="90">Buy 90 days — $4</button>
-                <button type="button" class="button-link" data-buy="365">Buy 365 days — $8</button>
+                <button type="button" class="button-link" data-buy>Buy Site Pro</button>
             </div>
 
             <p class="pro-order-note" data-order-note hidden></p>
