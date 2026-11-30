@@ -94,6 +94,8 @@
 
     orderId = data.id;
     if (note) note.hidden = true;
+    if (payCode) payCode.textContent = amountText();
+    if (confirm) confirm.disabled = false;
     say(`Order #${String(orderId).slice(0, 8).toUpperCase()} — pay $${plan.dataset.price} with the reference above.`);
   }
 
