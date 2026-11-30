@@ -57,6 +57,9 @@
     if (payCode) {
       payCode.textContent = `$${plan?.dataset.price || '—'} · ${labels[method]}`;
     }
+
+    // 此时还不建订单——点「I have paid」时才写，避免来回切换产生多条
+    if (confirm) confirm.disabled = false;
   }
 
   plans.forEach((item) => {
@@ -74,18 +77,17 @@
       method = item.dataset.method;
       if (note) note.hidden = true;
       paintMethods();
-      createOrder();
     });
   });
 
   async function createOrder() {
     const client = window.iysSupabase;
-    if (!client || !plan) return;
+    if (!client || !plan || !method) return null;
 
     const { data: sessionData } = await client.auth.getSession();
     if (!sessionData?.session) {
       window.location.href = `IYS Account Sign In.html?next=${encodeURIComponent('IYS Pro Checkout.html')}`;
-      return;
+      return null;
     }
 
     const { data, error } = await client
@@ -101,19 +103,11 @@
 
     if (error) {
       say(`Could not save the order: ${error.message}`, true);
-      if (confirm) confirm.disabled = true;
-      return;
+      return null;
     }
 
     orderId = data.id;
-    const code = String(orderId).slice(0, 8).toUpperCase();
-
-    if (payCode) {
-      payCode.textContent = `$${plan.dataset.price} · ${code}`;
-    }
-
-    if (confirm) confirm.disabled = false;
-    say(`Order #${code} saved. Pay ${plan.dataset.price} USD with the reference ${code}.`);
+    return orderId;
   }
 
   confirm?.addEventListener('click', async () => {
@@ -123,7 +117,13 @@
     confirm.disabled = true;
     say('Sending…');
 
-    const { data, error } = await client.rpc('claim_order', { p_order: orderId });
+    const id = orderId || await createOrder();
+    if (!id) {
+      confirm.disabled = false;
+      return;
+    }
+
+    const { data, error } = await client.rpc('claim_order', { p_order: id });
 
     if (error || data === false) {
       say(error?.message || 'Could not mark it — email iys-ian@outlook.com instead.', true);
