@@ -828,7 +828,7 @@
 
       const badge = document.createElement('span');
       badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : (row.queued ? 'is-queued' : 'is-off'));
-      badge.textContent = row.active ? 'Pro' : (row.queued ? 'Queued' : 'Expired');
+      badge.textContent = row.revoked ? 'Disabled' : (row.active ? 'Pro' : (row.queued ? 'Queued' : 'Expired'));
 
       const left = document.createElement('span');
       left.className = 'ai-key-note';
@@ -887,6 +887,21 @@
       licenseState.textContent = pro
         ? `${rows.filter((row) => row.active).length} active key(s) — Pro is on.`
         : 'No active key — Pro features are locked.';
+    }
+
+    // 被禁用时，像账号被封一样给一条明显的提示
+    const revoked = rows.find((row) => row.revoked);
+    if (revoked) {
+      const banner = document.querySelector('[data-license-banner]');
+      if (banner) {
+        banner.hidden = false;
+        banner.textContent = revoked.reason
+          ? `This licence was disabled: ${revoked.reason}`
+          : 'This licence was disabled by IYS.';
+      }
+    } else {
+      const banner = document.querySelector('[data-license-banner]');
+      if (banner) banner.hidden = true;
     }
   }
 

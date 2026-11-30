@@ -88,19 +88,34 @@
       if (error || !Array.isArray(data)) return [];
 
       const now = Date.now();
-      const rows = data.map((row) => {
+      // 逐个问服务端：这把 key 有没有被禁用
+      const states = await Promise.all(data.map(async (row) => {
+        try {
+          const { data: state } = await c.rpc('site_key_state', { p_key: row.license_key });
+          return state ?? { status: 'ok' };
+        } catch {
+          return { status: 'ok' };
+        }
+      }));
+
+      const rows = data.map((row, index) => {
         const starts = row.starts_at ? new Date(row.starts_at).getTime() : new Date(row.activated_at).getTime();
         const expires = row.expires_at ? new Date(row.expires_at).getTime() : null;
         const notStarted = starts > now;
         const expired = expires !== null && expires <= now;
+        const state = states[index] ?? { status: 'ok' };
+        const revoked = state.status === 'revoked';
+
         return {
           key: row.license_key,
           starts_at: row.starts_at,
           activated_at: row.activated_at,
           expires_at: row.expires_at,
-          queued: notStarted && !expired,
-          active: !notStarted && !expired,
-          expired,
+          revoked,
+          reason: state.reason ?? '',
+          queued: !revoked && notStarted && !expired,
+          active: !revoked && !notStarted && !expired,
+          expired: revoked || expired,
         };
       });
 
