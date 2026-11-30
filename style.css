@@ -6088,11 +6088,11 @@ button.button-link:disabled {
 }
 
 .checkout-qr {
-    width: 190px;
-    height: 190px;
-    border-radius: 12px;
+    width: 260px;
+    height: 260px;
+    border-radius: 14px;
     border: 1px solid var(--line);
-    object-fit: contain;
+    object-fit: cover;      /* 图已裁到码本身，铺满方框 */
     background: #fff;
 }
 

@@ -12,7 +12,7 @@
   const confirm = document.querySelector('[data-confirm]');
   const note = document.querySelector('[data-note]');
 
-  const qr = { wechat: 'wechat-pay.png', alipay: 'alipay-pay.png' };
+  const qr = { wechat: 'wechat-qr.png', alipay: 'alipay-qr.png' };
   const labels = { wechat: 'WeChat', alipay: 'Alipay' };
 
   let plan = null;
@@ -38,7 +38,7 @@
   const preloaded = {};
   Object.entries(qr).forEach(([name, src]) => {
     const img = new Image();
-    img.src = `${src}?v=3`;
+    img.src = `${src}?v=4`;
     preloaded[name] = img;
   });
 
@@ -97,7 +97,7 @@
     if (payCode) payCode.textContent = amountText();
 
     if (payQR) {
-      const wanted = `${qr[method]}?v=3`;
+      const wanted = `${qr[method]}?v=4`;
       if (payQR.getAttribute('src') !== wanted) {
         payQR.hidden = false;
         payQR.onerror = () => { payQR.hidden = true; };
