@@ -47,7 +47,7 @@
   const preloaded = {};
   Object.entries(qr).forEach(([name, src]) => {
     const img = new Image();
-    img.src = `${src}?v=5`;
+    img.src = `${src}?v=6`;
     preloaded[name] = img;
   });
 
@@ -95,7 +95,7 @@
     if (payCode) payCode.textContent = amountText();
 
     if (payQR) {
-      const wanted = `${qr[method]}?v=5`;
+      const wanted = `${qr[method]}?v=6`;
       if (payQR.getAttribute('src') !== wanted) {
         payQR.hidden = false;
         payQR.onerror = () => { payQR.hidden = true; };
