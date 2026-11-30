@@ -834,6 +834,20 @@
       const actions = document.createElement('span');
       actions.className = 'ai-key-actions';
 
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'ai-key-copy';
+      copy.textContent = 'Copy';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(row.key);
+          copy.textContent = 'Copied';
+          setTimeout(() => { copy.textContent = 'Copy'; }, 1400);
+        } catch {
+          status('license', 'Could not copy — open Settings on a browser that allows clipboard access.', false);
+        }
+      });
+
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'ai-key-delete';
@@ -858,7 +872,7 @@
         paintLicense();
       });
 
-      actions.append(remove);
+      actions.append(copy, remove);
       line.append(key, badge, left, actions);
       licenseRows?.append(line);
     });

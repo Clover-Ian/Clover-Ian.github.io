@@ -5854,3 +5854,26 @@ button.button-link:disabled {
 .pro-pay-qr[hidden] {
     display: none !important;
 }
+
+/* 授权表：复制按钮 */
+.ai-key-table .ai-key-copy {
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(0 102 204 / 10%);
+    color: var(--blue);
+    font: inherit;
+    font-size: 10.5px;
+    font-weight: 580;
+    cursor: pointer;
+}
+
+.ai-key-table .ai-key-copy:hover {
+    background: rgb(0 102 204 / 18%);
+}
+
+.ai-key-table .ai-key-actions {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+}
