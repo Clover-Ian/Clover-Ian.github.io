@@ -766,8 +766,6 @@
   const licenseRows = document.querySelector('[data-license-rows]');
   const licenseEmpty = document.querySelector('[data-license-empty]');
 
-  const planNote = document.querySelector('[data-plan-note]');
-  let chosenPlan = localStorage.getItem('iys.plan') || '';
 
   function maskKey(key) {
     if (!key) return '';
