@@ -18,6 +18,8 @@
   let plan = null;
   let method = '';
   let orderId = '';
+  let syncing = false;
+  let pending = false;
 
   function say(text, isError = false) {
     if (!note) return;
@@ -51,6 +53,16 @@
   }
 
   async function syncOrder() {
+    // 连点时只跑一个请求，其余等它完成后再跑一次
+    if (syncing) { pending = true; return; }
+    syncing = true;
+    try { await doSync(); } finally {
+      syncing = false;
+      if (pending) { pending = false; syncOrder(); }
+    }
+  }
+
+  async function doSync() {
     const client = window.iysSupabase;
     if (!client || !plan || !method) return;
 
@@ -122,6 +134,7 @@
       plan = item;
       paintPlans();
       paintPay();
+      if (confirm) confirm.disabled = true;
       syncOrder();
       if (payStep) payStep.hidden = false;
       if (note) note.hidden = true;
@@ -133,6 +146,7 @@
     item.addEventListener('click', () => {
       method = item.dataset.method;
       paintMethods();
+      if (confirm) confirm.disabled = true;
       syncOrder();
     });
   });
