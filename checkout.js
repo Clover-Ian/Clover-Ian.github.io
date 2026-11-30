@@ -134,6 +134,14 @@
     say('Thanks — payment is being checked. Your key appears in Settings → Pro once issued.');
   });
 
+  // 从 ?plan= 进入时预选方案
+  const wanted = new URLSearchParams(location.search).get('plan');
+  const preset = plans.find((item) => item.dataset.plan === wanted);
+  if (preset) {
+    plan = preset;
+    if (payStep) payStep.hidden = false;
+  }
+
   paintPlans();
   paintMethods();
 })();

@@ -67,7 +67,16 @@
   const buy = document.querySelector('[data-buy]');
   const cards = Array.from(document.querySelectorAll('[data-plan]'));
   if (!buy || !cards.length) return;
-  if (buy.tagName === 'A') return;      // Pro 页现在是跳到结账页，不再就地下单
+
+  // Pro 页：点方案卡直接带着计划去结账页
+  if (buy.tagName === 'A') {
+    cards.forEach((card) => {
+      card.addEventListener('click', () => {
+        window.location.href = `IYS Pro Checkout.html?plan=${card.dataset.plan}`;
+      });
+    });
+    return;
+  }
 
   // 默认不选，必须先点一个方案
   let chosen = null;
