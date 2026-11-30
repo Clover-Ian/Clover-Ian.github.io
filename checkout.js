@@ -34,14 +34,23 @@
     });
   }
 
-  function paintMethods() {
-    methods.forEach((item) => {
-      const on = item.dataset.method === method;
-      item.classList.toggle('is-selected', on);
-      item.setAttribute('aria-pressed', String(on));
-    });
+  // 两张码只加载一次，切换时直接用缓存
+  const preloaded = {};
+  Object.entries(qr).forEach(([name, src]) => {
+    const img = new Image();
+    img.src = `${src}?v=1`;
+    preloaded[name] = img;
+  });
 
-    if (!method) {
+  function amountText() {
+    if (!plan) return '—';
+    const price = plan.dataset.price;
+    const code = orderId ? String(orderId).slice(0, 8).toUpperCase() : '…';
+    return `$${price} · ${code}`;
+  }
+
+  function paintPay() {
+    if (!method || !plan) {
       if (payBox) payBox.hidden = true;
       if (payQR) payQR.hidden = true;
       if (confirm) confirm.disabled = true;
@@ -49,23 +58,34 @@
     }
 
     if (payBox) payBox.hidden = false;
+    if (payCode) payCode.textContent = amountText();
+
     if (payQR) {
-      payQR.hidden = false;
-      payQR.onerror = () => { payQR.hidden = true; };
-      payQR.src = `${qr[method]}?t=${Date.now()}`;
-    }
-    if (payCode) {
-      payCode.textContent = `$${plan?.dataset.price || '—'} · ${labels[method]}`;
+      const wanted = `${qr[method]}?v=1`;
+      if (payQR.getAttribute('src') !== wanted) {
+        payQR.hidden = false;
+        payQR.onerror = () => { payQR.hidden = true; };
+        payQR.src = wanted;
+      }
     }
 
-    // 此时还不建订单——点「I have paid」时才写，避免来回切换产生多条
     if (confirm) confirm.disabled = false;
+  }
+
+  function paintMethods() {
+    methods.forEach((item) => {
+      const on = item.dataset.method === method;
+      item.classList.toggle('is-selected', on);
+      item.setAttribute('aria-pressed', String(on));
+    });
+    paintPay();
   }
 
   plans.forEach((item) => {
     item.addEventListener('click', () => {
       plan = item;
       paintPlans();
+      paintPay();
       if (payStep) payStep.hidden = false;
       if (note) note.hidden = true;
       payStep?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -107,6 +127,7 @@
     }
 
     orderId = data.id;
+    if (payCode) payCode.textContent = amountText();
     return orderId;
   }
 
