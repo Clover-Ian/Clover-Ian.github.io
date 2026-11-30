@@ -143,7 +143,7 @@
     const ok = await submitOrder();
     if (!ok) { confirm.disabled = false; return; }
 
-    say(`Order ${reference} sent — payment is being checked. Your key appears in Settings → Pro once issued.`);
+    say(`Order ${reference} received. Once the payment is checked your key appears in Settings → Pro — usually within 7 working days.`);
   });
 
   // 从 ?plan= 进入时预选方案
