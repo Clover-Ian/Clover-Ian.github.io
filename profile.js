@@ -925,24 +925,6 @@
     paintLicense();
   }
 
-  document.querySelectorAll('[data-plan]').forEach((card) => {
-    if (card.dataset.plan === chosenPlan) card.classList.add('is-selected');
-
-    card.addEventListener('click', () => {
-      chosenPlan = card.dataset.plan;
-      localStorage.setItem('iys.plan', chosenPlan);
-      document.querySelectorAll('[data-plan]').forEach((item) => {
-        item.classList.toggle('is-selected', item === card);
-      });
-
-      const label = card.querySelector('.plan-name')?.textContent || chosenPlan;
-      const price = card.querySelector('.plan-price')?.textContent || '';
-      if (planNote) {
-        planNote.textContent = `${label} selected (${price}). Checkout is not connected yet — email iys-ian@outlook.com to pay and receive a key.`;
-      }
-    });
-  });
-
   document.querySelector('[data-license-save]')?.addEventListener('click', async () => {
     const value = (licenseInput?.value || '').trim();
     if (!value) {
