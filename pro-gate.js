@@ -49,6 +49,7 @@
   const payPanel = document.querySelector('[data-pay-panel]');
   const payCode = document.querySelector('[data-pay-code]');
   const payQR = document.querySelector('[data-pay-qr]');
+  const claimRow = document.querySelector('[data-claim-row]');
   const buy = document.querySelector('[data-buy]');
   const cards = Array.from(document.querySelectorAll('[data-plan]'));
   if (!buy || !cards.length) return;
@@ -115,6 +116,8 @@
       return;
     }
 
+    if (saved?.id) document.body.dataset.orderId = saved.id;
+    if (claimRow) claimRow.hidden = false;
     const code = String(saved?.id || '').slice(0, 8).toUpperCase();
     say(`Order #${code} saved — ${plan} days, $${price}.`);
 
@@ -131,4 +134,32 @@
   });
 
   paint();
+})();
+
+
+/* 「我已付款」——只把自己的订单标记为已付款待核对 */
+(() => {
+  const claimButton = document.querySelector('[data-claim]');
+  if (!claimButton) return;
+
+  claimButton.addEventListener('click', async () => {
+    const client = window.iysSupabase;
+    const note = document.querySelector('[data-order-note]');
+    const orderId = document.body.dataset.orderId;
+    if (!client || !orderId) {
+      if (note) { note.hidden = false; note.textContent = 'Place an order first.'; }
+      return;
+    }
+
+    claimButton.disabled = true;
+    const { data, error } = await client.rpc('claim_order', { p_order: orderId });
+    claimButton.disabled = false;
+
+    if (note) {
+      note.hidden = false;
+      note.textContent = (error || data === false)
+        ? 'Could not mark it — try again or email iys-ian@outlook.com.'
+        : 'Marked as paid. Ian checks the transfer and issues your key.';
+    }
+  });
 })();
