@@ -5180,18 +5180,21 @@ body.ai-page .site-footer {
 .ai-main {
     flex: 1 1 auto;
     display: flex;
+    flex-direction: column;      /* 广告在上，卡片在下 */
+    align-items: center;
     justify-content: center;
-    padding: 20px clamp(18px, 3vw, 40px);
+    gap: 14px;
+    padding: 18px clamp(18px, 3vw, 40px) 20px;
     min-height: 0;
-    overflow: hidden;          /* 只有对话框内部滚动 */
+    overflow: hidden;            /* 只有对话框内部滚动 */
 }
 
 .ai-shell {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     width: 100%;
     max-width: 1080px;
-    height: 100%;
+    flex: 1 1 auto;              /* 占满剩余高度 */
     min-height: 0;
     border: 1px solid var(--line);
     border-radius: 20px;
@@ -6132,7 +6135,9 @@ button.button-link:disabled {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin: 16px 18px 0;      /* 离窗口顶部和左右留一点距离 */
+    width: 100%;
+    max-width: 1080px;
+    margin: 0;
     padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -6193,4 +6198,25 @@ button.button-link:disabled {
 @media (max-width: 720px) {
     .ai-ad-line { display: none; }
     .ai-ad-cta { font-size: 9.5px; }
+}
+
+/* 导航链接整体居中：品牌在左、账号在右，中间那块水平居中 */
+.navigation {
+    position: relative;
+}
+
+.navigation .nav-links {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* 窄屏时退回普通排列，避免和品牌/账号重叠 */
+@media (max-width: 1080px) {
+    .navigation .nav-links {
+        position: static;
+        transform: none;
+        gap: 18px;
+        font-size: 12px;
+    }
 }
