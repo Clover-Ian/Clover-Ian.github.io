@@ -6132,7 +6132,7 @@ button.button-link:disabled {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin: 12px 16px 0;
+    margin: 16px 18px 0;      /* 离窗口顶部和左右留一点距离 */
     padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
