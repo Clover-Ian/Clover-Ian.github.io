@@ -6200,7 +6200,7 @@ button.button-link:disabled {
     .ai-ad-cta { font-size: 9.5px; }
 }
 
-/* 导航链接整体居中：品牌在左、账号在右，中间那块水平居中 */
+/* 只把栏目链接（IYS AI … Contact）居中，邮箱和账号仍在右侧 */
 .navigation {
     position: relative;
 }
@@ -6211,7 +6211,13 @@ button.button-link:disabled {
     transform: translateX(-50%);
 }
 
-/* 窄屏时退回普通排列，避免和品牌/账号重叠 */
+.nav-account {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
 @media (max-width: 1080px) {
     .navigation .nav-links {
         position: static;

@@ -210,9 +210,18 @@
     badge.hidden = true;
     inboxIcon.append(badge);
 
+    // 账号区独立成一个容器，避免和居中的栏目链接混在一起
     signInLink.replaceWith(wrap);
     signUpLink.remove();
-    wrap.before(inboxIcon);
+
+    const account = navLinks.querySelector('.nav-account') ?? (() => {
+      const box = document.createElement('div');
+      box.className = 'nav-account';
+      navLinks.parentElement.append(box);
+      return box;
+    })();
+
+    account.append(inboxIcon, wrap);
 
     refreshInboxBadge(badge, inboxIcon);
     document.addEventListener('visibilitychange', () => {
