@@ -6200,26 +6200,23 @@ button.button-link:disabled {
     .ai-ad-cta { font-size: 9.5px; }
 }
 
-/* 只把栏目链接（IYS AI … Contact）居中，邮箱和账号仍在右侧 */
+/* 只把栏目链接（IYS AI … Contact）居中；账号区留在原地 */
 .navigation {
     position: relative;
 }
 
-.navigation .nav-links {
+.navigation .nav-main {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-}
-
-.nav-account {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-left: auto;
+    gap: 30px;
+    white-space: nowrap;
 }
 
 @media (max-width: 1080px) {
-    .navigation .nav-links {
+    .navigation .nav-main {
         position: static;
         transform: none;
         gap: 18px;

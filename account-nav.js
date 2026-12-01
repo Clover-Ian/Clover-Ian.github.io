@@ -55,16 +55,16 @@
   const signUpLink = document.querySelector('.account-nav-link[href="IYS Account Sign Up.html"]');
   if (!navLinks || !signInLink || !signUpLink) return;
 
-  // 未登录时也把 Sign in / Sign up 放到右侧账号区，别跟着栏目一起居中
-  const accountBox = (() => {
-    const existing = navLinks.parentElement.querySelector('.nav-account');
-    if (existing) return existing;
-    const box = document.createElement('div');
-    box.className = 'nav-account';
-    navLinks.parentElement.append(box);
-    navLinks.querySelectorAll('.account-nav-link').forEach((el) => box.append(el));
-    return box;
-  })();
+  // 只把栏目链接包起来居中，账号相关的元素原地不动
+  if (!navLinks.querySelector('.nav-main')) {
+    const main = document.createElement('span');
+    main.className = 'nav-main';
+    Array.from(navLinks.children).forEach((el) => {
+      if (el.classList.contains('account-nav-link')) return;
+      main.append(el);
+    });
+    navLinks.prepend(main);
+  }
 
   // 登录/注册后回到当前页
   (() => {
@@ -226,7 +226,7 @@
     signInLink.replaceWith(wrap);
     signUpLink.remove();
 
-    accountBox.append(inboxIcon, wrap);
+    wrap.before(inboxIcon);
 
     refreshInboxBadge(badge, inboxIcon);
     document.addEventListener('visibilitychange', () => {
