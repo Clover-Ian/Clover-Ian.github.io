@@ -50,9 +50,21 @@
     return el;
   }
 
+  const navLinks = document.querySelector('.nav-links');
   const signInLink = document.querySelector('.account-nav-link[href="IYS Account Sign In.html"]');
   const signUpLink = document.querySelector('.account-nav-link[href="IYS Account Sign Up.html"]');
-  if (!signInLink || !signUpLink) return;
+  if (!navLinks || !signInLink || !signUpLink) return;
+
+  // 未登录时也把 Sign in / Sign up 放到右侧账号区，别跟着栏目一起居中
+  const accountBox = (() => {
+    const existing = navLinks.parentElement.querySelector('.nav-account');
+    if (existing) return existing;
+    const box = document.createElement('div');
+    box.className = 'nav-account';
+    navLinks.parentElement.append(box);
+    navLinks.querySelectorAll('.account-nav-link').forEach((el) => box.append(el));
+    return box;
+  })();
 
   // 登录/注册后回到当前页
   (() => {
@@ -214,14 +226,7 @@
     signInLink.replaceWith(wrap);
     signUpLink.remove();
 
-    const account = navLinks.querySelector('.nav-account') ?? (() => {
-      const box = document.createElement('div');
-      box.className = 'nav-account';
-      navLinks.parentElement.append(box);
-      return box;
-    })();
-
-    account.append(inboxIcon, wrap);
+    accountBox.append(inboxIcon, wrap);
 
     refreshInboxBadge(badge, inboxIcon);
     document.addEventListener('visibilitychange', () => {
