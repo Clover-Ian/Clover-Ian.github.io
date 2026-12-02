@@ -59,7 +59,7 @@
     items.forEach((item) => list.append(renderItem(item)));
 
     main.querySelector('.announcement-list')?.remove();
-    main.prepend(list);
+    main.prepend(list);          // 公告在最上面，圣诞横幅在它下面
     return true;
   }
 

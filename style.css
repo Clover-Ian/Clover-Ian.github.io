@@ -6223,3 +6223,342 @@ button.button-link:disabled {
         font-size: 12px;
     }
 }
+
+/* ---------- 圣诞横幅（首页） ---------- */
+.xmas-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(20px, 4vw, 60px);
+    margin: clamp(18px, 3vw, 34px) auto 10px;
+    padding: clamp(24px, 3.4vw, 44px) clamp(24px, 4vw, 56px);
+    border-radius: 26px;
+    overflow: hidden;
+    background:
+        radial-gradient(120% 150% at 12% 0%, #1d5d3f 0%, #0d3324 45%, #08211a 100%);
+    background-color: #0b2b1f;
+    color: #f6efe4;
+    box-shadow: 0 26px 60px rgb(8 33 26 / 26%);
+    isolation: isolate;
+}
+
+/* 雪点纹理 */
+.xmas-hero-snow {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 12% 22%, rgb(255 255 255 / 85%) 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 32% 68%, rgb(255 255 255 / 70%) 50%, transparent 51%),
+        radial-gradient(2.4px 2.4px at 58% 18%, rgb(255 255 255 / 80%) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 76% 54%, rgb(255 255 255 / 65%) 50%, transparent 51%),
+        radial-gradient(2px 2px at 88% 30%, rgb(255 255 255 / 75%) 50%, transparent 51%),
+        radial-gradient(1.8px 1.8px at 22% 82%, rgb(255 255 255 / 60%) 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 68% 86%, rgb(255 255 255 / 60%) 50%, transparent 51%);
+    opacity: 0.9;
+    animation: xmasDrift 14s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes xmasDrift {
+    from { transform: translateY(-6px); }
+    to   { transform: translateY(6px); }
+}
+
+.xmas-hero-text {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+}
+
+.xmas-hero-kicker {
+    margin: 0 0 8px;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(255 209 102 / 85%);
+}
+
+.xmas-hero h2 {
+    margin: 0 0 10px;
+    font-family: "Iowan Old Style", Georgia, serif;
+    font-size: clamp(28px, 4vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: #fff6e6;
+}
+
+.xmas-hero-copy {
+    margin: 0 0 20px;
+    max-width: 46ch;
+    font-size: clamp(13px, 1.3vw, 15px);
+    line-height: 1.6;
+    color: rgb(246 239 228 / 78%);
+}
+
+.xmas-hero-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffd166, #e0a53a);
+    color: #2a1a08;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 24px rgb(224 165 58 / 32%);
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.xmas-hero-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.04);
+    box-shadow: 0 14px 30px rgb(224 165 58 / 40%);
+    text-decoration: none;
+}
+
+.xmas-hero-art {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    filter: drop-shadow(0 18px 30px rgb(0 0 0 / 35%));
+}
+
+@media (max-width: 720px) {
+    .xmas-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px 22px 26px;
+        border-radius: 20px;
+    }
+
+    .xmas-hero-art { align-self: center; }
+
+    .xmas-hero-art svg { width: 118px; height: 154px; }
+}
+
+/* ---------- Website 页的圣诞卡片 ---------- */
+.website-card--xmas {
+    position: relative;
+    border-color: rgb(255 209 102 / 45%);
+    background:
+        radial-gradient(130% 120% at 15% 0%, #14503a 0%, #0b3325 55%, #07231a 100%);
+    color: #f6efe4;
+    overflow: hidden;
+}
+
+.website-card--xmas::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(2px 2px at 18% 24%, rgb(255 255 255 / 80%) 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 44% 66%, rgb(255 255 255 / 65%) 50%, transparent 51%),
+        radial-gradient(2.2px 2.2px at 72% 32%, rgb(255 255 255 / 70%) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 86% 74%, rgb(255 255 255 / 55%) 50%, transparent 51%);
+    pointer-events: none;
+}
+
+.website-card--xmas .eyebrow {
+    color: rgb(255 209 102 / 85%);
+}
+
+.website-card--xmas h2 {
+    color: #fff6e6;
+}
+
+.website-card--xmas p {
+    color: rgb(246 239 228 / 88%);
+}
+
+.website-card--xmas .text-link {
+    color: #ffd166;
+}
+
+.website-card--xmas .text-link:hover {
+    color: #ffe9a8;
+}
+
+/* ---------- Limited（限定） ---------- */
+.limited-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 22px 0 16px;
+}
+
+.limited-card {
+    display: grid;
+    gap: 8px;
+    padding: 22px 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    text-decoration: none;
+    color: var(--ink);
+    transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.limited-card:hover {
+    transform: translateY(-2px);
+    border-color: rgb(0 102 204 / 40%);
+    box-shadow: 0 18px 36px rgb(29 29 31 / 10%);
+    text-decoration: none;
+}
+
+.limited-emoji { font-size: 26px; line-height: 1; }
+
+.limited-card h3 { margin: 0; font-size: 16px; }
+
+.limited-card p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
+
+.limited-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+
+.limited-closed {
+    max-width: 520px;
+    margin: 30px auto;
+    padding: 34px 26px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: #fff;
+    text-align: center;
+}
+
+.limited-closed h2 { margin: 10px 0 8px; font-size: 22px; }
+
+.limited-closed p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+.limited-countdown {
+    margin: 14px 0 16px !important;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 12.5px !important;
+    color: var(--ink) !important;
+}
+
+/* 导航：栏目链接严格相对页面居中 */
+.navigation {
+    position: relative;
+}
+
+.navigation .nav-main {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 1.7vw, 28px);
+    white-space: nowrap;
+}
+
+/* 窄屏：退回普通排列，避免和品牌/账号打架 */
+@media (max-width: 1120px) {
+    .navigation .nav-main {
+        position: static;
+        transform: none;
+        flex: 1 1 auto;
+        justify-content: center;
+        gap: 12px;
+        font-size: 12px;
+    }
+
+    .navigation .nav-links {
+        flex: 1 1 auto;
+    }
+
+    .navigation .nav-main + * {
+        margin-left: auto;
+    }
+}
+
+/* ---------- Limited：圣诞主视觉 ---------- */
+.limited-hero {
+    margin-top: 10px;
+}
+
+.limited-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.limited-hero-link {
+    font-size: 12.5px;
+    color: rgba(246, 239, 228, 0.78);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.limited-hero-link:hover { color: var(--gold, #ffd166); }
+
+.limited-hero-note {
+    font-size: 12px;
+    color: rgba(246, 239, 228, 0.55);
+}
+
+/* 树轻微摇摆 + 灯光闪烁 */
+.lim-tree-sway {
+    transform-origin: 100px 220px;
+    animation: limSway 6s ease-in-out infinite;
+}
+
+@keyframes limSway {
+    0%, 100% { transform: rotate(-1.2deg); }
+    50%      { transform: rotate(1.2deg); }
+}
+
+.lim-light {
+    animation: limBlink 2.4s ease-in-out infinite;
+}
+
+@keyframes limBlink {
+    0%, 100% { opacity: .35; }
+    50%      { opacity: 1; }
+}
+
+.lim-star {
+    transform-origin: 100px 30px;
+    animation: limStar 4s ease-in-out infinite;
+}
+
+@keyframes limStar {
+    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px rgba(255, 209, 102, .5)); }
+    50%      { transform: scale(1.06); filter: drop-shadow(0 0 12px rgba(255, 209, 102, .85)); }
+}
+
+.limited-art { animation: limFloat 7s ease-in-out infinite; }
+
+@keyframes limFloat {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+}
+
+/* 圣诞横幅上的 Christmas Limited 标签 */
+.xmas-hero-badge {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    z-index: 2;
+    padding: 5px 13px;
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    border-radius: 999px;
+    background: rgba(255, 209, 102, 0.14);
+    color: #ffd166;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+    animation: badgeGlow 3.6s ease-in-out infinite;
+}
+
+@keyframes badgeGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 209, 102, 0); }
+    50%      { box-shadow: 0 0 18px 0 rgba(255, 209, 102, 0.25); }
+}
+
+@media (max-width: 720px) {
+    .xmas-hero-badge { top: 14px; right: 14px; font-size: 9px; }
+}

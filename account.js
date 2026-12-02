@@ -37,7 +37,10 @@
         if (file === hereFile) continue;        // 不回当前页
         if (!file) continue;
 
-        return file + url.search + url.hash;
+        // 保留完整相对路径（例如 decomychristmastree/index.html），
+        // 只返回 file 会掉回站点根目录
+        const relative = path.replace(/^\/+/, '');
+        return relative + url.search + url.hash;
       } catch { /* 忽略非法值 */ }
     }
     return 'index.html';

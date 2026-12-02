@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Tree · IYS</title>
+<meta name="description" content="Get on a friend's Christmas tree, or invite them onto yours.">
+<meta name="theme-color" content="#0b1a24">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a24'/%3E%3Cpath d='M32 10 44 28h-6l12 16H14l12-16h-6Z' fill='%232f9e63'/%3E%3Ccircle cx='32' cy='9' r='4' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="ai-fab.css?v=1">
+<link rel="stylesheet" href="home.css?v=1">
+<script src="../supabase.js?v=20261116d" defer></script>
+<script src="../supabase-config.js?v=20261116d" defer></script>
+<script src="../account-nav.js?v=20261203b" defer></script>
+<script src="../ai-assistant.js?v=20261202a" defer></script>
+<script src="home.js?v=1" defer></script>
+<script src="auth-gate.js?v=2" defer></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="tree-nav">
+  <a class="tree-brand" href="../index.html">IYS</a>
+  <div class="tree-center">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path d="M12 2 18 11h-3.5L20 17H4l5.5-6H6Z" fill="#43b87c" stroke="#1d6b45" stroke-width=".6"/>
+      <rect x="10.7" y="17" width="2.6" height="4" rx=".8" fill="#8a5a37"/>
+    </svg>
+    <span>Christmas Tree</span>
+  </div>
+  <div class="nav-links">
+    <a class="account-nav-link" href="../IYS Account Sign In.html">Sign in</a>
+    <a class="account-nav-link account-signup-link" href="../IYS Account Sign Up.html">Sign up</a>
+  </div>
+</header>
+
+<main class="home-stage">
+  <header class="home-head">
+    <p class="home-kicker">Seasonal · December</p>
+    <h1>Whose tree are we decorating?</h1>
+    <p class="home-sub">Two ways to play with friends — plus the IYS tree.</p>
+  </header>
+
+  <div class="home-grid">
+    <a class="home-card" href="join.html">
+      <span class="home-card-emoji" aria-hidden="true">🎟️</span>
+      <h2>Answer a friend's tree</h2>
+      <p>Got an invite code? Answer ten questions about them and hang your bauble as high as you can.</p>
+      <span class="home-card-cta">Enter a code →</span>
+    </a>
+
+    <a class="home-card" href="create.html">
+      <span class="home-card-emoji" aria-hidden="true">🎄</span>
+      <h2>Make a tree for a friend</h2>
+      <p>Put their name on a tree, get a share code, and see how high your friends can climb.</p>
+      <span class="home-card-cta">Create a tree →</span>
+    </a>
+
+    <div class="home-card home-card--wide home-card--iys is-soon">
+      <span class="home-card-emoji" aria-hidden="true">🌲</span>
+      <div>
+        <h2>IYS tree</h2>
+        <p>The studio's own tree — the task Ian is still writing. Try the climb while it is being built.</p>
+      </div>
+      <span class="home-card-cta">In progress — details coming</span>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -9,13 +9,13 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
-    <link rel="stylesheet" href="style.css?v=20261202h">
+    <link rel="stylesheet" href="style.css?v=20261203g">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261202a" defer></script>
     <script src="account-nav.js?v=20261202c" defer></script>
     <script src="ai-assistant.js?v=20261201a" defer></script>
-    <script src="mega-menu.js?v=20261129l" defer></script>
+    <script src="mega-menu.js?v=20261202b" defer></script>
     <script src="presence.js?v=20261130a" defer></script>
     <script src="announcements.js?v=20261126b" defer></script>
     <script src="messages.js?v=20261116e" defer></script>
@@ -32,6 +32,7 @@
                 <a href="IYS Studio.html">Studio</a>
                 <a href="IYS Website.html" data-mega="explore">Website</a>
                 <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
                 <a href="IYS Pro.html">Pro</a>
                 <a href="mailto:iys-ian@outlook.com">Contact</a>
                 <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
@@ -41,6 +42,45 @@
     </header>
 
     <main>
+        <section class="xmas-hero content-width" aria-label="Christmas tree" data-xmas-season>
+            <div class="xmas-hero-snow" aria-hidden="true"></div>
+
+            <span class="xmas-hero-badge">Christmas Limited</span>
+
+            <div class="xmas-hero-text">
+                <p class="xmas-hero-kicker">Seasonal · December</p>
+                <h2>IYS Decomychristmastree</h2>
+                <p class="xmas-hero-copy">
+                    Pick ten questions about yourself, send a code to your friends,
+                    and see who really knows you — their bauble climbs with every right answer.
+                </p>
+                <a class="xmas-hero-button" href="IYS Limited.html">
+                    Decorate a tree
+                    <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="xmas-hero-art" aria-hidden="true">
+                <svg viewBox="0 0 200 260" width="170" height="221">
+                    <defs>
+                        <linearGradient id="xmasTree" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#2f9e63"/>
+                            <stop offset="1" stop-color="#155a39"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="100" cy="246" rx="58" ry="9" fill="#000" opacity=".28"/>
+                    <rect x="92" y="214" width="16" height="26" rx="3" fill="#7b4a2b"/>
+                    <path d="M100 22 L146 92 H118 L162 156 H132 L176 216 H24 L68 156 H38 L82 92 H54 Z" fill="url(#xmasTree)"/>
+                    <circle cx="70" cy="150" r="7" fill="#e63946"/>
+                    <circle cx="126" cy="168" r="7" fill="#ffd166"/>
+                    <circle cx="100" cy="196" r="7" fill="#8ecae6"/>
+                    <circle cx="86" cy="118" r="6" fill="#ff8fab"/>
+                    <circle cx="118" cy="120" r="6" fill="#a06cd5"/>
+                    <path d="M100 6 107 24 126 24 111 36 117 54 100 43 83 54 89 36 74 24 93 24Z" fill="#ffd166"/>
+                </svg>
+            </div>
+        </section>
+
         <section class="hero">
             <img class="page-title-icon hero-icon" src="IYS.png" alt="IYS icon" fetchpriority="high">
             <p class="eyebrow">Independent ideas. Thoughtful work.</p>
@@ -107,5 +147,12 @@
             <p class="copyright">© IYS. All rights reserved.</p>
         </div>
     </footer>
+<script>
+// 圣诞横幅只在 12 月出现
+(() => {
+    const hero = document.querySelector('[data-xmas-season]');
+    if (hero && new Date().getMonth() !== 11) hero.remove();
+})();
+</script>
 </body>
 </html>

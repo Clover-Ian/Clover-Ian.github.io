@@ -1,0 +1,383 @@
+/**
+ * Who's on Ian's tree?
+ * 答 10 道关于 Ian 的题，每答对一题，你的彩球往上爬一层。
+ */
+(() => {
+  const CODE = (new URLSearchParams(location.search).get('code') || '').toUpperCase();
+  let QUESTIONS = [];          // 由数据库填充：[text, [options], correctIndex]
+  let HOST = 'Ian';
+  let TOTAL = 10;
+
+  const el = {
+    screens: Array.from(document.querySelectorAll('[data-screen]')),
+    name: document.getElementById('playerName'),
+    start: document.getElementById('startBtn'),
+    question: document.querySelector('[data-question]'),
+    answers: document.getElementById('answers'),
+    feedback: document.querySelector('[data-feedback]'),
+    progress: document.querySelector('[data-progress]'),
+    dots: document.getElementById('dots'),
+    climb: document.getElementById('climbBauble'),
+    resultTitle: document.querySelector('[data-result]'),
+    resultCopy: document.querySelector('[data-result-copy]'),
+    resultBauble: document.getElementById('resultBauble'),
+    baubleName: document.querySelector('[data-bauble-name]'),
+    playerLabels: Array.from(document.querySelectorAll('[data-player]')),
+    friendCount: document.getElementById('friendCount'),
+    share: document.getElementById('shareBtn'),
+    again: document.getElementById('againBtn'),
+    toast: document.getElementById('toast'),
+  };
+
+  const BAUBLE_COLORS = [
+    ['#ff8fab', '#d9668a', '#6c2136'],   // 粉
+    ['#e63946', '#b32c37', '#5a1218'],   // 红
+    ['#ffd166', '#d9a13a', '#5a4410'],   // 金
+    ['#8ecae6', '#5c9fbf', '#14404f'],   // 冰蓝
+    ['#a06cd5', '#7a4cab', '#331a4d'],   // 紫
+    ['#43b87c', '#2b8a5c', '#0f3d29'],   // 绿
+  ];
+
+  const state = {
+    name: '',
+    index: 0,
+    score: 0,
+    locked: false,
+    color: BAUBLE_COLORS[0],
+  };
+
+  async function loadTree() {
+    const client = window.iysSupabase;
+    if (!client || !CODE) return false;
+
+    const { data, error } = await client
+      .from('tree_trees')
+      .select('host_name, questions')
+      .eq('code', CODE)
+      .maybeSingle();
+
+    if (error || !data) return false;
+
+    HOST = data.host_name || 'Ian';
+    QUESTIONS = (data.questions || []).map((item) => [
+      item.q,
+      item.options,
+      Number(item.correct) || 0,
+    ]);
+    TOTAL = QUESTIONS.length || 10;
+
+    document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
+    return QUESTIONS.length > 0;
+  }
+
+  function showMissing() {
+    show('intro');
+    const card = document.querySelector('[data-screen="intro"] .card-body');
+    card.innerHTML = `
+      <p class="result-title">Tree not found</p>
+      <p class="result-copy">That invite code does not open anything. Ask your friend for the link again.</p>
+      <a class="cta" href="join.html">Enter a different code</a>`;
+  }
+
+  const treeTop = 46;     // 最高也要在星星下面
+  const treeBottom = 262;
+
+  function say(text) {
+    el.toast.textContent = text;
+    el.toast.classList.add('is-on');
+    clearTimeout(say.timer);
+    say.timer = setTimeout(() => el.toast.classList.remove('is-on'), 2200);
+  }
+
+  function show(screen) {
+    el.screens.forEach((node) => {
+      node.classList.toggle('is-hidden', node.dataset.screen !== screen);
+    });
+  }
+
+  function baubleY(score, total = QUESTIONS.length) {
+    // 分数越高，位置越靠上
+    const ratio = total === 0 ? 0 : score / total;
+    return treeBottom - (treeBottom - treeTop) * ratio;
+  }
+
+  function paintBaubleColor() {
+    const [fill, stroke, ink] = state.color;
+
+    el.climb?.querySelector('circle')?.setAttribute('fill', fill);
+    el.climb?.querySelector('circle')?.setAttribute('stroke', stroke);
+    el.climb?.querySelector('line')?.setAttribute('stroke', stroke);
+
+    el.resultBauble?.querySelector('circle')?.setAttribute('fill', fill);
+    el.resultBauble?.querySelector('circle')?.setAttribute('stroke', stroke);
+    el.resultBauble?.querySelector('line')?.setAttribute('stroke', stroke);
+
+    if (el.baubleName) el.baubleName.setAttribute('fill', ink);
+
+    const big = document.querySelector('.bauble');
+    if (big) {
+      big.style.background = `radial-gradient(circle at 34% 28%, #ffffff88, ${fill} 45%, ${stroke} 100%)`;
+      big.style.borderColor = stroke;
+      big.style.boxShadow = `0 12px 22px ${stroke}55, inset -6px -8px 14px ${stroke}44`;
+      const label = big.querySelector('span');
+      if (label) label.style.color = ink;
+    }
+  }
+
+  function paintClimb() {
+    const y = baubleY(state.score);
+    el.climb.setAttribute('transform', `translate(0 ${y - 46})`);
+  }
+
+  function paintDots() {
+    el.dots.innerHTML = '';
+    for (let i = 0; i < QUESTIONS.length; i += 1) {
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      if (i < state.index) dot.classList.add(state.results?.[i] ? 'is-hit' : 'is-miss');
+      el.dots.append(dot);
+    }
+  }
+
+  function startGame() {
+    const name = (el.name.value || '').trim().slice(0, 14);
+    if (!name) {
+      el.name.focus();
+      el.name.classList.add('is-shaking');
+      setTimeout(() => el.name.classList.remove('is-shaking'), 400);
+      say('Put your name on the bauble first');
+      return;
+    }
+
+    state.name = name;
+    state.index = 0;
+    state.score = 0;
+    state.results = [];
+    state.locked = false;
+    state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
+
+    paintBaubleColor();
+    el.playerLabels.forEach((label) => { label.textContent = name; });
+    if (el.baubleName) el.baubleName.textContent = name;
+
+    show('quiz');
+    paintClimb();
+    paintDots();
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const [text, options] = QUESTIONS[state.index];
+    el.progress.textContent = `${state.index + 1} / ${QUESTIONS.length}`;
+    el.question.textContent = text;
+    el.feedback.textContent = '';
+    el.answers.innerHTML = '';
+    state.locked = false;
+    paintDots();
+
+    // 选项顺序随机
+    const order = options.map((label, i) => ({ label, i })).sort(() => Math.random() - 0.5);
+
+    order.forEach(({ label, i }) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'answer';
+      button.textContent = label;
+      button.addEventListener('click', () => choose(button, i, order));
+      el.answers.append(button);
+    });
+  }
+
+  function choose(button, index, order) {
+    if (state.locked) return;
+    state.locked = true;
+
+    const correct = QUESTIONS[state.index][2];
+    const right = index === correct;
+
+    Array.from(el.answers.children).forEach((node) => { node.disabled = true; });
+    button.classList.add(right ? 'is-right' : 'is-wrong');
+
+    if (right) {
+      state.score += 1;
+      state.results.push(true);
+      paintClimb();
+      el.feedback.textContent = 'Correct — your bauble climbs a branch 🎄';
+    } else {
+      state.results.push(false);
+      const rightButton = Array.from(el.answers.children)
+        .find((node) => node.textContent === order[right]?.label);
+      if (rightButton) rightButton.classList.add('is-right');
+      el.feedback.textContent = 'Not this time — but the tree is still yours.';
+    }
+
+    paintDots();
+
+    setTimeout(() => {
+      state.index += 1;
+      if (state.index >= QUESTIONS.length) finish();
+      else renderQuestion();
+    }, 1100);
+  }
+
+  function finish() {
+    const score = state.score;
+    const y = baubleY(score);
+
+    el.resultTitle.textContent = `Branch ${score} of ${QUESTIONS.length}`;
+    el.resultCopy.textContent = score >= 8
+      ? `${state.name}, you know Ian suspiciously well. Your bauble is hanging near the top.`
+      : score >= 4
+        ? `${state.name}, a solid climb. Your bauble is hanging in the middle of the tree.`
+        : `${state.name}, you made it onto the tree — just low down, among the gifts.`;
+
+    el.resultBauble.setAttribute('transform', `translate(0 ${y - 66})`);
+    el.baubleName.textContent = state.name;
+
+    const total = friendCount() + 1;
+    el.friendCount.textContent = String(total);
+    bumpFriendCount(total);
+
+    show('result');
+    syncURL();
+    submitScore(score);
+  }
+
+  async function submitScore(score) {
+    const client = window.iysSupabase;
+    if (!client || !CODE) return;
+
+    try {
+      const { data } = await client.rpc('tree_submit', {
+        p_code: CODE,
+        p_name: state.name,
+        p_score: score,
+        p_total: QUESTIONS.length,
+      });
+
+      if (data?.ok) {
+        el.resultCopy.textContent += ` You are #${data.rank} of ${data.played} on this tree.`;
+      }
+
+      await paintBoard();
+    } catch { /* 忽略 */ }
+  }
+
+  async function paintBoard() {
+    const client = window.iysSupabase;
+    if (!client || !CODE) return;
+
+    const { data } = await client
+      .from('tree_plays')
+      .select('name, score, total')
+      .eq('tree_code', CODE)
+      .order('score', { ascending: false })
+      .limit(8);
+
+    const host = document.querySelector('[data-board]');
+    if (!host) return;
+
+    if (!data?.length) { host.innerHTML = ''; return; }
+
+    host.innerHTML = `<p class="board-title">Top climbers</p>` + data.map((row, i) => `
+      <div class="board-row">
+        <span class="board-rank">${i + 1}</span>
+        <span class="board-name">${escapeHTML(row.name)}</span>
+        <span class="board-score">${row.score} / ${row.total}</span>
+      </div>`).join('');
+  }
+
+  function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[c]));
+  }
+
+  function friendCount() {
+    try { return Number(localStorage.getItem('iys.tree.friends') || '0'); } catch { return 0; }
+  }
+
+  function bumpFriendCount(total) {
+    try { localStorage.setItem('iys.tree.friends', String(total)); } catch { /* 忽略 */ }
+  }
+
+  function syncURL() {
+    if (!state.name) return;
+    const params = new URLSearchParams();
+    params.set('n', state.name);
+    params.set('s', String(state.score));
+    history.replaceState(null, '', `?${params.toString()}`);
+  }
+
+  function share() {
+    const url = `${location.origin}${location.pathname}?n=${encodeURIComponent(state.name)}&s=${state.score}`;
+    navigator.clipboard?.writeText(url).then(
+      () => say('Link copied — send it to a friend'),
+      () => say(url),
+    );
+  }
+
+  /* ---------- 雪花 ---------- */
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let flakes = [];
+
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    flakes = Array.from({ length: 70 }, () => ({
+      x: Math.random() * innerWidth,
+      y: Math.random() * innerHeight,
+      r: 0.8 + Math.random() * 2,
+      v: 0.25 + Math.random() * 0.9,
+      d: Math.random() * Math.PI * 2,
+    }));
+  }
+
+  function frame() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = 'rgba(255,255,255,.82)';
+    flakes.forEach((f) => {
+      f.y += f.v;
+      f.d += 0.01;
+      f.x += Math.sin(f.d) * 0.35;
+      if (f.y > innerHeight + 4) { f.y = -6; f.x = Math.random() * innerWidth; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- 启动 ---------- */
+  el.start.addEventListener('click', startGame);
+  el.name.addEventListener('keydown', (event) => { if (event.key === 'Enter') startGame(); });
+  el.share.addEventListener('click', share);
+  el.again.addEventListener('click', () => {
+    state.index = 0;
+    state.score = 0;
+    state.results = [];
+    state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
+    paintBaubleColor();
+    show('quiz');
+    paintClimb();
+    paintDots();
+    renderQuestion();
+  });
+
+  state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
+  paintBaubleColor();
+  el.friendCount.textContent = String(friendCount() + 1);
+  resize();
+  frame();
+  addEventListener('resize', resize);
+
+  if (CODE) {
+    loadTree().then((ok) => {
+      if (!ok) showMissing();
+      else paintBoard();
+    });
+  }
+})();

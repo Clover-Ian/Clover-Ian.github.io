@@ -51,8 +51,9 @@
   }
 
   const navLinks = document.querySelector('.nav-links');
-  const signInLink = document.querySelector('.account-nav-link[href="IYS Account Sign In.html"]');
-  const signUpLink = document.querySelector('.account-nav-link[href="IYS Account Sign Up.html"]');
+  // 用后缀匹配，子目录页面（如 decomychristmastree/）的 ../ 前缀也能找到
+  const signInLink = document.querySelector('.account-nav-link[href$="IYS Account Sign In.html"]');
+  const signUpLink = document.querySelector('.account-nav-link[href$="IYS Account Sign Up.html"]');
   if (!navLinks || !signInLink || !signUpLink) return;
 
   // 只把栏目链接包起来居中，账号相关的元素原地不动
@@ -72,8 +73,12 @@
     if (/IYS Account (Sign In|Sign Up|Reset Password)\.html$/.test(decodeURIComponent(location.pathname))) return;
     if (!here) return;
     const suffix = `?next=${encodeURIComponent(here)}`;
-    signInLink.href = `IYS Account Sign In.html${suffix}`;
-    signUpLink.href = `IYS Account Sign Up.html${suffix}`;
+    const baseOf = (href, file) => href.split('?')[0].replace(new RegExp(`${file}$`), '');
+    const inBase = baseOf(signInLink.getAttribute('href') || '', 'IYS Account Sign In.html');
+    const upBase = baseOf(signUpLink.getAttribute('href') || '', 'IYS Account Sign Up.html');
+
+    signInLink.href = `${inBase}IYS Account Sign In.html${suffix}`;
+    signUpLink.href = `${upBase}IYS Account Sign Up.html${suffix}`;
   })();
 
   const client = window.iysSupabase;
@@ -202,7 +207,8 @@
     signOut.addEventListener('click', async () => {
       setOpen(false);
       await client.auth.signOut().catch(() => {});
-      window.location.assign('index.html');
+      const prefix = (signInLink.getAttribute('href') || '').replace(/IYS Account Sign In\.html.*$/, '');
+      window.location.assign(`${prefix}index.html`);
     });
 
     // Inbox 图标

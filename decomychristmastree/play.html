@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Who's on the tree? 🎄</title>
+<meta name="description" content="Answer ten questions about Ian. Every right answer hangs your bauble one branch higher.">
+<meta name="theme-color" content="#0b1a24">
+<meta property="og:title" content="Ian wants you on his Christmas tree 🎄">
+<meta property="og:description" content="Answer ten questions about Ian — every right answer moves your bauble one branch higher.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1a24'/%3E%3Cpath d='M32 10 44 28h-6l12 16H14l12-16h-6Z' fill='%232f9e63'/%3E%3Ccircle cx='32' cy='9' r='4' fill='%23ffd166'/%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="ai-fab.css?v=1">
+<link rel="stylesheet" href="game.css?v=2">
+
+<script src="../supabase.js?v=20261116d" defer></script>
+<script src="../supabase-config.js?v=20261116d" defer></script>
+<script src="../account-nav.js?v=20261203b" defer></script>
+<script src="../ai-assistant.js?v=20261202a" defer></script>
+<script src="auth-gate.js?v=2" defer></script>
+<script src="game.js?v=1" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="tierGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fb277"/><stop offset="1" stop-color="#1d6b45"/>
+    </linearGradient>
+
+    <symbol id="xmasTree" viewBox="0 0 220 300">
+      <defs>
+        <linearGradient id="needlesA" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#43b87c"/><stop offset="1" stop-color="#1f7a4c"/>
+        </linearGradient>
+        <linearGradient id="needlesB" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#39a86f"/><stop offset="1" stop-color="#155f3b"/>
+        </linearGradient>
+        <radialGradient id="bellGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/>
+          <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- 树影 -->
+      <ellipse cx="110" cy="292" rx="64" ry="7" fill="#000" opacity=".18"/>
+
+      <!-- 树干与花盆 -->
+      <rect x="102" y="252" width="16" height="32" rx="3" fill="#8a5a37"/>
+      <path d="M88 282 H132 L126 298 H94 Z" fill="#b3543f"/>
+      <rect x="86" y="278" width="48" height="7" rx="3.5" fill="#c96a4f"/>
+
+      <!-- 四层树冠 -->
+      <g stroke="#12603c" stroke-width="2" stroke-linejoin="round">
+        <path d="M110 18 L86 78 Q 94 88 102 78 Q 110 88 118 78 Q 126 88 134 78 Z" fill="url(#needlesA)"/>
+        <path d="M110 64 L70 140 Q 80 152 90 140 Q 100 152 110 140 Q 120 152 130 140 Q 140 152 150 140 Z" fill="url(#needlesB)"/>
+        <path d="M110 124 L52 206 Q 64 220 76 206 Q 88 220 100 206 Q 112 220 124 206 Q 136 220 148 206 Q 158 218 168 206 Z" fill="url(#needlesA)"/>
+        <path d="M110 188 L34 274 Q 48 288 62 274 Q 76 288 90 274 Q 104 288 118 274 Q 132 288 146 274 Q 160 288 174 274 Q 182 284 190 274 Z" fill="url(#needlesB)"/>
+      </g>
+
+      <!-- 枝条高光 -->
+      <g stroke="#7fe0ab" stroke-width="1.4" opacity=".45" fill="none" stroke-linecap="round">
+        <path d="M96 74 Q 110 84 124 74"/>
+        <path d="M84 132 Q 110 146 136 132"/>
+        <path d="M70 196 Q 110 214 150 196"/>
+        <path d="M56 262 Q 110 284 164 262"/>
+      </g>
+
+      <!-- 金色彩带 -->
+      <g stroke="#ffd166" stroke-width="2" fill="none" opacity=".85" stroke-linecap="round">
+        <path d="M88 96 Q 110 112 132 96"/>
+        <path d="M76 168 Q 110 190 144 168"/>
+        <path d="M60 238 Q 110 264 160 238"/>
+      </g>
+
+      <!-- 串灯 -->
+      <g>
+        <circle cx="92" cy="106" r="6" fill="url(#bellGlow)"/>
+        <circle cx="92" cy="106" r="2.6" fill="#fff4c2"/>
+        <circle cx="128" cy="118" r="6" fill="url(#bellGlow)"/>
+        <circle cx="128" cy="118" r="2.6" fill="#ffd166"/>
+        <circle cx="80" cy="180" r="6" fill="url(#bellGlow)"/>
+        <circle cx="80" cy="180" r="2.6" fill="#c8ecff"/>
+        <circle cx="140" cy="192" r="6" fill="url(#bellGlow)"/>
+        <circle cx="140" cy="192" r="2.6" fill="#ffd166"/>
+        <circle cx="66" cy="250" r="6" fill="url(#bellGlow)"/>
+        <circle cx="66" cy="250" r="2.6" fill="#fff4c2"/>
+        <circle cx="154" cy="258" r="6" fill="url(#bellGlow)"/>
+        <circle cx="154" cy="258" r="2.6" fill="#ffd166"/>
+      </g>
+
+      <!-- 挂饰 -->
+      <g>
+        <!-- 红球 -->
+        <circle cx="96" cy="140" r="8" fill="#e0313f" stroke="#a81f2c" stroke-width="1.2"/>
+        <rect x="94.6" y="130" width="3" height="4" rx="1" fill="#f4c15a"/>
+        <!-- 金星 -->
+        <path d="M136 150 l3 6 6 .8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6-.8Z" fill="#ffd166" stroke="#d9a13a" stroke-width=".8"/>
+        <!-- 糖果拐杖 -->
+        <path d="M76 214 q0-9 7-9 t7 9 v14" fill="none" stroke="#fff1f1" stroke-width="5" stroke-linecap="round"/>
+        <path d="M76 214 q0-9 7-9 t7 9 v14" fill="none" stroke="#e0313f" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 5"/>
+        <!-- 铃铛 -->
+        <path d="M120 226 a7 7 0 0 1 14 0 v6 h-14Z" fill="#f4c15a" stroke="#c9922c" stroke-width="1"/>
+        <circle cx="127" cy="234" r="2.4" fill="#c9922c"/>
+        <!-- 雪花 -->
+        <g stroke="#cfefff" stroke-width="1.8" stroke-linecap="round">
+          <path d="M58 196 v12 M52 202 h12 M53.5 197.5 l9 9 M62.5 197.5 l-9 9"/>
+        </g>
+        <!-- 紫球 -->
+        <circle cx="164" cy="214" r="6.5" fill="#a06cd5" stroke="#7a4cab" stroke-width="1"/>
+        <!-- 粉球 -->
+        <circle cx="146" cy="268" r="7" fill="#ff8fab" stroke="#d9668a" stroke-width="1"/>
+      </g>
+
+      <!-- 树下的礼物 -->
+      <g>
+        <rect x="58" y="272" width="24" height="18" rx="3" fill="#c8242b"/>
+        <rect x="66" y="272" width="8" height="18" fill="#ffd166"/>
+        <rect x="142" y="274" width="20" height="16" rx="3" fill="#2a6f97"/>
+        <rect x="148" y="274" width="7" height="16" fill="#e8f0f5"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="tree-nav">
+  <a class="tree-brand" href="../index.html">IYS</a>
+  <div class="tree-center">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path d="M12 2 18 11h-3.5L20 17H4l5.5-6H6Z" fill="#43b87c" stroke="#1d6b45" stroke-width=".6"/>
+      <rect x="10.7" y="17" width="2.6" height="4" rx=".8" fill="#8a5a37"/>
+      <circle cx="12" cy="2.6" r="1.6" fill="#ffd166"/>
+    </svg>
+    <span>IYS Decomychristmastree</span>
+  </div>
+
+  <div class="nav-links">
+    <a class="account-nav-link" href="../IYS Account Sign In.html">Sign in</a>
+    <a class="account-nav-link account-signup-link" href="../IYS Account Sign Up.html">Sign up</a>
+  </div>
+</header>
+
+<main class="invite-stage">
+  <!-- ① 邀请卡 -->
+  <section class="invite-card" data-screen="intro">
+    <div class="ribbon">
+      <span>Who's on <span data-host>Ian</span>'s tree?</span>
+    </div>
+
+    <div class="card-body">
+      <div class="polaroid">
+        <img src="ian.png" alt="Ian" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'polaroid-void',textContent:'Ian'}))">
+        <span>Ian</span>
+      </div>
+
+      <h1><span data-host>Ian</span> wants you on his<br>Christmas tree 🎄</h1>
+
+      <p class="mood">Christmas mood: Opening ALL the gifts 🎁</p>
+
+      <div class="envelope">
+        <div class="envelope-flap"></div>
+        <div class="bauble"><span>you</span></div>
+      </div>
+
+      <p class="offer">Answer 10 questions about <span data-host>Ian</span>. Every right answer moves your bauble one branch higher 🎄</p>
+
+      <label class="name-field">
+        <input id="playerName" type="text" maxlength="14" placeholder="Your name on the bauble" autocomplete="off">
+      </label>
+
+      <button type="button" class="cta" id="startBtn">Start</button>
+
+      <p class="count-line"><span id="friendCount">1</span> on Ian's tree so far</p>
+    </div>
+  </section>
+
+  <!-- ② 答题 -->
+  <section class="invite-card is-hidden" data-screen="quiz">
+    <div class="ribbon">
+      <span>Climb, <em data-player>you</em>!</span>
+    </div>
+
+    <div class="card-body">
+      <div class="progress">
+        <span data-progress>1 / 10</span>
+        <div class="dots" id="dots"></div>
+      </div>
+
+      <div class="mini-scene">
+        <svg viewBox="0 0 220 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="tier" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3aa86a"/><stop offset="1" stop-color="#1d6b45"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="220" height="300" fill="none"/>
+          <use href="#xmasTree" width="220" height="300"/>
+          <path d="M110 8 L116 24 132 24 119 34 124 50 110 41 96 50 101 34 88 24 104 24Z" fill="#ffd166"/>
+          <g id="climbBauble">
+            <line x1="110" y1="10" x2="110" y2="40" stroke="#ddd" stroke-width="1"/>
+            <circle cx="110" cy="46" r="13" fill="#ff8fab" stroke="#e26d92" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+
+      <p class="question" data-question>Question</p>
+      <div class="answers" id="answers"></div>
+      <p class="feedback" data-feedback></p>
+    </div>
+  </section>
+
+  <!-- ③ 结果 -->
+  <section class="invite-card is-hidden" data-screen="result">
+    <div class="ribbon">
+      <span>You're on his tree!</span>
+    </div>
+
+    <div class="card-body">
+      <h2 class="result-title" data-result>Branch 0 of 10</h2>
+      <p class="result-copy" data-result-copy></p>
+
+      <div class="tree-preview">
+        <svg viewBox="0 0 220 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="tier2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3aa86a"/><stop offset="1" stop-color="#1d6b45"/>
+            </linearGradient>
+          </defs>
+          <use href="#xmasTree" width="220" height="300"/>
+          <path d="M110 8 L116 24 132 24 119 34 124 50 110 41 96 50 101 34 88 24 104 24Z" fill="#ffd166"/>
+          <g id="resultBauble">
+            <line x1="110" y1="10" x2="110" y2="60" stroke="#ddd" stroke-width="1"/>
+            <circle cx="110" cy="66" r="16" fill="#ff8fab" stroke="#e26d92" stroke-width="2"/>
+            <text x="110" y="70" text-anchor="middle" font-size="9" fill="#5c1f30" data-bauble-name>you</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="board" data-board></div>
+
+      <div class="result-actions">
+        <button type="button" class="cta" id="shareBtn">Send this to a friend</button>
+        <button type="button" class="ghost" id="againBtn">Play again</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

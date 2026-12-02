@@ -1,0 +1,176 @@
+/**
+ * 出题：从 100 道题库里随机抽 10 道，创作者选自己的答案，
+ * 然后调用 tree_create 生成 6 位邀请码。
+ */
+(() => {
+  const PICK = 10;
+
+  const el = {
+    steps: {
+      name: document.querySelector('[data-step="name"]'),
+      quiz: document.querySelector('[data-step="quiz"]'),
+      done: document.querySelector('[data-step="done"]'),
+    },
+    host: document.getElementById('hostInput'),
+    next: document.getElementById('nextBtn'),
+    note: document.getElementById('note'),
+    skip: document.getElementById('skipBtn'),
+    skipNote: document.getElementById('skipNote'),
+    pool: [],
+    count: document.getElementById('mkCount'),
+    dots: document.getElementById('mkDots'),
+    question: document.getElementById('mkQuestion'),
+    answers: document.getElementById('mkAnswers'),
+    hint: document.getElementById('mkHint'),
+    code: document.getElementById('code'),
+    link: document.getElementById('link'),
+    copy: document.getElementById('copyBtn'),
+  };
+
+  const state = {
+    host: '',
+    questions: [],
+    index: 0,
+    picked: [],
+  };
+
+  function show(step) {
+    Object.values(el.steps).forEach((node) => { node.hidden = true; });
+    el.steps[step].hidden = false;
+  }
+
+  function shuffle(list) {
+    const out = list.slice();
+    for (let i = out.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function makeItem([q, options]) {
+    return { q, options, correct: null };
+  }
+
+  function pickQuestions() {
+    const bank = shuffle(window.TREE_BANK || []);
+    el.pool = bank.map(makeItem);          // 剩余的题目
+    const first = el.pool.splice(0, PICK);
+    return first;
+  }
+
+  function skipCurrent() {
+    // 换成题库里还没用过的题
+    const next = el.pool.shift();
+    if (!next) {
+      el.skipNote.textContent = 'No more questions to swap in.';
+      return;
+    }
+
+    state.questions[state.index] = next;
+    el.skipNote.textContent = '';
+    render();
+  }
+
+  function paintDots() {
+    el.dots.innerHTML = '';
+    state.questions.forEach((item, i) => {
+      const dot = document.createElement('span');
+      dot.className = 'mk-dot' + (item.correct !== null ? ' is-done' : '') + (i === state.index ? ' is-now' : '');
+      el.dots.append(dot);
+    });
+  }
+
+  function render() {
+    const item = state.questions[state.index];
+    el.count.textContent = `${state.index + 1} / ${state.questions.length}`;
+    el.question.textContent = item.q;
+    el.answers.innerHTML = '';
+
+    item.options.forEach((label, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mk-answer';
+      button.textContent = label;
+      button.addEventListener('click', () => choose(i));
+      el.answers.append(button);
+    });
+
+    paintDots();
+    el.skipNote.textContent = '';
+  }
+
+  function choose(index) {
+    state.questions[state.index].correct = index;
+    paintDots();
+
+    if (state.index + 1 >= state.questions.length) {
+      publish();
+      return;
+    }
+
+    state.index += 1;
+    render();
+  }
+
+  async function publish() {
+    const client = window.iysSupabase;
+    show('done');
+    el.code.textContent = '…';
+    el.link.value = '';
+
+    if (!client) {
+      el.code.textContent = 'Offline';
+      return;
+    }
+
+    const { data: session } = await client.auth.getSession();
+    if (!session?.session) {
+      window.location.href = `../IYS Account Sign In.html?next=${encodeURIComponent('decomychristmastree/create.html')}`;
+      return;
+    }
+
+    const { data, error } = await client.rpc('tree_create', {
+      p_host: state.host,
+      p_questions: state.questions,
+    });
+
+    if (error || !data) {
+      el.code.textContent = 'Failed';
+      el.hint.textContent = error?.message || 'Could not create the tree — try again.';
+      return;
+    }
+
+    const code = String(data).toUpperCase();
+    el.code.textContent = code;
+    el.link.value = `${location.origin}${location.pathname.replace(/create\.html$/, '')}join.html?code=${code}`;
+  }
+
+  el.next.addEventListener('click', () => {
+    const name = (el.host.value || '').trim().slice(0, 20);
+    if (!name) {
+      el.note.textContent = 'Put your name on the tree first.';
+      el.note.classList.add('is-error');
+      el.host.focus();
+      return;
+    }
+
+    state.host = name;
+    state.questions = pickQuestions();
+    state.index = 0;
+    show('quiz');
+    render();
+  });
+
+  el.host.addEventListener('keydown', (event) => { if (event.key === 'Enter') el.next.click(); });
+
+  el.skip.addEventListener('click', skipCurrent);
+
+  el.copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(el.link.value);
+      el.copy.textContent = 'Copied';
+      setTimeout(() => { el.copy.textContent = 'Copy link'; }, 1500);
+    } catch { el.link.select(); }
+  });
+})();

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enter an invite code · Christmas Tree</title>
+<meta name="theme-color" content="#0b1a24">
+<link rel="stylesheet" href="ai-fab.css?v=1">
+<link rel="stylesheet" href="home.css?v=4">
+<link rel="stylesheet" href="page.css?v=1">
+<script src="../supabase.js?v=20261116d" defer></script>
+<script src="../supabase-config.js?v=20261116d" defer></script>
+<script src="../account-nav.js?v=20261203b" defer></script>
+<script src="../ai-assistant.js?v=20261202a" defer></script>
+    <script src="auth-gate.js?v=2" defer></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="tree-nav">
+  <a class="tree-brand" href="../index.html">IYS</a>
+  <div class="tree-center">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path d="M12 2 18 11h-3.5L20 17H4l5.5-6H6Z" fill="#43b87c" stroke="#1d6b45" stroke-width=".6"/>
+    </svg>
+    <span>Christmas Tree</span>
+  </div>
+  <div class="nav-links">
+    <a class="account-nav-link" href="../IYS Account Sign In.html">Sign in</a>
+    <a class="account-nav-link account-signup-link" href="../IYS Account Sign Up.html">Sign up</a>
+  </div>
+</header>
+
+<main class="page-stage">
+  <a class="back-link" href="index.html">← Back</a>
+
+  <section class="page-card">
+    <span class="page-emoji">🎟️</span>
+    <h1>Enter an invite code</h1>
+    <p class="page-copy">Your friend sent you a code like <code>7K3M9Q</code>. Paste it and their tree opens.</p>
+
+    <input type="text" class="page-input" id="codeInput" placeholder="Paste the invite code" autocomplete="off">
+    <button type="button" class="cta" id="goBtn">Open their tree</button>
+    <p class="page-note" id="note"></p>
+  </section>
+</main>
+
+<script src="join.js?v=1" defer></script>
+</body>
+</html>
