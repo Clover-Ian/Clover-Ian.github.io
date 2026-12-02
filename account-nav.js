@@ -56,6 +56,9 @@
   const signUpLink = document.querySelector('.account-nav-link[href$="IYS Account Sign Up.html"]');
   if (!navLinks || !signInLink || !signUpLink) return;
 
+  // 当前页面所在目录（根目录为 ""，子目录为 "../"）
+  const basePrefix = (signInLink.getAttribute('href') || '').replace(/IYS Account Sign In\.html.*$/, '');
+
   // 只把栏目链接包起来居中，账号相关的元素原地不动
   if (!navLinks.querySelector('.nav-main')) {
     const main = document.createElement('span');
@@ -164,12 +167,12 @@
 
     // 收件箱
     const inbox = document.createElement('a');
-    inbox.href = 'IYS Inbox.html';
+    inbox.href = `${basePrefix}IYS Inbox.html`;
     inbox.className = 'account-menu-inbox';
     inbox.textContent = 'Inbox';
 
     const settings = document.createElement('a');
-    settings.href = 'IYS Account Profile.html?v=20261129';
+    settings.href = `${basePrefix}IYS Account Profile.html?v=20261129`;
     settings.className = 'account-menu-profile';
     settings.textContent = 'Settings';
 
@@ -207,13 +210,12 @@
     signOut.addEventListener('click', async () => {
       setOpen(false);
       await client.auth.signOut().catch(() => {});
-      const prefix = (signInLink.getAttribute('href') || '').replace(/IYS Account Sign In\.html.*$/, '');
-      window.location.assign(`${prefix}index.html`);
+      window.location.assign(`${basePrefix}index.html`);
     });
 
     // Inbox 图标
     const inboxIcon = document.createElement('a');
-    inboxIcon.href = 'IYS Inbox.html';
+    inboxIcon.href = `${basePrefix}IYS Inbox.html`;
     inboxIcon.className = 'nav-inbox';
     inboxIcon.setAttribute('aria-label', 'Inbox');
     inboxIcon.title = 'Inbox';
