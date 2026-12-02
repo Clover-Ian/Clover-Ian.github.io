@@ -16,6 +16,8 @@
     note: document.getElementById('note'),
     skip: document.getElementById('skipBtn'),
     skipNote: document.getElementById('skipNote'),
+    back: document.getElementById('backBtn'),
+    draftNote: document.getElementById('draftNote'),
     pool: [],
     count: document.getElementById('mkCount'),
     dots: document.getElementById('mkDots'),
@@ -27,12 +29,41 @@
     copy: document.getElementById('copyBtn'),
   };
 
+  const DRAFT_KEY = 'iys.tree.draft';
+
   const state = {
     host: '',
     questions: [],
     index: 0,
     picked: [],
   };
+
+  /* ---------- 草稿 ---------- */
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        host: state.host,
+        questions: state.questions,
+        index: state.index,
+        at: Date.now(),
+      }));
+      if (el.draftNote) el.draftNote.hidden = false;
+    } catch { /* 忽略 */ }
+  }
+
+  function readDraft() {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return null;
+      const draft = JSON.parse(raw);
+      if (!Array.isArray(draft.questions) || !draft.questions.length) return null;
+      return draft;
+    } catch { return null; }
+  }
+
+  function clearDraft() {
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* 忽略 */ }
+  }
 
   function show(step) {
     Object.values(el.steps).forEach((node) => { node.hidden = true; });
@@ -70,15 +101,26 @@
     state.questions[state.index] = next;
     el.skipNote.textContent = '';
     render();
+    saveDraft();
   }
 
   function paintDots() {
     el.dots.innerHTML = '';
     state.questions.forEach((item, i) => {
-      const dot = document.createElement('span');
+      const dot = document.createElement('button');
+      dot.type = 'button';
       dot.className = 'mk-dot' + (item.correct !== null ? ' is-done' : '') + (i === state.index ? ' is-now' : '');
+      dot.title = `Question ${i + 1}`;
+      dot.addEventListener('click', () => goTo(i));
       el.dots.append(dot);
     });
+  }
+
+  function goTo(index) {
+    if (index < 0 || index >= state.questions.length) return;
+    state.index = index;
+    render();
+    saveDraft();
   }
 
   function render() {
@@ -98,6 +140,8 @@
 
     paintDots();
     el.skipNote.textContent = '';
+
+    if (el.back) el.back.disabled = state.index === 0;
   }
 
   function choose(index) {
@@ -111,6 +155,7 @@
 
     state.index += 1;
     render();
+    saveDraft();
   }
 
   async function publish() {
@@ -141,6 +186,7 @@
       return;
     }
 
+    clearDraft();
     const code = String(data).toUpperCase();
     el.code.textContent = code;
     el.link.value = `${location.origin}${location.pathname.replace(/create\.html$/, '')}join.html?code=${code}`;
@@ -160,11 +206,25 @@
     state.index = 0;
     show('quiz');
     render();
+    saveDraft();
   });
 
   el.host.addEventListener('keydown', (event) => { if (event.key === 'Enter') el.next.click(); });
 
+  // 恢复草稿
+  const draft = readDraft();
+  if (draft) {
+    state.host = draft.host || '';
+    state.questions = draft.questions;
+    state.index = Math.min(draft.index || 0, draft.questions.length - 1);
+    el.host.value = state.host;
+    show('quiz');
+    render();
+    if (el.draftNote) el.draftNote.hidden = false;
+  }
+
   el.skip.addEventListener('click', skipCurrent);
+  el.back.addEventListener('click', () => goTo(state.index - 1));
 
   el.copy.addEventListener('click', async () => {
     try {

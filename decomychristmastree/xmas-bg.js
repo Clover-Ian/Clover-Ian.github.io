@@ -79,10 +79,27 @@
         <rect x="18" y="28" width="184" height="120" rx="8" fill="#2a1a14"/>
         <rect x="6" y="18" width="208" height="18" rx="6" fill="#3a241b"/>
         <rect x="46" y="64" width="128" height="84" rx="10" fill="#140b08"/>
+        <!-- 柴火 -->
+        <g stroke="#4a2c1a" stroke-width="9" stroke-linecap="round">
+          <line x1="70" y1="142" x2="150" y2="132"/>
+          <line x1="72" y1="132" x2="148" y2="144"/>
+        </g>
+
         <g class="hearth-fire">
-          <ellipse cx="110" cy="140" rx="46" ry="12" fill="#ff9f1c" opacity=".35"/>
-          <path d="M110 76 q18 26 6 44 q-12 18 -22 2 q-10 -18 16 -46" fill="#ffb703"/>
-          <path d="M110 92 q12 18 4 30 q-8 12 -14 0 q-6 -12 10 -30" fill="#ffe08a"/>
+          <ellipse class="fire-glow" cx="110" cy="132" rx="58" ry="20" fill="#ff9f1c" opacity=".28"/>
+          <g class="flames">
+            <path class="flame flame--back" d="M110 62 q18 24 10 42 q-8 18 -20 2 q-12 -18 10 -44"
+                  fill="#ff7b00" opacity=".75"/>
+            <path class="flame flame--mid" d="M110 78 q20 26 8 42 q-12 18 -22 0 q-10 -18 14 -42"
+                  fill="#ffb703"/>
+            <path class="flame flame--front" d="M110 94 q14 20 5 32 q-8 14 -16 0 q-8 -14 11 -32"
+                  fill="#ffe08a"/>
+          </g>
+          <g class="embers">
+            <circle class="ember" cx="98" cy="104" r="1.8" fill="#ffc46b"/>
+            <circle class="ember" cx="118" cy="98" r="1.4" fill="#ffd98a" style="animation-delay:1.1s"/>
+            <circle class="ember" cx="108" cy="92" r="1.2" fill="#ffb347" style="animation-delay:2.2s"/>
+          </g>
         </g>
         <rect x="34" y="140" width="152" height="14" rx="6" fill="#3a241b"/>
       </svg>

@@ -153,11 +153,46 @@
 
 .xmas-hearth svg { width: 100%; height: auto; display: block; }
 
-.hearth-fire { animation: fireFlicker 1.8s ease-in-out infinite alternate; transform-origin: 110px 140px; }
+/* 真火：三层火苗各自摆动 + 火星上飘 + 光晕呼吸 */
+.fire-glow {
+    transform-origin: 110px 132px;
+    animation: glowPulse 2.4s ease-in-out infinite;
+}
 
-@keyframes fireFlicker {
-    from { opacity: .85; transform: scaleY(.97); }
-    to   { opacity: 1;   transform: scaleY(1.03); }
+@keyframes glowPulse {
+    0%, 100% { opacity: .22; transform: scale(1); }
+    50%      { opacity: .4;  transform: scale(1.08); }
+}
+
+.flame {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: flameWobble 1.1s ease-in-out infinite;
+}
+
+.flame--back  { animation-duration: 1.5s; animation-delay: .1s; }
+.flame--mid   { animation-duration: 1.05s; animation-delay: .25s; }
+.flame--front { animation-duration: .8s;  animation-delay: .05s; }
+
+@keyframes flameWobble {
+    0%, 100% { transform: scale(1, 1) skewX(0deg); opacity: .92; }
+    25%      { transform: scale(.94, 1.08) skewX(-3deg); opacity: 1; }
+    60%      { transform: scale(1.05, .94) skewX(3deg); opacity: .88; }
+    80%      { transform: scale(.97, 1.05) skewX(-1.5deg); opacity: 1; }
+}
+
+.embers { transform-box: fill-box; }
+
+.ember {
+    animation: emberRise 2.8s linear infinite;
+    opacity: 0;
+}
+
+@keyframes emberRise {
+    0%   { transform: translateY(0)   scale(.6); opacity: 0; }
+    15%  { opacity: 1; }
+    70%  { opacity: .8; }
+    100% { transform: translateY(-38px) scale(.3); opacity: 0; }
 }
 
 /* ---------- 礼物 ---------- */

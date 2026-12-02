@@ -7,16 +7,16 @@
 <meta name="theme-color" content="#0b1a24">
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="home.css?v=5">
-<link rel="stylesheet" href="xmas-bg.css?v=5">
-<link rel="stylesheet" href="page.css?v=3">
+<link rel="stylesheet" href="xmas-bg.css?v=6">
+<link rel="stylesheet" href="page.css?v=4">
 <script src="../supabase.js?v=20261116d" defer></script>
 <script src="../supabase-config.js?v=20261116d" defer></script>
 <script src="../account-nav.js?v=20261203b" defer></script>
 <script src="../ai-assistant.js?v=20261202a" defer></script>
 <script src="bank.js?v=2" defer></script>
-<script src="create.js?v=4" defer></script>
+<script src="create.js?v=5" defer></script>
     <script src="auth-gate.js?v=2" defer></script>
-    <script src="xmas-bg.js?v=5" defer></script>
+    <script src="xmas-bg.js?v=7" defer></script>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -60,9 +60,12 @@
       <div class="mk-answers" id="mkAnswers"></div>
 
       <div class="mk-footer">
+        <button type="button" class="mk-back" id="backBtn" disabled>← Previous</button>
         <button type="button" class="mk-skip" id="skipBtn">Skip this question</button>
         <span class="mk-skip-note" id="skipNote"></span>
       </div>
+
+      <p class="mk-draft" id="draftNote" hidden>Draft saved — you can close this page and come back.</p>
 
       <p class="page-note" id="mkHint">Pick the answer that is true for you.</p>
     </div>
@@ -82,6 +85,6 @@
   </section>
 </main>
 
-<script src="create.js?v=4" defer></script>
+<script src="create.js?v=5" defer></script>
 </body>
 </html>
