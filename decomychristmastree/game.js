@@ -15,6 +15,7 @@
     question: document.querySelector('[data-question]'),
     answers: document.getElementById('answers'),
     submit: document.getElementById('answerSubmit'),
+    pickHint: document.getElementById('pickHint'),
     feedback: document.querySelector('[data-feedback]'),
     progress: document.querySelector('[data-progress]'),
     dots: document.getElementById('dots'),
@@ -56,7 +57,11 @@
     // 本地预览：不连数据库，用题库随机拼一棵假树
     if (DEMO && Array.isArray(window.TREE_BANK)) {
       const bank = window.TREE_BANK.slice().sort(() => Math.random() - 0.5).slice(0, 10);
-      QUESTIONS = bank.map(([q, options]) => [q, options, [0]]);
+      QUESTIONS = bank.map(([q, options]) => {
+        const count = Math.random() < 0.5 ? 1 : 2;
+        const idx = options.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, count);
+        return [q, options, idx.sort((a, b) => a - b)];
+      });
       TOTAL = QUESTIONS.length;
       document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
       return QUESTIONS.length > 0;
@@ -204,6 +209,15 @@
     state.locked = false;
     state.picked = [];
     if (el.submit) el.submit.disabled = true;
+
+    // 告诉玩家这题有几个正确答案
+    const need = QUESTIONS[state.index][2].length;
+    if (el.pickHint) {
+      el.pickHint.textContent = need > 1
+        ? `Pick ${need} answers — all of them have to be right.`
+        : 'Pick 1 answer.';
+    }
+
     paintDots();
 
     // 选项顺序随机
@@ -224,12 +238,30 @@
   function toggle(button, index) {
     if (state.locked) return;
 
+    const need = QUESTIONS[state.index][2].length;
     const at = state.picked.indexOf(index);
-    if (at === -1) state.picked.push(index);
-    else state.picked.splice(at, 1);
+
+    if (at === -1) {
+      if (state.picked.length >= need) {
+        // 已经选满，先取消一个再选
+        el.pickHint?.classList.add('is-full');
+        setTimeout(() => el.pickHint?.classList.remove('is-full'), 400);
+        return;
+      }
+      state.picked.push(index);
+    } else {
+      state.picked.splice(at, 1);
+    }
 
     button.classList.toggle('is-picked', state.picked.includes(index));
-    if (el.submit) el.submit.disabled = state.picked.length === 0;
+
+    if (el.pickHint) {
+      el.pickHint.textContent = need > 1
+        ? `Pick ${need} — ${state.picked.length} selected.`
+        : 'Pick 1 answer.';
+    }
+
+    if (el.submit) el.submit.disabled = state.picked.length !== need;
   }
 
   function submitAnswer() {
