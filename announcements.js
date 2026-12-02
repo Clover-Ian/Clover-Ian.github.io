@@ -59,7 +59,11 @@
     items.forEach((item) => list.append(renderItem(item)));
 
     main.querySelector('.announcement-list')?.remove();
-    main.prepend(list);
+
+    // 圣诞横幅永远在最上面
+    const hero = main.querySelector('.xmas-hero');
+    if (hero) hero.after(list);
+    else main.prepend(list);
     return true;
   }
 
