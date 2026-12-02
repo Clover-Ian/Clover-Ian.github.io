@@ -56,7 +56,8 @@
       .eq('code', CODE)
       .maybeSingle();
 
-    if (error || !data) return false;
+    if (error) return 'error';        // 服务没准备好
+    if (!data) return 'missing';      // 码不存在
 
     HOST = data.host_name || 'Ian';
     QUESTIONS = (data.questions || []).map((item) => [
@@ -70,13 +71,19 @@
     return QUESTIONS.length > 0;
   }
 
-  function showMissing() {
+  function showMissing(kind) {
     show('intro');
     const card = document.querySelector('[data-screen="intro"] .card-body');
+    const title = kind === 'error' ? 'The tree service is not ready' : 'Tree not found';
+    const copy = kind === 'error'
+      ? 'Something on our side is not set up yet. Try again in a moment.'
+      : `The code <strong>${escapeHTML(CODE)}</strong> does not open a tree. Check it with the friend who sent it — codes are six characters, like 7K3M9Q.`;
+
     card.innerHTML = `
-      <p class="result-title">Tree not found</p>
-      <p class="result-copy">That invite code does not open anything. Ask your friend for the link again.</p>
-      <a class="cta" href="join.html">Enter a different code</a>`;
+      <p class="result-title">${title}</p>
+      <p class="result-copy">${copy}</p>
+      <a class="cta" href="join.html">Try another code</a>
+      <a class="ghost" href="create.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">Make your own tree</a>`;
   }
 
   const treeTop = 46;     // 最高也要在星星下面
@@ -375,9 +382,10 @@
   addEventListener('resize', resize);
 
   if (CODE) {
-    loadTree().then((ok) => {
-      if (!ok) showMissing();
-      else paintBoard();
+    loadTree().then((result) => {
+      if (result === 'missing' || result === 'error') showMissing(result);
+      else if (result === true) paintBoard();
+      else showMissing('missing');
     });
   }
 })();
