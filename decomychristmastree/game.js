@@ -64,6 +64,7 @@
       });
       TOTAL = QUESTIONS.length;
       document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
+      paintPolaroid();
       return QUESTIONS.length > 0;
     }
 
@@ -87,6 +88,7 @@
     TOTAL = QUESTIONS.length || 10;
 
     document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
+    paintPolaroid();
     return QUESTIONS.length > 0;
   }
 
@@ -370,6 +372,23 @@
       </div>`).join('');
   }
 
+  // 拍立得用名字生成的字母卡，不再是写死的图片
+  function paintPolaroid() {
+    const face = document.querySelector('[data-polaroid-face]');
+    const name = document.querySelector('[data-polaroid-name]');
+    if (!face) return;
+
+    const trimmed = (HOST || '').trim();
+    face.textContent = trimmed ? trimmed.slice(0, 1).toUpperCase() : '?';
+    if (name) name.textContent = trimmed || 'Someone';
+
+    // 根据名字生成稳定的配色
+    let hash = 0;
+    for (const ch of trimmed) hash = (hash * 31 + ch.charCodeAt(0)) % 360;
+    face.style.background = `linear-gradient(150deg, hsl(${hash} 72% 84%), hsl(${(hash + 26) % 360} 64% 68%))`;
+    face.style.color = `hsl(${hash} 55% 22%)`;
+  }
+
   function escapeHTML(text) {
     return String(text).replace(/[&<>"']/g, (c) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -458,7 +477,7 @@
   frame();
   addEventListener('resize', resize);
 
-  if (CODE) {
+  if (CODE || DEMO) {
     loadTree().then((result) => {
       if (result === 'missing' || result === 'error') showMissing(result);
       else if (result === true) paintBoard();

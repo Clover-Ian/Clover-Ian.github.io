@@ -812,3 +812,33 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
 }
 
 .pick-hint.is-full { color: var(--red); }
+
+/* 名字生成的拍立得（不再用固定照片） */
+.polaroid--mono { width: 168px; }
+
+.polaroid--mono .polaroid-face {
+    width: 148px;
+    height: 148px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+    font-size: clamp(48px, 12vw, 76px);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+}
+
+.polaroid--mono .polaroid-face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, .55) 1px, transparent 1px);
+    background-size: 14px 14px;
+    opacity: .35;
+    border-radius: 3px;
+    pointer-events: none;
+}
+
+.polaroid--mono { position: relative; }
+
+.polaroid--mono .polaroid-face { position: relative; overflow: hidden; }
