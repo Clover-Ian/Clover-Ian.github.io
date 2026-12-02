@@ -14,6 +14,7 @@
     start: document.getElementById('startBtn'),
     question: document.querySelector('[data-question]'),
     answers: document.getElementById('answers'),
+    submit: document.getElementById('answerSubmit'),
     feedback: document.querySelector('[data-feedback]'),
     progress: document.querySelector('[data-progress]'),
     dots: document.getElementById('dots'),
@@ -44,6 +45,7 @@
     score: 0,
     locked: false,
     color: BAUBLE_COLORS[0],
+    picked: [],
   };
 
   async function loadTree() {
@@ -60,11 +62,11 @@
     if (!data) return 'missing';      // 码不存在
 
     HOST = data.host_name || 'Ian';
-    QUESTIONS = (data.questions || []).map((item) => [
-      item.q,
-      item.options,
-      Number(item.correct) || 0,
-    ]);
+    QUESTIONS = (data.questions || []).map((item) => {
+      const raw = item.correct;
+      const correct = Array.isArray(raw) ? raw.map(Number) : [Number(raw) || 0];
+      return [item.q, item.options, correct];
+    });
     TOTAL = QUESTIONS.length || 10;
 
     document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
@@ -185,52 +187,74 @@
     el.feedback.textContent = '';
     el.answers.innerHTML = '';
     state.locked = false;
+    state.picked = [];
+    if (el.submit) el.submit.disabled = true;
     paintDots();
 
     // 选项顺序随机
     const order = options.map((label, i) => ({ label, i })).sort(() => Math.random() - 0.5);
+    el.currentOrder = order;
 
     order.forEach(({ label, i }) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'answer';
       button.textContent = label;
-      button.addEventListener('click', () => choose(button, i, order));
+      button.dataset.index = String(i);
+      button.addEventListener('click', () => toggle(button, i));
       el.answers.append(button);
     });
   }
 
-  function choose(button, index, order) {
+  function toggle(button, index) {
     if (state.locked) return;
+
+    const at = state.picked.indexOf(index);
+    if (at === -1) state.picked.push(index);
+    else state.picked.splice(at, 1);
+
+    button.classList.toggle('is-picked', state.picked.includes(index));
+    if (el.submit) el.submit.disabled = state.picked.length === 0;
+  }
+
+  function submitAnswer() {
+    if (state.locked || !state.picked.length) return;
     state.locked = true;
 
     const correct = QUESTIONS[state.index][2];
-    const right = index === correct;
+    const picked = [...state.picked].sort((a, b) => a - b);
+    const wanted = [...correct].sort((a, b) => a - b);
+    const right = picked.length === wanted.length && picked.every((v, i) => v === wanted[i]);
 
-    Array.from(el.answers.children).forEach((node) => { node.disabled = true; });
-    button.classList.add(right ? 'is-right' : 'is-wrong');
+    Array.from(el.answers.children).forEach((node) => {
+      const at = Number(node.dataset.index);
+      node.disabled = true;
+      if (wanted.includes(at)) node.classList.add('is-right');
+      else if (picked.includes(at)) node.classList.add('is-wrong');
+    });
+
+    if (el.submit) el.submit.disabled = true;
 
     if (right) {
       state.score += 1;
       state.results.push(true);
       paintClimb();
-      el.feedback.textContent = 'Correct — your bauble climbs a branch 🎄';
+      el.feedback.textContent = wanted.length > 1
+        ? 'All of them — your bauble climbs a branch 🎄'
+        : 'Correct — your bauble climbs a branch 🎄';
     } else {
       state.results.push(false);
-      const rightButton = Array.from(el.answers.children)
-        .find((node) => node.textContent === order[right]?.label);
-      if (rightButton) rightButton.classList.add('is-right');
       el.feedback.textContent = 'Not this time — but the tree is still yours.';
     }
 
     paintDots();
-
     setTimeout(() => {
       state.index += 1;
       if (state.index >= QUESTIONS.length) finish();
       else renderQuestion();
     }, 1100);
   }
+
 
   function finish() {
     const score = state.score;
@@ -364,6 +388,7 @@
   }
 
   /* ---------- 启动 ---------- */
+  el.submit?.addEventListener('click', submitAnswer);
   el.start.addEventListener('click', startGame);
   el.name.addEventListener('keydown', (event) => { if (event.key === 'Enter') startGame(); });
   el.share.addEventListener('click', share);

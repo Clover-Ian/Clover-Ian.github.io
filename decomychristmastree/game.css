@@ -678,3 +678,17 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
     font-size: 11.5px;
     color: var(--muted);
 }
+
+/* 多选：选中态 */
+.answer.is-picked {
+    border-color: var(--gold-deep);
+    background: #fff7e6;
+    font-weight: 600;
+}
+
+.answer.is-picked::before {
+    content: "✓";
+    margin-right: 7px;
+    color: var(--gold-deep);
+    font-weight: 700;
+}

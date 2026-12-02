@@ -17,6 +17,7 @@
     skip: document.getElementById('skipBtn'),
     skipNote: document.getElementById('skipNote'),
     back: document.getElementById('backBtn'),
+    nextBtn: document.getElementById('nextQBtn'),
     draftNote: document.getElementById('draftNote'),
     pool: [],
     count: document.getElementById('mkCount'),
@@ -80,7 +81,7 @@
   }
 
   function makeItem([q, options]) {
-    return { q, options, correct: null };
+    return { q, options, correct: [] };
   }
 
   function pickQuestions() {
@@ -109,7 +110,7 @@
     state.questions.forEach((item, i) => {
       const dot = document.createElement('button');
       dot.type = 'button';
-      dot.className = 'mk-dot' + (item.correct !== null ? ' is-done' : '') + (i === state.index ? ' is-now' : '');
+      dot.className = 'mk-dot' + (Array.isArray(item.correct) && item.correct.length ? ' is-done' : '') + (i === state.index ? ' is-now' : '');
       dot.title = `Question ${i + 1}`;
       dot.addEventListener('click', () => goTo(i));
       el.dots.append(dot);
@@ -125,6 +126,8 @@
 
   function render() {
     const item = state.questions[state.index];
+    if (!Array.isArray(item.correct)) item.correct = [];
+
     el.count.textContent = `${state.index + 1} / ${state.questions.length}`;
     el.question.textContent = item.q;
     el.answers.innerHTML = '';
@@ -132,9 +135,14 @@
     item.options.forEach((label, i) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'mk-answer';
-      button.textContent = label;
-      button.addEventListener('click', () => choose(i));
+      button.className = 'mk-answer' + (item.correct.includes(i) ? ' is-picked' : '');
+
+      const mark = document.createElement('span');
+      mark.className = 'mk-tick';
+      mark.textContent = item.correct.includes(i) ? '✓' : '';
+
+      button.append(mark, document.createTextNode(label));
+      button.addEventListener('click', () => toggle(i));
       el.answers.append(button);
     });
 
@@ -142,11 +150,24 @@
     el.skipNote.textContent = '';
 
     if (el.back) el.back.disabled = state.index === 0;
+    if (el.nextBtn) el.nextBtn.disabled = item.correct.length === 0;
   }
 
-  function choose(index) {
-    state.questions[state.index].correct = index;
-    paintDots();
+  function toggle(index) {
+    const item = state.questions[state.index];
+    if (!Array.isArray(item.correct)) item.correct = [];
+
+    const at = item.correct.indexOf(index);
+    if (at === -1) item.correct.push(index);
+    else item.correct.splice(at, 1);
+
+    render();
+    saveDraft();
+  }
+
+  function nextQuestion() {
+    const item = state.questions[state.index];
+    if (!item.correct?.length) return;
 
     if (state.index + 1 >= state.questions.length) {
       publish();
@@ -225,6 +246,7 @@
 
   el.skip.addEventListener('click', skipCurrent);
   el.back.addEventListener('click', () => goTo(state.index - 1));
+  el.nextBtn.addEventListener('click', nextQuestion);
 
   el.copy.addEventListener('click', async () => {
     try {
