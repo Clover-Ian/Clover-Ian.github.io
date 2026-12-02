@@ -12,7 +12,7 @@
 
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="xmas-bg.css?v=9">
-<link rel="stylesheet" href="game.css?v=12">
+<link rel="stylesheet" href="game.css?v=14">
 
 <script src="../supabase.js?v=20261116d" defer></script>
 <script src="../supabase-config.js?v=20261116d" defer></script>
@@ -20,8 +20,9 @@
 <script src="../ai-assistant.js?v=20261202a" defer></script>
 <script src="auth-gate.js?v=2" defer></script>
 <script src="bank.js?v=3" defer></script>
-<script src="game.js?v=11" defer></script>
+<script src="game.js?v=12" defer></script>
     <script src="xmas-bg.js?v=8" defer></script>
+<script>document.documentElement.classList.add('tree-booting');</script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -190,16 +191,16 @@
   <!-- ① 邀请卡 -->
   <section class="invite-card" data-screen="intro">
     <div class="ribbon">
-      <span>Who's on <span data-host>Ian</span>'s tree?</span>
+      <span>Who's on <span data-host>this</span>'s tree?</span>
     </div>
 
     <div class="card-body">
       <div class="polaroid polaroid--mono" data-polaroid>
         <div class="polaroid-face" data-polaroid-face>I</div>
-        <span data-polaroid-name>Ian</span>
+        <span data-polaroid-name>—</span>
       </div>
 
-      <h1><span data-host>Ian</span> wants you on his<br>Christmas tree 🎄</h1>
+      <h1><span data-host>Someone</span> wants you on his<br>Christmas tree 🎄</h1>
 
       <p class="mood">Christmas mood: Opening ALL the gifts 🎁</p>
 
@@ -208,7 +209,7 @@
         <div class="bauble"><i class="bauble-cap"></i><span>you</span></div>
       </div>
 
-      <p class="offer">Answer 10 questions about <span data-host>Ian</span>. Every right answer moves your bauble one branch higher 🎄</p>
+      <p class="offer">Answer 10 questions about <span data-host>them</span>. Every right answer moves your bauble one branch higher 🎄</p>
 
       <label class="name-field">
         <input id="playerName" type="text" maxlength="14" placeholder="Your name on the bauble" autocomplete="off">

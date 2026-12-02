@@ -65,6 +65,7 @@
       TOTAL = QUESTIONS.length;
       document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
       paintPolaroid();
+      revealCard();
       return QUESTIONS.length > 0;
     }
 
@@ -92,7 +93,12 @@
     return QUESTIONS.length > 0;
   }
 
+  function revealCard() {
+    document.documentElement.classList.remove('tree-booting');
+  }
+
   function showMissing(kind) {
+    revealCard();
     show('intro');
 
     // 丝带标题原本写着主人名字，这里不能继续显示，否则会误导
@@ -477,11 +483,13 @@
   frame();
   addEventListener('resize', resize);
 
+  setTimeout(revealCard, 4000);   // 兜底：4 秒后一定显示
+
   if (CODE || DEMO) {
     loadTree().then((result) => {
       if (result === 'missing' || result === 'error') showMissing(result);
       else if (result === true) paintBoard();
       else showMissing('missing');
-    });
+    }).catch(() => { revealCard(); showMissing('error'); });
   }
 })();
