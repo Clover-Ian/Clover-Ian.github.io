@@ -48,8 +48,20 @@
     picked: [],
   };
 
+  const DEMO = new URLSearchParams(location.search).has('demo');
+
   async function loadTree() {
     const client = window.iysSupabase;
+
+    // 本地预览：不连数据库，用题库随机拼一棵假树
+    if (DEMO && Array.isArray(window.TREE_BANK)) {
+      const bank = window.TREE_BANK.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+      QUESTIONS = bank.map(([q, options]) => [q, options, [0]]);
+      TOTAL = QUESTIONS.length;
+      document.querySelectorAll('[data-host]').forEach((node) => { node.textContent = HOST; });
+      return QUESTIONS.length > 0;
+    }
+
     if (!client || !CODE) return false;
 
     const { data, error } = await client
@@ -93,8 +105,8 @@
       <a class="ghost" href="create.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">Make your own tree</a>`;
   }
 
-  const treeTop = 46;     // 最高也要在星星下面
-  const treeBottom = 262;
+  const treeTop = 52;     // 最高也要在星星下面
+  const treeBottom = 244;
 
   function say(text) {
     el.toast.textContent = text;
@@ -118,13 +130,11 @@
   function paintBaubleColor() {
     const [fill, stroke, ink] = state.color;
 
-    el.climb?.querySelector('circle')?.setAttribute('fill', fill);
-    el.climb?.querySelector('circle')?.setAttribute('stroke', stroke);
-    el.climb?.querySelector('line')?.setAttribute('stroke', stroke);
+    el.climb?.querySelector('.bauble-body')?.setAttribute('fill', fill);
+    el.climb?.querySelector('.bauble-body')?.setAttribute('stroke', stroke);
 
-    el.resultBauble?.querySelector('circle')?.setAttribute('fill', fill);
-    el.resultBauble?.querySelector('circle')?.setAttribute('stroke', stroke);
-    el.resultBauble?.querySelector('line')?.setAttribute('stroke', stroke);
+    el.resultBauble?.querySelector('.bauble-body')?.setAttribute('fill', fill);
+    el.resultBauble?.querySelector('.bauble-body')?.setAttribute('stroke', stroke);
 
     if (el.baubleName) el.baubleName.setAttribute('fill', ink);
 
@@ -154,6 +164,13 @@
   }
 
   function startGame() {
+    // 题目还没加载完（慢网络）就先等一下
+    if (!QUESTIONS.length) {
+      say('Loading the tree…');
+      loadTree().then((ok) => { if (ok === true) startGame(); });
+      return;
+    }
+
     const name = (el.name.value || '').trim().slice(0, 14);
     if (!name) {
       el.name.focus();
@@ -168,8 +185,6 @@
     state.score = 0;
     state.results = [];
     state.locked = false;
-    state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
-
     paintBaubleColor();
     el.playerLabels.forEach((label) => { label.textContent = name; });
     if (el.baubleName) el.baubleName.textContent = name;

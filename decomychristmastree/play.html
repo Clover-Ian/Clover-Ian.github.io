@@ -12,14 +12,15 @@
 
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="xmas-bg.css?v=6">
-<link rel="stylesheet" href="game.css?v=4">
+<link rel="stylesheet" href="game.css?v=8">
 
 <script src="../supabase.js?v=20261116d" defer></script>
 <script src="../supabase-config.js?v=20261116d" defer></script>
 <script src="../account-nav.js?v=20261203b" defer></script>
 <script src="../ai-assistant.js?v=20261202a" defer></script>
 <script src="auth-gate.js?v=2" defer></script>
-<script src="game.js?v=4" defer></script>
+<script src="bank.js?v=3" defer></script>
+<script src="game.js?v=7" defer></script>
     <script src="xmas-bg.js?v=7" defer></script>
 </head>
 <body>
@@ -124,6 +125,44 @@
   </defs>
 </svg>
 
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <linearGradient id="playNeedles" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#43b87c"/><stop offset="1" stop-color="#1d6b45"/>
+    </linearGradient>
+
+    <symbol id="playTree" viewBox="0 0 220 300">
+      <g stroke="#12603c" stroke-width="2" stroke-linejoin="round">
+        <path d="M110 24 L86 84 Q 94 94 102 84 Q 110 94 118 84 Q 126 94 134 84 Z" fill="url(#playNeedles)"/>
+        <path d="M110 70 L70 148 Q 80 160 90 148 Q 100 160 110 148 Q 120 160 130 148 Q 140 160 150 148 Z" fill="url(#playNeedles)"/>
+        <path d="M110 132 L52 214 Q 64 228 76 214 Q 88 228 100 214 Q 112 228 124 214 Q 136 228 148 214 Q 158 226 168 214 Z" fill="url(#playNeedles)"/>
+        <path d="M110 196 L34 280 Q 48 294 62 280 Q 76 294 90 280 Q 104 294 118 280 Q 132 294 146 280 Q 160 294 174 280 Q 182 290 190 280 Z" fill="url(#playNeedles)"/>
+      </g>
+
+      <!-- 彩带 -->
+      <g stroke="#ffd166" stroke-width="2" fill="none" opacity=".85" stroke-linecap="round">
+        <path d="M88 100 Q 110 116 132 100"/>
+        <path d="M76 172 Q 110 194 144 172"/>
+        <path d="M60 242 Q 110 268 160 242"/>
+      </g>
+
+      <!-- 串灯 -->
+      <g fill="#fff4c2">
+        <circle cx="92" cy="110" r="2.8"/><circle cx="128" cy="122" r="2.8"/>
+        <circle cx="80" cy="184" r="2.8"/><circle cx="140" cy="196" r="2.8"/>
+        <circle cx="66" cy="254" r="2.8"/><circle cx="154" cy="262" r="2.8"/>
+      </g>
+
+      <!-- 挂饰 -->
+      <circle cx="96" cy="144" r="7" fill="#e0313f" stroke="#a81f2c" stroke-width="1"/>
+      <path d="M136 152 l3 6 6 .8-4.4 4.2 1.1 6-5.7-3-5.7 3 1.1-6-4.4-4.2 6-.8Z" fill="#ffd166" stroke="#d9a13a" stroke-width=".8"/>
+      <circle cx="78" cy="218" r="6.5" fill="#8ecae6" stroke="#4f8fae" stroke-width="1"/>
+      <circle cx="142" cy="240" r="6" fill="#a06cd5" stroke="#7a4cab" stroke-width="1"/>
+      <path d="M110 268 a7 7 0 0 1 14 0 v6 h-14Z" fill="#f4c15a" stroke="#c9922c" stroke-width="1"/>
+    </symbol>
+  </defs>
+</svg>
+
 <canvas id="snow" aria-hidden="true"></canvas>
 
 <header class="tree-nav">
@@ -162,7 +201,7 @@
 
       <div class="envelope">
         <div class="envelope-flap"></div>
-        <div class="bauble"><span>you</span></div>
+        <div class="bauble"><i class="bauble-cap"></i><span>you</span></div>
       </div>
 
       <p class="offer">Answer 10 questions about <span data-host>Ian</span>. Every right answer moves your bauble one branch higher 🎄</p>
@@ -200,8 +239,10 @@
           <use href="#xmasTree" width="220" height="300"/>
           <path d="M110 8 L116 24 132 24 119 34 124 50 110 41 96 50 101 34 88 24 104 24Z" fill="#ffd166"/>
           <g id="climbBauble">
-            <line x1="110" y1="10" x2="110" y2="40" stroke="#ddd" stroke-width="1"/>
-            <circle cx="110" cy="46" r="13" fill="#ff8fab" stroke="#e26d92" stroke-width="2"/>
+            <line x1="110" y1="10" x2="110" y2="38" stroke="#e8e2d5" stroke-width="1.4"/>
+            <rect x="104" y="36" width="12" height="6" rx="2" fill="#f4c15a"/>
+            <circle class="bauble-body" cx="110" cy="54" r="14" fill="#ff8fab" stroke="#d9668a" stroke-width="2"/>
+            <ellipse class="bauble-shine" cx="105" cy="49" rx="4.2" ry="3" fill="#ffffff" opacity=".55"/>
           </g>
         </svg>
       </div>
@@ -233,9 +274,11 @@
           <use href="#xmasTree" width="220" height="300"/>
           <path d="M110 8 L116 24 132 24 119 34 124 50 110 41 96 50 101 34 88 24 104 24Z" fill="#ffd166"/>
           <g id="resultBauble">
-            <line x1="110" y1="10" x2="110" y2="60" stroke="#ddd" stroke-width="1"/>
-            <circle cx="110" cy="66" r="16" fill="#ff8fab" stroke="#e26d92" stroke-width="2"/>
-            <text x="110" y="70" text-anchor="middle" font-size="9" fill="#5c1f30" data-bauble-name>you</text>
+            <line x1="110" y1="10" x2="110" y2="52" stroke="#e8e2d5" stroke-width="1.4"/>
+            <rect x="103" y="50" width="14" height="7" rx="2" fill="#f4c15a"/>
+            <circle class="bauble-body" cx="110" cy="70" r="18" fill="#ff8fab" stroke="#d9668a" stroke-width="2"/>
+            <ellipse class="bauble-shine" cx="104" cy="64" rx="5.4" ry="3.8" fill="#ffffff" opacity=".6"/>
+            <text x="110" y="74" text-anchor="middle" font-size="9" fill="#5c1f30" data-bauble-name>you</text>
           </g>
         </svg>
       </div>
