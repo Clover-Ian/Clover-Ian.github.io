@@ -74,7 +74,6 @@
       title: 'Website',
       columns: [
         { heading: 'IYS Website', links: [
-          ['IYS Decomychristmastree', 'decomychristmastree/index.html'],
           ['IYS Arcade', 'IYS Arcade.html'],
           ['IYS Critters', 'IYS Critters.html'],
         ] },
