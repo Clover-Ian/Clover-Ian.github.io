@@ -76,6 +76,7 @@
         { heading: 'IYS Website', links: [
           ['IYS Arcade', 'IYS Arcade.html'],
           ['IYS Critters', 'IYS Critters.html'],
+          ['Decorate a Christmas tree', 'decomychristmastree/'],
         ] },
       ],
     },
