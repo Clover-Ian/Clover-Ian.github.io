@@ -73,6 +73,11 @@
 
   function showMissing(kind) {
     show('intro');
+
+    // 丝带标题原本写着主人名字，这里不能继续显示，否则会误导
+    const ribbon = document.querySelector('[data-screen="intro"] .ribbon span');
+    if (ribbon) ribbon.textContent = kind === 'error' ? 'Something is not ready' : 'No tree here';
+
     const card = document.querySelector('[data-screen="intro"] .card-body');
     const title = kind === 'error' ? 'The tree service is not ready' : 'Tree not found';
     const copy = kind === 'error'

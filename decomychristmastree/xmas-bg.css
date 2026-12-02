@@ -1,0 +1,191 @@
+/* 圣诞场景背景：天空 + 星星 + 花环 + 树枝 + 雪堆 + 挂饰 */
+.xmas-scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+        radial-gradient(120% 80% at 50% -10%, #17384b 0%, #0d2130 40%, #071018 75%, #04090d 100%);
+}
+
+/* 星星 */
+.xmas-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1.6px 1.6px at 12% 18%, #fff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 28% 8%, #fff 50%, transparent 51%),
+        radial-gradient(1.8px 1.8px at 42% 26%, #fff 50%, transparent 51%),
+        radial-gradient(1.1px 1.1px at 58% 12%, #fff 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 72% 22%, #fff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 86% 10%, #fff 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 92% 32%, #fff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 8% 40%, #fff 50%, transparent 51%);
+    opacity: .55;
+    animation: starTwinkle 5s ease-in-out infinite alternate;
+}
+
+@keyframes starTwinkle {
+    from { opacity: .35; }
+    to   { opacity: .75; }
+}
+
+/* 顶部彩灯 */
+.xmas-lights {
+    position: absolute;
+    top: 58px;          /* 在导航栏下方 */
+    opacity: .9;
+    left: 0;
+    right: 0;
+    height: 70px;
+}
+
+.xmas-lights svg { width: 100%; height: 100%; display: block; }
+
+.xmas-bulb { animation: bulbGlow 3s ease-in-out infinite; }
+
+@keyframes bulbGlow {
+    0%, 100% { opacity: .45; }
+    50%      { opacity: 1; }
+}
+
+/* 两角的冷杉枝 */
+.xmas-branch {
+    position: absolute;
+    width: 220px;
+    opacity: .85;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .45));
+}
+
+.xmas-branch--left  { top: 62px; left: -46px; transform: rotate(-8deg); }
+.xmas-branch--right { top: 66px; right: -56px; transform: rotate(10deg) scaleX(-1); }
+
+/* 底部雪堆 */
+.xmas-snowdrift {
+    position: absolute;
+    left: -5%;
+    right: -5%;
+    bottom: -40px;
+    height: 200px;
+    background: radial-gradient(62% 120% at 50% 100%, rgba(240, 250, 255, .55) 0%, rgba(200, 224, 240, .22) 55%, rgba(200, 224, 240, 0) 100%);
+    opacity: .7;
+    filter: blur(6px);
+}
+
+/* 悬吊的彩球 */
+.xmas-hang {
+    position: absolute;
+    top: 58px;
+    width: 28px;
+    height: 108px;
+    transform-origin: 50% 0;
+    animation: hangSway 5.5s ease-in-out infinite;
+}
+
+.xmas-hang--a { left: 14%; animation-delay: .4s; }
+.xmas-hang--b { right: 17%; animation-delay: 1.6s; }
+.xmas-hang--c { left: 30%; animation-delay: 2.4s; width: 22px; height: 88px; }
+
+@keyframes hangSway {
+    0%, 100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(4deg); }
+}
+
+/* 室内：窗户 + 月亮 */
+.xmas-window {
+    position: absolute;
+    top: 170px;
+    right: 7%;
+    width: 150px;
+    height: 190px;
+    border-radius: 10px;
+    border: 6px solid rgba(255, 255, 255, .08);
+    background:
+        radial-gradient(60% 45% at 65% 30%, rgba(255, 245, 200, .22), transparent 70%),
+        linear-gradient(180deg, #0b2436, #061520);
+    box-shadow: inset 0 0 40px rgba(120, 180, 220, .18), 0 12px 32px rgba(0, 0, 0, .35);
+    opacity: .75;
+}
+
+.xmas-window::before,
+.xmas-window::after {
+    content: "";
+    position: absolute;
+    background: rgba(255, 255, 255, .10);
+}
+
+.xmas-window::before { left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-2px); }
+.xmas-window::after  { top: 50%; left: 0; right: 0; height: 4px; transform: translateY(-2px); }
+
+@media (max-width: 900px) {
+    .xmas-window { display: none; }
+    .xmas-branch { width: 150px; }
+    .xmas-hang--c { display: none; }
+}
+
+/* ---------- 暖光 ---------- */
+.xmas-warm {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(45% 35% at 50% 82%, rgba(255, 176, 92, 0.16), transparent 70%),
+        radial-gradient(35% 30% at 18% 88%, rgba(255, 140, 70, 0.14), transparent 72%),
+        radial-gradient(30% 28% at 84% 86%, rgba(255, 200, 130, 0.12), transparent 72%);
+    mix-blend-mode: screen;
+    animation: warmPulse 7s ease-in-out infinite;
+}
+
+@keyframes warmPulse {
+    0%, 100% { opacity: .8; }
+    50%      { opacity: 1; }
+}
+
+/* ---------- 壁炉 ---------- */
+.xmas-hearth {
+    position: absolute;
+    left: 4%;
+    bottom: 6%;
+    width: 210px;
+    opacity: .9;
+    filter: drop-shadow(0 12px 30px rgba(0, 0, 0, .5));
+}
+
+.xmas-hearth svg { width: 100%; height: auto; display: block; }
+
+.hearth-fire { animation: fireFlicker 1.8s ease-in-out infinite alternate; transform-origin: 110px 140px; }
+
+@keyframes fireFlicker {
+    from { opacity: .85; transform: scaleY(.97); }
+    to   { opacity: 1;   transform: scaleY(1.03); }
+}
+
+/* ---------- 礼物 ---------- */
+.xmas-gifts {
+    position: absolute;
+    right: 7%;
+    bottom: 8%;      /* 避开右下角的 IYS AI 按钮 */
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.gift { width: 86px; height: 78px; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .45)); }
+.gift--a { width: 96px; height: 88px; animation: giftBob 6s ease-in-out infinite; }
+.gift--b { width: 74px;  height: 68px;  animation: giftBob 7s ease-in-out infinite .8s; }
+.gift--c { width: 62px;  height: 58px;  animation: giftBob 6.5s ease-in-out infinite 1.6s; }
+
+@keyframes giftBob {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-3px); }
+}
+
+@media (max-width: 1100px) {
+    .xmas-hearth { width: 150px; left: 2%; }
+    .gift { width: 70px; height: 64px; }
+    .gift--a { width: 80px; height: 72px; }
+}
+
+@media (max-width: 860px) {
+    .xmas-hearth, .xmas-gifts { display: none; }
+}
