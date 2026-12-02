@@ -763,3 +763,40 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
 #climbBauble .bauble-body {
     stroke-width: 2.4;
 }
+
+/* 返回圣诞主页 */
+.stage-back {
+    position: fixed;
+    top: 74px;
+    left: clamp(14px, 3vw, 32px);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px 7px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(8, 24, 18, 0.55);
+    backdrop-filter: blur(8px);
+    color: rgba(246, 239, 228, 0.85);
+    font-size: 12px;
+    text-decoration: none;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.stage-back:hover {
+    background: rgba(255, 209, 102, 0.16);
+    border-color: rgba(255, 209, 102, 0.45);
+    color: #ffe08a;
+    text-decoration: none;
+}
+
+@media (max-width: 720px) {
+    .stage-back {
+        top: auto;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 9px 18px;
+    }
+}

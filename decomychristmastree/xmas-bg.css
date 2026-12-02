@@ -100,25 +100,60 @@
     width: 150px;
     height: 190px;
     border-radius: 10px;
-    border: 6px solid rgba(255, 255, 255, .08);
+    border: 6px solid rgba(255, 236, 200, .16);
     background:
-        radial-gradient(60% 45% at 65% 30%, rgba(255, 245, 200, .22), transparent 70%),
-        linear-gradient(180deg, #0b2436, #061520);
-    box-shadow: inset 0 0 40px rgba(120, 180, 220, .18), 0 12px 32px rgba(0, 0, 0, .35);
-    opacity: .75;
+        radial-gradient(70% 55% at 62% 34%, rgba(255, 232, 176, .55), rgba(255, 208, 134, .18) 45%, transparent 72%),
+        linear-gradient(180deg, #23384a 0%, #16293a 55%, #0d1c28 100%);
+    box-shadow:
+        0 0 60px 18px rgba(255, 198, 120, .22),
+        0 0 120px 46px rgba(255, 186, 100, .10),
+        inset 0 0 42px rgba(255, 214, 150, .22),
+        0 12px 32px rgba(0, 0, 0, .35);
+    animation: windowGlow 6s ease-in-out infinite;
 }
 
-.xmas-window::before,
-.xmas-window::after {
+@keyframes windowGlow {
+    0%, 100% { box-shadow: 0 0 60px 18px rgba(255, 198, 120, .20), 0 0 120px 46px rgba(255, 186, 100, .09), inset 0 0 42px rgba(255, 214, 150, .20), 0 12px 32px rgba(0, 0, 0, .35); }
+    50%      { box-shadow: 0 0 74px 24px rgba(255, 206, 132, .30), 0 0 150px 60px rgba(255, 186, 100, .14), inset 0 0 52px rgba(255, 222, 164, .28), 0 12px 32px rgba(0, 0, 0, .35); }
+}
+
+/* 月亮 */
+.win-moon {
+    position: absolute;
+    top: 22px;
+    right: 26px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #fffdf2, #ffe9b8 60%, #ffd98a);
+    box-shadow: 0 0 22px 8px rgba(255, 232, 176, .55);
+}
+
+/* 窗台 + 小蜡烛 */
+.win-sill {
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: -12px;
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #6b4a30, #3d2818);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .4);
+}
+
+.win-sill::before,
+.win-sill::after {
     content: "";
     position: absolute;
-    background: rgba(255, 255, 255, .10);
+    bottom: 100%;
+    width: 7px;
+    height: 18px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #fff6dc, #e8cf9e);
 }
 
-.xmas-window::before { left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-2px); }
-.xmas-window::after  { top: 50%; left: 0; right: 0; height: 4px; transform: translateY(-2px); }
-
-@media (max-width: 900px) {
+.win-sill::before { left: 26px; }
+.win-sill::after  { left: 54px; height: 14px; }@media (max-width: 900px) {
     .xmas-window { display: none; }
     .xmas-branch { width: 150px; }
     .xmas-hang--c { display: none; }
@@ -223,4 +258,29 @@
 
 @media (max-width: 860px) {
     .xmas-hearth, .xmas-gifts { display: none; }
+}
+
+
+/* 窗户投到地上的暖光 */
+.xmas-spill {
+    position: absolute;
+    top: 300px;
+    right: 2%;
+    width: 320px;
+    height: 360px;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(52% 46% at 50% 32%, rgba(255, 206, 140, .30) 0%, rgba(255, 200, 128, .12) 45%, transparent 72%);
+    filter: blur(26px);
+    opacity: .85;
+    animation: spillPulse 6s ease-in-out infinite;
+}
+
+@keyframes spillPulse {
+    0%, 100% { opacity: .65; }
+    50%      { opacity: .9; }
+}
+
+@media (max-width: 900px) {
+    .xmas-spill { display: none; }
 }

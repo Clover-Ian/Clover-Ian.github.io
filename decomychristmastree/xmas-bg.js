@@ -51,7 +51,11 @@
       <circle cx="60" cy="118" r="5" fill="#43b87c"/>
     </svg>
 
-    <div class="xmas-window"></div>
+    <div class="xmas-window">
+      <span class="win-moon" aria-hidden="true"></span>
+      <span class="win-sill" aria-hidden="true"></span>
+    </div>
+    <div class="xmas-spill" aria-hidden="true"></div>
 
     <svg class="xmas-hang xmas-hang--a" viewBox="0 0 40 120">
       <line x1="20" y1="0" x2="20" y2="54" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
