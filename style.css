@@ -6564,9 +6564,9 @@ button.button-link:disabled {
 }
 
 /* ---------- Christmas 区域（需要登录） ---------- */
+/* 锁定时只禁用交互，模糊交给遮罩自己的 backdrop-filter */
 .is-xmas-locked main,
 .is-xmas-locked .site-footer {
-    filter: blur(4px);
     pointer-events: none;
     user-select: none;
 }

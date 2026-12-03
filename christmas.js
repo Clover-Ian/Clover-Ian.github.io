@@ -7,8 +7,9 @@
   const body = document.body;
   if (!gate) return;
 
-  const here = window.location.pathname.split('/').pop() + window.location.search;
-  const next = encodeURIComponent(`IYS Christmas.html`);
+  // 登录后回到当前这一页（保留文件名）
+  const file = window.location.pathname.split('/').pop() || 'IYS Christmas.html';
+  const next = encodeURIComponent(file);
 
   const signIn = document.getElementById('gateSignIn');
   const signUp = document.getElementById('gateSignUp');
