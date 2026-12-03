@@ -26,6 +26,10 @@
   }
 
   async function check() {
+    // 本地预览：跳过登录墙
+    const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (local && new URLSearchParams(location.search).has('dev')) { unlock(); return; }
+
     const client = window.iysSupabase;
     if (!client) { lock(); return; }
 
