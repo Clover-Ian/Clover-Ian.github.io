@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 140">
+  <defs>
+    <radialGradient id="gbBody" cx="38%" cy="28%" r="80%">
+      <stop offset="0" stop-color="#e8b878"/>
+      <stop offset="55%" stop-color="#c98a48"/>
+      <stop offset="100%" stop-color="#9a5f2c"/>
+    </radialGradient>
+    <linearGradient id="gbShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(255,255,255,.35)"/>
+      <stop offset="45%" stop-color="rgba(255,255,255,0)"/>
+      <stop offset="100%" stop-color="rgba(80,40,10,.35)"/>
+    </linearGradient>
+    <filter id="gbShadow" x="-30%" y="-20%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="rgba(60,30,10,.45)"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#gbShadow)" fill="url(#gbBody)" stroke="#8a5222" stroke-width="2" stroke-linejoin="round">
+    <!-- 头 -->
+    <circle cx="60" cy="30" r="20"/>
+    <!-- 身体 -->
+    <path d="M60 50 q20 2 22 18 v16 q0 6 -7 6 q-6 0 -6 -6 v-6 h-3 v20 q0 7 -7 7 q-6 0 -6 -7 v-20 h-3 v6 q0 6 -6 6 q-7 0 -7 -6 v-16 q2 -16 22 -18 z"/>
+    <!-- 手臂 -->
+    <path d="M38 56 q-16 4 -20 18 q-2 7 5 8 q6 1 8 -5 q3 -9 12 -12 z"/>
+    <path d="M82 56 q16 4 20 18 q2 7 -5 8 q-6 1 -8 -5 q-3 -9 -12 -12 z"/>
+  </g>
+
+  <!-- 高光 -->
+  <g fill="url(#gbShade)" opacity=".55">
+    <circle cx="60" cy="30" r="20"/>
+    <path d="M60 50 q20 2 22 18 v16 q0 6 -7 6 q-6 0 -6 -6 v-6 h-3 v20 q0 7 -7 7 q-6 0 -6 -7 v-20 h-3 v6 q0 6 -6 6 q-7 0 -7 -6 v-16 q2 -16 22 -18 z"/>
+  </g>
+
+  <!-- 糖霜 -->
+  <g fill="#fffaf2" stroke="#f3e4cf" stroke-width="1">
+    <circle cx="52" cy="26" r="2.6"/>
+    <circle cx="68" cy="26" r="2.6"/>
+    <path d="M52 36 q8 7 16 0" fill="none" stroke="#fffaf2" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="60" cy="66" r="3"/>
+    <circle cx="60" cy="80" r="3"/>
+    <circle cx="60" cy="94" r="3"/>
+  </g>
+
+  <!-- 烘焙斑点 -->
+  <g fill="#8a5222" opacity=".25">
+    <circle cx="46" cy="72" r="1.6"/><circle cx="74" cy="70" r="1.4"/>
+    <circle cx="55" cy="108" r="1.5"/><circle cx="70" cy="112" r="1.2"/>
+    <circle cx="40" cy="18" r="1.3"/><circle cx="78" cy="16" r="1.2"/>
+  </g>
+</svg>

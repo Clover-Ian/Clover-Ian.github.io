@@ -37,31 +37,35 @@
   let unwrapCount = 0;
   let unwrapRunning = false;
 
-  const giftSVG = (hue) => `
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <ellipse cx="50" cy="90" rx="26" ry="5" fill="rgba(0,0,0,.28)"/>
-      <rect x="20" y="42" width="60" height="44" rx="6" fill="hsl(${hue} 62% 42%)"/>
-      <rect x="18" y="34" width="64" height="14" rx="4" fill="hsl(${hue} 68% 54%)" class="gift-lid"/>
-      <rect x="45" y="34" width="10" height="52" fill="#ffd166" opacity=".95"/>
-      <path d="M50 34 q-16 -18 -24 -4 q-4 10 24 4 q28 6 24 -4 q-8 -14 -24 4"
-            fill="#ffd166" class="gift-lid"/>
-    </svg>`;
+  const GIFT_IMG = 'emoji/gift.png';
+  const SPARK_IMG = 'emoji/sparkle.png';
+
+  function giftMarkup() {
+    return `<img src="${GIFT_IMG}" alt="" draggable="false">
+            <img class="spark" src="${SPARK_IMG}" alt="" draggable="false">`;
+  }
 
   function buildGifts() {
     grid.innerHTML = '';
-    const hues = [352, 145, 210, 32, 280, 190, 12, 265, 160];
     for (let i = 0; i < 9; i += 1) {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'gift';
       button.setAttribute('aria-label', '礼物盒');
-      button.innerHTML = giftSVG(hues[i % hues.length]);
-      button.addEventListener('click', () => unwrapGift(button, hues[i % hues.length]));
+      button.innerHTML = giftMarkup();
+
+      // 每个盒子轻微不同：角度、大小，看起来不是复制粘贴
+      const tilt = (Math.random() * 10 - 5).toFixed(1);
+      const scale = (0.92 + Math.random() * 0.14).toFixed(2);
+      const img = button.querySelector('img');
+      img.style.transform = `rotate(${tilt}deg) scale(${scale})`;
+
+      button.addEventListener('click', () => unwrapGift(button));
       grid.append(button);
     }
   }
 
-  function unwrapGift(button, hue) {
+  function unwrapGift(button) {
     if (!unwrapRunning || button.classList.contains('is-open')) return;
 
     button.classList.add('is-open');
@@ -71,8 +75,7 @@
     setTimeout(() => {
       if (!unwrapRunning) return;
       button.classList.remove('is-open');
-      button.innerHTML = giftSVG(hue + 14);
-    }, 420);
+    }, 560);
   }
 
   function tickUnwrap() {
@@ -126,24 +129,16 @@
 
   /* ---------------- 吃姜饼人 ---------------- */
   const TABLE_COUNT = 12;
-  const cookieSVG = `
-    <svg viewBox="0 0 64 64" aria-hidden="true">
-      <g fill="#c98a4b" stroke="#8a5b2c" stroke-width="1.6" stroke-linejoin="round">
-        <circle cx="32" cy="16" r="9"/>
-        <path d="M32 25 q13 2 13 14 v10 q0 4 -4 4 q-4 0 -4 -4 v-6 h-2 v6 q0 4 -4 4 q-4 0 -4 -4 v-6 h-2 v6 q0 4 -4 4 q-4 0 -4 -4 v-6 h-2 v6 q0 4 -4 4 q-4 0 -4 -4 v-6 h-2 v6 q0 4 -4 4 q-4 0 -4 -4 v-6 h-2 v6 q0 4 -4 4 q-4 0 -4 -4 v-10 q0 -12 13 -14 z"/>
-      </g>
-      <g fill="#2a1a10">
-        <circle cx="28" cy="14" r="1.5"/><circle cx="36" cy="14" r="1.5"/>
-      </g>
-      <path d="M28 20 q4 3 8 0" fill="none" stroke="#8a5b2c" stroke-width="1.4"/>
-    </svg>`;
+  const COOKIE_IMG = 'emoji/gingerbread.svg';
 
   let ginger = null;
 
   function makeCookie() {
-    const el = document.createElement('div');
+    const el = document.createElement('img');
     el.className = 'cookie';
-    el.innerHTML = cookieSVG;
+    el.src = COOKIE_IMG;
+    el.alt = '姜饼人';
+    el.draggable = false;
     return el;
   }
 
