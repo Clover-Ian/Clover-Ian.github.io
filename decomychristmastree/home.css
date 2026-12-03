@@ -308,3 +308,40 @@ body.is-gated #snow {
     color: rgba(246, 239, 228, 0.6);
     text-decoration: none;
 }
+
+/* 回到 Christmas 区域 */
+.hub-back {
+    position: fixed;
+    top: 74px;
+    left: clamp(14px, 3vw, 32px);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px 7px 10px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    background: rgba(8, 24, 18, .55);
+    backdrop-filter: blur(8px);
+    color: rgba(246, 239, 228, .85);
+    font-size: 12px;
+    text-decoration: none;
+    transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.hub-back:hover {
+    background: rgba(255, 209, 102, .16);
+    border-color: rgba(255, 209, 102, .45);
+    color: #ffe08a;
+    text-decoration: none;
+}
+
+@media (max-width: 720px) {
+    .hub-back {
+        top: auto;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 9px 18px;
+    }
+}
