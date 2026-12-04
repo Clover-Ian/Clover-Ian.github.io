@@ -43,6 +43,14 @@
     }
   }
 
+  // 滚动时给导航加阴影
+  const nav = document.querySelector('.xmas-nav');
+  if (nav) {
+    const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   // 等 supabase 客户端就绪（最多 4 秒）
   let tries = 0;
   const timer = setInterval(() => {

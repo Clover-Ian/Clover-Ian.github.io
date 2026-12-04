@@ -6767,8 +6767,9 @@ button.button-link:disabled {
 
 /* ---------- Christmas 页：和 Decomychristmastree 一致的导航 ---------- */
 .xmas-nav {
-    position: relative;
-    z-index: 20;
+    position: sticky;
+    top: 0;
+    z-index: 40;
     display: flex;
     align-items: center;
     gap: 16px;
@@ -6933,3 +6934,10 @@ button.button-link:disabled {
 
 .xmas-nav .account-menu-user-name { display: grid; gap: 2px; font-size: 11.5px; }
 .xmas-nav .account-menu-user-name span { color: rgba(246, 239, 228, .55); font-size: 10.5px; }
+
+/* 滚动后导航悬在顶部（sticky，不脱离文档流） */
+.xmas-nav.is-stuck {
+    background: linear-gradient(180deg, rgba(10, 34, 25, .96), rgba(8, 26, 20, .88));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    border-bottom-color: rgba(255, 209, 102, .28);
+}
