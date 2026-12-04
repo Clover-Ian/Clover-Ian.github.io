@@ -12,7 +12,7 @@
 
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="xmas-bg.css?v=9">
-<link rel="stylesheet" href="game.css?v=16">
+<link rel="stylesheet" href="game.css?v=17">
 
 <script src="../supabase.js?v=20261116d" defer></script>
 <script src="../supabase-config.js?v=20261116d" defer></script>
@@ -20,7 +20,7 @@
 <script src="../ai-assistant.js?v=20261202a" defer></script>
 <script src="auth-gate.js?v=5" defer></script>
 <script src="bank.js?v=3" defer></script>
-<script src="game.js?v=23" defer></script>
+<script src="game.js?v=24" defer></script>
     <script src="xmas-bg.js?v=8" defer></script>
 <script>document.documentElement.classList.add('tree-booting');</script>
 </head>
@@ -242,10 +242,8 @@
           <use href="#xmasTree" width="220" height="300"/>
           <path d="M110 8 L116 24 132 24 119 34 124 50 110 41 96 50 101 34 88 24 104 24Z" fill="#ffd166"/>
           <g id="climbBauble">
-            <line x1="110" y1="10" x2="110" y2="38" stroke="#e8e2d5" stroke-width="1.4"/>
-            <rect x="104" y="36" width="12" height="6" rx="2" fill="#f4c15a"/>
-            <circle class="bauble-body" cx="110" cy="54" r="14" fill="#ff8fab" stroke="#d9668a" stroke-width="2"/>
-            <ellipse class="bauble-shine" cx="105" cy="49" rx="4.2" ry="3" fill="#ffffff" opacity=".55"/>
+            <circle class="bauble-body" cx="110" cy="30" r="14" fill="#ff8fab" stroke="#d9668a" stroke-width="2"/>
+            <ellipse class="bauble-shine" cx="105" cy="25" rx="4.2" ry="3" fill="#ffffff" opacity=".55"/>
           </g>
         </svg>
       </div>
@@ -277,12 +275,12 @@
           </defs>
           <use href="#xmasTree" width="220" height="300"/>
           <path d="M110 8 L116 24 132 24 119 34 124 50 110 41 96 50 101 34 88 24 104 24Z" fill="#ffd166"/>
+          <g id="treeCrowd"></g>
+
           <g id="resultBauble">
-            <line x1="110" y1="10" x2="110" y2="52" stroke="#e8e2d5" stroke-width="1.4"/>
-            <rect x="103" y="50" width="14" height="7" rx="2" fill="#f4c15a"/>
-            <circle class="bauble-body" cx="110" cy="70" r="18" fill="#ff8fab" stroke="#d9668a" stroke-width="2"/>
-            <ellipse class="bauble-shine" cx="104" cy="64" rx="5.4" ry="3.8" fill="#ffffff" opacity=".6"/>
-            <text x="110" y="74" text-anchor="middle" font-size="9" fill="#5c1f30" data-bauble-name>you</text>
+            <circle class="bauble-body" cx="110" cy="30" r="20" fill="#ff8fab" stroke="#d9668a" stroke-width="2"/>
+            <ellipse class="bauble-shine" cx="103" cy="23" rx="6" ry="4.2" fill="#ffffff" opacity=".6"/>
+            <text x="110" y="34" text-anchor="middle" font-size="10" fill="#5c1f30" data-bauble-name>you</text>
           </g>
         </svg>
       </div>

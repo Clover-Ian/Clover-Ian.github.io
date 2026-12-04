@@ -377,7 +377,7 @@ h1 em { color: var(--red); font-style: normal; }
     color: #5c4a35;
 }
 
-.tree-preview svg { width: 196px; height: 266px; }
+.tree-preview svg { width: 280px; height: 382px; }
 
 .result-actions { display: grid; gap: 10px; margin-top: 8px; }
 

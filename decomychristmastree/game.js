@@ -124,8 +124,8 @@
       <a class="ghost" href="create.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">Make your own tree</a>`;
   }
 
-  const treeTop = 52;     // 最高也要在星星下面
-  const treeBottom = 244;
+  const treeTop = 74;     // 最高也要在星星下面
+  const treeBottom = 252;
 
   function say(text) {
     el.toast.textContent = text;
@@ -169,7 +169,7 @@
 
   function paintClimb() {
     const y = baubleY(state.score);
-    el.climb.setAttribute('transform', `translate(0 ${y - 46})`);
+    el.climb.setAttribute('transform', `translate(0 ${y - 30})`);
   }
 
   function paintDots() {
@@ -347,13 +347,13 @@
     revealCard();
     state.name = row.name;
     state.score = row.score;
-    const y = baubleY(row.score);
+    const y = baubleY(row.score, row.total || QUESTIONS.length || 10);
 
     el.resultTitle.textContent = `Branch ${row.score} of ${row.total ?? QUESTIONS.length}`;
     el.resultCopy.textContent = fromCache
       ? 'You already climbed this tree — one climb per account. Your result is saved below.'
       : 'You already climbed this tree — one climb per account. Your result is saved below.';
-    el.resultBauble.setAttribute('transform', `translate(0 ${y - 66})`);
+    el.resultBauble.setAttribute('transform', `translate(0 ${y - 30})`);
     el.baubleName.textContent = row.name;
 
     show('result');
@@ -405,7 +405,7 @@
         ? `${state.name}, a solid climb. Your bauble is hanging in the middle of the tree.`
         : `${state.name}, you made it onto the tree — just low down, among the gifts.`;
 
-    el.resultBauble.setAttribute('transform', `translate(0 ${y - 66})`);
+    el.resultBauble.setAttribute('transform', `translate(0 ${y - 30})`);
     el.baubleName.textContent = state.name;
 
     const total = friendCount() + 1;
@@ -439,6 +439,28 @@
     } catch { /* 忽略 */ }
   }
 
+  // 把每个玩过的人挂到树上的对应高度
+  function paintCrowd(rows) {
+    const group = document.getElementById('treeCrowd');
+    if (!group) return;
+
+    group.innerHTML = '';
+    const palette = ['#e0313f', '#ffd166', '#8ecae6', '#a06cd5', '#43b87c', '#ff8fab'];
+
+    rows.slice(0, 8).forEach((row, i) => {
+      const y = baubleY(row.score, row.total || QUESTIONS.length || 10);
+      const x = 110 + ((i % 3) - 1) * 24;
+      const color = palette[i % palette.length];
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${x} ${y})`);
+      g.innerHTML = `
+        <circle r="7" fill="${color}" stroke="${color}" stroke-width="1.5" opacity=".92"></circle>
+        <title>${String(row.name).replace(/[<>&"]/g, '')} — ${row.score}/${row.total}</title>`;
+      group.append(g);
+    });
+  }
+
   async function paintBoard() {
     const client = window.iysSupabase;
     if (!client || !CODE) return;
@@ -452,6 +474,8 @@
 
     const host = document.querySelector('[data-board]');
     if (!host) return;
+
+    paintCrowd(data || []);
 
     if (!data?.length) { host.innerHTML = ''; return; }
 
