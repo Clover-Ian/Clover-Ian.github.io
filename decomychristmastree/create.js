@@ -81,14 +81,40 @@
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* 忽略 */ }
   }
 
-  function paintMyTrees() {
+  async function paintMyTrees() {
     const box = document.getElementById('myTrees');
     const list = document.getElementById('myTreeList');
     if (!box || !list) return;
 
     let mine = [];
     try { mine = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]'); } catch { /* 忽略 */ }
-    if (!mine.length) { box.hidden = true; return; }
+
+    // 优先从数据库拿（换设备也能看到自己的树）
+    const client = window.iysSupabase;
+    if (client) {
+      try {
+        const { data } = await client.auth.getSession();
+        const uid = data?.session?.user?.id;
+        if (uid) {
+          const { data: rows } = await client
+            .from('tree_trees')
+            .select('code, host_name, created_at')
+            .eq('owner_id', uid)
+            .order('created_at', { ascending: false })
+            .limit(12);
+
+          if (Array.isArray(rows) && rows.length) {
+            mine = rows.map((r) => ({ code: r.code, host: r.host_name }));
+          }
+        }
+      } catch { /* 回退到本地列表 */ }
+    }
+
+    if (!mine.length) {
+      list.innerHTML = '<p class="mk-mine-empty">No trees yet — the one you publish will show up here.</p>';
+      box.hidden = false;
+      return;
+    }
 
     list.innerHTML = mine.map((item) => `
       <div class="mk-mine-row">
@@ -404,6 +430,8 @@
     backdropDown = false;
   });
 
+
+  paintMyTrees();
 
   el.copy.addEventListener('click', async () => {
     try {

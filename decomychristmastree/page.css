@@ -445,3 +445,12 @@
 .mk-mine-code { font-family: var(--mono); color: var(--muted); letter-spacing: .08em; }
 .mk-mine-row a { color: var(--gold-deep); text-decoration: none; }
 .mk-mine-row a:hover { text-decoration: underline; }
+
+.mk-mine-empty {
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px dashed #e3d7bf;
+    border-radius: 10px;
+    font-size: 12px;
+    color: var(--muted);
+}
