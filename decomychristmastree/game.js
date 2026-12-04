@@ -57,8 +57,9 @@
     // 本地预览：不连数据库，用题库随机拼一棵假树
     if (DEMO && Array.isArray(window.TREE_BANK)) {
       const bank = window.TREE_BANK.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+      const forceSingle = new URLSearchParams(location.search).has('single');
       QUESTIONS = bank.map(([q, options]) => {
-        const count = Math.random() < 0.5 ? 1 : 2;
+        const count = forceSingle ? 1 : (Math.random() < 0.5 ? 1 : 2);
         const idx = options.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, count);
         return [q, options, idx.sort((a, b) => a - b)];
       });
@@ -248,6 +249,17 @@
 
     const need = QUESTIONS[state.index][2].length;
     const at = state.picked.indexOf(index);
+
+    // 单选题：点另一个直接换过去，不用先取消
+    if (need === 1 && at === -1) {
+      state.picked = [index];
+      Array.from(el.answers.children).forEach((node) => {
+        node.classList.toggle('is-picked', Number(node.dataset.index) === index);
+      });
+      if (el.pickHint) el.pickHint.textContent = 'Pick 1 answer.';
+      if (el.submit) el.submit.disabled = false;
+      return;
+    }
 
     if (at === -1) {
       if (state.picked.length >= need) {
