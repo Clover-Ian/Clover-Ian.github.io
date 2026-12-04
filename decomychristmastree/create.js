@@ -18,6 +18,13 @@
     skipNote: document.getElementById('skipNote'),
     back: document.getElementById('backBtn'),
     nextBtn: document.getElementById('nextQBtn'),
+    customBtn: document.getElementById('customBtn'),
+    customPanel: document.getElementById('customPanel'),
+    cqText: document.getElementById('cqText'),
+    cqSave: document.getElementById('cqSave'),
+    cqCancel: document.getElementById('cqCancel'),
+    cqClear: document.getElementById('cqClear'),
+    cqHint: document.getElementById('cqHint'),
     draftNote: document.getElementById('draftNote'),
     pool: [],
     count: document.getElementById('mkCount'),
@@ -115,6 +122,64 @@
       dot.addEventListener('click', () => goTo(i));
       el.dots.append(dot);
     });
+  }
+
+  /* ---------- 自定义问题 ---------- */
+  function openCustom() {
+    const item = state.questions[state.index];
+    el.cqText.value = item?.q || '';
+
+    const opts = el.customPanel.querySelectorAll('[data-opt]');
+    const marks = el.customPanel.querySelectorAll('[data-correct]');
+    opts.forEach((input, i) => {
+      input.value = item?.options?.[i] || '';
+    });
+    marks.forEach((box, i) => {
+      box.checked = Array.isArray(item?.correct) && item.correct.includes(i);
+    });
+
+    el.cqHint.textContent = '勾选正确答案（可多选），至少填两个选项。';
+    el.cqHint.classList.remove('is-error');
+    el.customPanel.hidden = false;
+    el.cqText.focus();
+  }
+
+  function closeCustom() {
+    el.customPanel.hidden = true;
+  }
+
+  function saveCustom() {
+    const q = (el.cqText.value || '').trim();
+    const opts = Array.from(el.customPanel.querySelectorAll('[data-opt]'));
+    const marks = Array.from(el.customPanel.querySelectorAll('[data-correct]'));
+
+    const options = opts.map((input) => (input.value || '').trim());
+    const filled = options.filter(Boolean);
+    const correct = marks
+      .map((box, i) => (box.checked && options[i] ? i : -1))
+      .filter((i) => i >= 0);
+
+    if (!q) {
+      el.cqHint.textContent = '先写一个问题。';
+      el.cqHint.classList.add('is-error');
+      el.cqText.focus();
+      return;
+    }
+    if (filled.length < 2) {
+      el.cqHint.textContent = '至少填两个选项。';
+      el.cqHint.classList.add('is-error');
+      return;
+    }
+    if (!correct.length) {
+      el.cqHint.textContent = '至少勾一个正确答案。';
+      el.cqHint.classList.add('is-error');
+      return;
+    }
+
+    state.questions[state.index] = { q, options, correct };
+    closeCustom();
+    render();
+    saveDraft();
   }
 
   function goTo(index) {
@@ -247,6 +312,23 @@
   el.skip.addEventListener('click', skipCurrent);
   el.back.addEventListener('click', () => goTo(state.index - 1));
   el.nextBtn.addEventListener('click', nextQuestion);
+
+  el.customBtn.addEventListener('click', openCustom);
+  el.cqSave.addEventListener('click', saveCustom);
+
+  el.cqClear.addEventListener('click', () => {
+    el.cqText.value = '';
+    el.customPanel.querySelectorAll('[data-opt]').forEach((input) => { input.value = ''; });
+    el.customPanel.querySelectorAll('[data-correct]').forEach((box) => { box.checked = false; });
+    el.cqText.focus();
+  });
+  el.cqCancel.addEventListener('click', closeCustom);
+  el.customPanel.addEventListener('click', (event) => {
+    if (event.target === el.customPanel) closeCustom();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !el.customPanel.hidden) closeCustom();
+  });
 
   el.copy.addEventListener('click', async () => {
     try {

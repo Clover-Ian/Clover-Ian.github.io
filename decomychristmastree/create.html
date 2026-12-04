@@ -8,13 +8,13 @@
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="home.css?v=5">
 <link rel="stylesheet" href="xmas-bg.css?v=9">
-<link rel="stylesheet" href="page.css?v=5">
+<link rel="stylesheet" href="page.css?v=6">
 <script src="../supabase.js?v=20261116d" defer></script>
 <script src="../supabase-config.js?v=20261116d" defer></script>
 <script src="../account-nav.js?v=20261203b" defer></script>
 <script src="../ai-assistant.js?v=20261202a" defer></script>
 <script src="bank.js?v=3" defer></script>
-<script src="create.js?v=7" defer></script>
+<script src="create.js?v=9" defer></script>
     <script src="auth-gate.js?v=2" defer></script>
     <script src="xmas-bg.js?v=8" defer></script>
 </head>
@@ -59,6 +59,7 @@
       <p class="mk-question" id="mkQuestion">Question</p>
       <div class="mk-answers" id="mkAnswers"></div>
       <p class="mk-hint" id="mkMultiHint">Tap one or more that are true — then Next.</p>
+      <button type="button" class="mk-custom-open" id="customBtn">✎ 用自己的问题</button>
 
       <div class="mk-footer">
         <button type="button" class="mk-back" id="backBtn" disabled>← Previous</button>
@@ -85,8 +86,44 @@
       <button type="button" class="cta cta--ghost" id="copyBtn">Copy link</button>
     </div>
   </section>
+
+  <div class="mk-custom" id="customPanel" hidden>
+    <div class="mk-custom-card">
+      <p class="mk-custom-kicker">自定义问题</p>
+      <label class="mk-field">
+        <span>问题</span>
+        <input type="text" id="cqText" maxlength="80" placeholder="例如：我最常喝的是什么？">
+      </label>
+
+      <div class="mk-options" id="cqOptions">
+        <label class="mk-opt-row">
+          <input type="checkbox" data-correct="0" aria-label="选项 A 是正确答案">
+          <input type="text" data-opt="0" maxlength="24" placeholder="选项 A">
+        </label>
+        <label class="mk-opt-row">
+          <input type="checkbox" data-correct="1" aria-label="选项 B 是正确答案">
+          <input type="text" data-opt="1" maxlength="24" placeholder="选项 B">
+        </label>
+        <label class="mk-opt-row">
+          <input type="checkbox" data-correct="2" aria-label="选项 C 是正确答案">
+          <input type="text" data-opt="2" maxlength="24" placeholder="选项 C">
+        </label>
+        <label class="mk-opt-row">
+          <input type="checkbox" data-correct="3" aria-label="选项 D 是正确答案">
+          <input type="text" data-opt="3" maxlength="24" placeholder="选项 D">
+        </label>
+      </div>
+
+      <p class="mk-custom-note" id="cqHint">勾选正确答案（可多选），至少填两个选项。</p>
+      <div class="mk-custom-actions">
+        <button type="button" class="mk-next" id="cqSave">用它</button>
+        <button type="button" class="mk-skip" id="cqClear">清空</button>
+        <button type="button" class="mk-skip" id="cqCancel">取消</button>
+      </div>
+    </div>
+  </div>
 </main>
 
-<script src="create.js?v=7" defer></script>
+<script src="create.js?v=9" defer></script>
 </body>
 </html>
