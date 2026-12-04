@@ -71,6 +71,45 @@
     }).join('');
   }
 
+  const TREE_TOP = 74;
+  const TREE_BOTTOM = 252;
+
+  function baubleY(score, total) {
+    const ratio = total ? score / total : 0;
+    return TREE_BOTTOM - (TREE_BOTTOM - TREE_TOP) * ratio;
+  }
+
+  function paintTree(rows) {
+    const crowd = document.getElementById('reviewCrowd');
+    const note = document.getElementById('treeNote');
+    if (!crowd) return;
+
+    crowd.innerHTML = '';
+    const palette = ['#e0313f', '#ffd166', '#8ecae6', '#a06cd5', '#43b87c', '#ff8fab', '#f4a261', '#4f7cc4'];
+
+    rows.slice(0, 14).forEach((row, i) => {
+      const y = baubleY(row.score, row.total || 10);
+      const x = 110 + ((i % 3) - 1) * 26;
+      const color = palette[i % palette.length];
+      const initial = String(row.name || '?').trim().slice(0, 1).toUpperCase();
+
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.setAttribute('transform', `translate(${x} ${y})`);
+      g.innerHTML = `
+        <circle r="9" fill="${color}" stroke="rgba(0,0,0,.25)" stroke-width="1"></circle>
+        <ellipse cx="-3" cy="-3" rx="2.6" ry="1.8" fill="#ffffff" opacity=".55"></ellipse>
+        <text y="3.2" text-anchor="middle" font-size="8" fill="#2b1a10" font-weight="600">${initial}</text>
+        <title>${String(row.name).replace(/[<>&"]/g, '')} — ${row.score}/${row.total}</title>`;
+      crowd.append(g);
+    });
+
+    if (note) {
+      note.textContent = rows.length
+        ? `${rows.length} ${rows.length === 1 ? 'person has' : 'people have'} climbed this tree`
+        : 'No one has climbed yet.';
+    }
+  }
+
   async function loadBoard(client) {
     const box = $('boardBox');
     const list = $('boardList');
@@ -96,6 +135,8 @@
       const d = new Date(iso);
       return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     };
+
+    paintTree(data);
 
     list.innerHTML = data.map((row, i) => `
       <div class="review-player">

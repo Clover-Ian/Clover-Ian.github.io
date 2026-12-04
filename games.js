@@ -75,6 +75,21 @@
     setTimeout(() => {
       if (!unwrapRunning) return;
       button.classList.remove('is-open');
+
+      // 换个随机位置重新出现
+      const others = Array.from(grid.children).filter((node) => node !== button);
+      if (others.length) {
+        const target = others[Math.floor(Math.random() * others.length)];
+        if (Math.random() < 0.5) grid.insertBefore(button, target);
+        else grid.insertBefore(button, target.nextSibling);
+      }
+
+      const img = button.querySelector('img');
+      if (img) {
+        const tilt = (Math.random() * 10 - 5).toFixed(1);
+        const scale = (0.92 + Math.random() * 0.14).toFixed(2);
+        img.style.transform = `rotate(${tilt}deg) scale(${scale})`;
+      }
     }, 560);
   }
 
