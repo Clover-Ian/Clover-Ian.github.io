@@ -103,10 +103,10 @@
     const palette = ['#e0313f', '#ffd166', '#8ecae6', '#a06cd5', '#43b87c', '#ff8fab', '#f4a261', '#4f7cc4'];
 
     rows.slice(0, 14).forEach((row, i) => {
-      const y = baubleY(row.score, row.total || 10) + (i % 2) * 10;
+      const y = baubleY(row.score, row.total || 10);   // 同分同高，不做上下偏移
       const w = halfWidth(y);
-      const slot = (i % 3) - 1;                       // -1 / 0 / 1
-      const x = 110 + slot * w * 0.58;
+      const slot = (i % 4) - 1.5;                     // -1.5 / -.5 / .5 / 1.5
+      const x = 110 + slot * w * 0.42;
       const color = palette[i % palette.length];
       const initial = String(row.name || '?').trim().slice(0, 1).toUpperCase();
       const name = String(row.name).replace(/[<>&"]/g, '');
@@ -116,7 +116,7 @@
       g.innerHTML = `
         <path d="M-4 -9 Q 0 -17 4 -9" fill="none" stroke="#c9a45c" stroke-width="1.6" stroke-linecap="round"/>
         <rect x="-3.6" y="-10.5" width="7.2" height="4" rx="1.4" fill="#e6c07a" stroke="#b78f45" stroke-width=".8"/>
-        <circle r="9.5" fill="${color}" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/>
+        <circle r="8.5" fill="${color}" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/>
         <ellipse cx="-3.2" cy="-3.4" rx="3.2" ry="2.2" fill="#ffffff" opacity=".55"/>
         <ellipse cx="2.6" cy="4" rx="5" ry="3" fill="#000000" opacity=".12"/>
         <text y="3.2" text-anchor="middle" font-size="8.2" font-weight="600" fill="#241407" opacity=".85">${initial}</text>
