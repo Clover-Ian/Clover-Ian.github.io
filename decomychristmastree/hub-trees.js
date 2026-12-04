@@ -5,6 +5,8 @@
   if (!box || !list) return;
 
   const esc = (t) => String(t).replace(/[<>&"]/g, '');
+  let clientRef = null;
+  let uidRef = null;
 
   async function run() {
     let client = window.iysSupabase;
@@ -22,6 +24,9 @@
       uid = data?.session?.user?.id || null;
     } catch { return; }
     if (!uid) return;
+
+    clientRef = client;
+    uidRef = uid;
 
     const { data, error } = await client
       .from('tree_trees')
@@ -49,16 +54,22 @@
     const code = btn.dataset.code;
     if (!confirm(`Delete tree ${code}? Its code stops working and all plays are removed.`)) return;
 
+    if (!clientRef || !uidRef) {
+      alert('Not signed in yet — reload the page and try again.');
+      return;
+    }
+
     btn.disabled = true;
     btn.textContent = '…';
 
-    const { error } = await client
+    const { error } = await clientRef
       .from('tree_trees')
       .delete()
       .eq('code', code)
-      .eq('owner_id', uid);
+      .eq('owner_id', uidRef);
 
     if (error) {
+      console.error('[my-trees] delete failed', error);
       btn.textContent = 'delete';
       btn.disabled = false;
       alert('Delete failed — the database delete policy may be missing.');
