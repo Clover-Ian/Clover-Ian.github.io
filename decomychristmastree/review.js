@@ -181,7 +181,13 @@
   const deleteNote = $('deleteNote');
 
   deleteBtn?.addEventListener('click', async () => {
-    if (!confirm('Delete this tree? The code stops working and all plays are removed. This cannot be undone.')) return;
+    const ok = await window.IYSConfirm({
+      title: 'Delete this tree?',
+      body: `${CODE} will stop working and every play on it is removed. This cannot be undone.`,
+      okLabel: 'Delete',
+      cancelLabel: 'Keep it',
+    });
+    if (!ok) return;
 
     deleteBtn.disabled = true;
     deleteNote.textContent = 'Deleting…';

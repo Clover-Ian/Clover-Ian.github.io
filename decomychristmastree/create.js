@@ -341,7 +341,13 @@
       if (!btn) return;
 
       const code = btn.dataset.code;
-      if (!confirm(`Delete tree ${code}? Its code stops working and all plays are removed.`)) return;
+      const ok = await window.IYSConfirm({
+        title: 'Delete this tree?',
+        body: `${code} will stop working and every play on it is removed. This cannot be undone.`,
+        okLabel: 'Delete',
+        cancelLabel: 'Keep it',
+      });
+      if (!ok) return;
 
       const client = window.iysSupabase;
       if (!client) return;

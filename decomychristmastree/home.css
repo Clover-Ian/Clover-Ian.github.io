@@ -393,3 +393,58 @@ body.is-gated #snow {
 }
 
 .my-trees .my-tree-del:hover { text-decoration: underline; }
+
+/* 站内确认弹窗 */
+.iys-confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(4, 12, 9, .66);
+    backdrop-filter: blur(6px);
+}
+
+.iys-confirm-card {
+    width: min(380px, 100%);
+    padding: 24px 22px 18px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: linear-gradient(160deg, rgba(24, 52, 42, .98), rgba(10, 28, 22, .99));
+    color: #f6f1e6;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .55);
+    text-align: center;
+}
+
+.iys-confirm-title { margin: 0 0 10px; font-family: var(--serif); font-size: 21px; color: #fff6e6; }
+.iys-confirm-body { margin: 0 0 18px; font-size: 13px; line-height: 1.6; color: rgba(246, 241, 230, .7); }
+.iys-confirm-actions { display: flex; gap: 10px; justify-content: center; }
+
+.iys-confirm-cancel,
+.iys-confirm-ok {
+    padding: 9px 20px;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.iys-confirm-cancel {
+    border: 1px solid rgba(255, 255, 255, .2);
+    background: transparent;
+    color: rgba(246, 241, 230, .85);
+}
+
+.iys-confirm-ok {
+    border: 0;
+    background: linear-gradient(135deg, #ff8a80, #d6402f);
+    color: #2a0f0b;
+    font-weight: 700;
+}
+
+.iys-confirm-ok:focus-visible,
+.iys-confirm-cancel:focus-visible {
+    outline: 2px solid rgba(255, 209, 102, .65);
+    outline-offset: 2px;
+}
