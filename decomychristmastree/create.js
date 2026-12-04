@@ -314,6 +314,14 @@
   el.nextBtn.addEventListener('click', nextQuestion);
 
   el.customBtn.addEventListener('click', openCustom);
+
+  // 输入法组合期间不要处理按键
+  el.customPanel.addEventListener('keydown', (event) => {
+    if (event.isComposing) return;
+    if (event.key === 'Enter' && event.target.tagName === 'INPUT' && event.target.type === 'text') {
+      event.preventDefault();
+    }
+  }, true);
   el.cqSave.addEventListener('click', saveCustom);
 
   el.cqClear.addEventListener('click', () => {
@@ -323,12 +331,15 @@
     el.cqText.focus();
   });
   el.cqCancel.addEventListener('click', closeCustom);
+  let backdropDown = false;
+  el.customPanel.addEventListener('pointerdown', (event) => {
+    backdropDown = event.target === el.customPanel;
+  });
   el.customPanel.addEventListener('click', (event) => {
-    if (event.target === el.customPanel) closeCustom();
+    if (backdropDown && event.target === el.customPanel) closeCustom();
+    backdropDown = false;
   });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !el.customPanel.hidden) closeCustom();
-  });
+
 
   el.copy.addEventListener('click', async () => {
     try {
