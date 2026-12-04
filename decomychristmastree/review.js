@@ -103,7 +103,7 @@
     const palette = ['#e0313f', '#ffd166', '#8ecae6', '#a06cd5', '#43b87c', '#ff8fab', '#f4a261', '#4f7cc4'];
 
     rows.slice(0, 14).forEach((row, i) => {
-      const y = baubleY(row.score, row.total || 10) + (i % 3) * 4;
+      const y = baubleY(row.score, row.total || 10) + (i % 2) * 10;
       const w = halfWidth(y);
       const slot = (i % 3) - 1;                       // -1 / 0 / 1
       const x = 110 + slot * w * 0.58;
