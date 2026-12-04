@@ -345,3 +345,38 @@ body.is-gated #snow {
         padding: 9px 18px;
     }
 }
+
+/* 首页：我的树 */
+.my-trees {
+    margin-top: 26px;
+    padding: 20px 22px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(24, 52, 42, .9), rgba(12, 30, 26, .95));
+}
+
+.my-trees-title {
+    margin: 0 0 12px;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: rgba(255, 209, 102, .85);
+}
+
+.my-trees-list { display: grid; gap: 8px; }
+
+.my-tree-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.my-tree-host { flex: 1; color: #fff6e6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-tree-code { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: rgba(246, 239, 228, .55); }
+.my-tree-row a { color: #ffd166; text-decoration: none; font-size: 12.5px; }
+.my-tree-row a:hover { text-decoration: underline; }
