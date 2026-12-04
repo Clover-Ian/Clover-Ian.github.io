@@ -121,7 +121,7 @@
         <span class="mk-mine-host">${String(item.host || '').replace(/[<>&]/g, '')}</span>
         <span class="mk-mine-code">${item.code}</span>
         <a href="review.html?code=${encodeURIComponent(item.code)}">view</a>
-        <a href="play.html?code=${encodeURIComponent(item.code)}">play</a>
+        <button type="button" class="my-tree-del" data-code="${item.code}">delete</button>
       </div>`).join('');
     box.hidden = false;
   }
@@ -334,7 +334,44 @@
       const mine = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]');
       mine.unshift({ code, host: state.host, at: Date.now() });
       localStorage.setItem('iys.tree.mine', JSON.stringify(mine.slice(0, 12)));
-      paintMyTrees();
+      const myTreeList = document.getElementById('myTreeList');
+  if (myTreeList) {
+    myTreeList.addEventListener('click', async (event) => {
+      const btn = event.target.closest('.my-tree-del');
+      if (!btn) return;
+
+      const code = btn.dataset.code;
+      if (!confirm(`Delete tree ${code}? Its code stops working and all plays are removed.`)) return;
+
+      const client = window.iysSupabase;
+      if (!client) return;
+
+      btn.disabled = true;
+      btn.textContent = '…';
+
+      const { data: session } = await client.auth.getSession();
+      const uid = session?.session?.user?.id;
+      const { error } = uid
+        ? await client.from('tree_trees').delete().eq('code', code).eq('owner_id', uid)
+        : { error: true };
+
+      if (error) {
+        btn.textContent = 'delete';
+        btn.disabled = false;
+        alert('Delete failed — the database delete policy may be missing.');
+        return;
+      }
+
+      try {
+        const mine = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]');
+        localStorage.setItem('iys.tree.mine', JSON.stringify(mine.filter((t) => t.code !== code)));
+      } catch { /* 忽略 */ }
+
+      btn.closest('.mk-mine-row')?.remove();
+    });
+  }
+
+  paintMyTrees();
     } catch { /* 忽略 */ }
     el.code.textContent = code;
     el.link.value = `${location.origin}${location.pathname.replace(/create\.html$/, '')}join.html?code=${code}`;

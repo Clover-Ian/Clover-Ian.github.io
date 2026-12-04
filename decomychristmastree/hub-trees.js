@@ -37,10 +37,42 @@
         <span class="my-tree-host">${esc(row.host_name)}</span>
         <span class="my-tree-code">${row.code}</span>
         <a href="review.html?code=${encodeURIComponent(row.code)}">view</a>
-        <a href="play.html?code=${encodeURIComponent(row.code)}">play</a>
+        <button type="button" class="my-tree-del" data-code="${row.code}">delete</button>
       </div>`).join('');
     box.hidden = false;
   }
+
+  list.addEventListener('click', async (event) => {
+    const btn = event.target.closest('.my-tree-del');
+    if (!btn) return;
+
+    const code = btn.dataset.code;
+    if (!confirm(`Delete tree ${code}? Its code stops working and all plays are removed.`)) return;
+
+    btn.disabled = true;
+    btn.textContent = '…';
+
+    const { error } = await client
+      .from('tree_trees')
+      .delete()
+      .eq('code', code)
+      .eq('owner_id', uid);
+
+    if (error) {
+      btn.textContent = 'delete';
+      btn.disabled = false;
+      alert('Delete failed — the database delete policy may be missing.');
+      return;
+    }
+
+    try {
+      const mine = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]');
+      localStorage.setItem('iys.tree.mine', JSON.stringify(mine.filter((t) => t.code !== code)));
+    } catch { /* 忽略 */ }
+
+    btn.closest('.my-tree-row')?.remove();
+    if (!list.querySelector('.my-tree-row')) box.hidden = true;
+  });
 
   run();
 })();
