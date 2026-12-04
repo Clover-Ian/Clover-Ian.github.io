@@ -454,3 +454,33 @@
     font-size: 12px;
     color: var(--muted);
 }
+
+/* 创作者看玩家成绩 */
+.review-board {
+    margin-top: 20px;
+    padding: 14px;
+    border: 1px solid #ece1cc;
+    border-radius: 14px;
+    background: #fffdf8;
+    text-align: left;
+}
+
+.review-board-list { display: grid; gap: 6px; margin-top: 8px; }
+
+.review-player {
+    display: grid;
+    grid-template-columns: 22px 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 8px;
+    border-radius: 9px;
+    border: 1px solid #f2ebda;
+    font-size: 13px;
+    color: #3a2c1d;
+}
+
+.review-rank { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.review-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.review-score { font-family: var(--mono); font-size: 12px; color: #b3382c; }
+.review-when { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+.review-empty { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
