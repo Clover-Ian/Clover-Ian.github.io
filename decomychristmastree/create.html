@@ -8,13 +8,13 @@
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="home.css?v=5">
 <link rel="stylesheet" href="xmas-bg.css?v=9">
-<link rel="stylesheet" href="page.css?v=6">
+<link rel="stylesheet" href="page.css?v=8">
 <script src="../supabase.js?v=20261116d" defer></script>
 <script src="../supabase-config.js?v=20261116d" defer></script>
 <script src="../account-nav.js?v=20261203b" defer></script>
 <script src="../ai-assistant.js?v=20261202a" defer></script>
 <script src="bank.js?v=3" defer></script>
-<script src="create.js?v=12" defer></script>
+<script src="create.js?v=14" defer></script>
     <script src="auth-gate.js?v=4" defer></script>
     <script src="xmas-bg.js?v=8" defer></script>
 </head>
@@ -49,6 +49,11 @@
       <input type="text" class="page-input" id="hostInput" maxlength="20" placeholder="Your name on the tree" autocomplete="off">
       <button type="button" class="cta" id="nextBtn">Start picking</button>
       <p class="page-note" id="note"></p>
+
+      <div class="mk-mine" id="myTrees" hidden>
+        <p class="mk-mine-title">My trees</p>
+        <div class="mk-mine-list" id="myTreeList"></div>
+      </div>
     </div>
 
     <div data-step="quiz" hidden>
@@ -124,6 +129,6 @@
   </div>
 </main>
 
-<script src="create.js?v=12" defer></script>
+<script src="create.js?v=14" defer></script>
 </body>
 </html>

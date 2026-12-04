@@ -373,3 +373,75 @@
 .mk-custom-note.is-error { color: #b3382c; }
 
 .mk-custom-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+/* 创作者查看自己的树 */
+.review-list { margin-top: 22px; display: grid; gap: 14px; text-align: left; }
+
+.review-q {
+    padding: 16px 16px 14px;
+    border: 1px solid #ece1cc;
+    border-radius: 14px;
+    background: #fffdf8;
+}
+
+.review-index {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.review-q h2 { margin: 0 0 10px; font-size: 15px; line-height: 1.4; }
+
+.review-options { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+
+.review-option {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 11px;
+    border: 1px solid #efe6d3;
+    border-radius: 9px;
+    font-size: 13px;
+    color: #5c4a35;
+}
+
+.review-option.is-correct {
+    border-color: rgba(47, 158, 99, .5);
+    background: rgba(47, 158, 99, .08);
+    color: #1d6b45;
+    font-weight: 600;
+}
+
+.review-option b { color: #2f9e63; }
+
+/* 我的树列表 */
+.mk-mine { margin-top: 18px; text-align: left; }
+
+.mk-mine-title {
+    margin: 0 0 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.mk-mine-list { display: grid; gap: 6px; }
+
+.mk-mine-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid #efe6d3;
+    border-radius: 10px;
+    font-size: 12.5px;
+}
+
+.mk-mine-host { flex: 1; color: #3a2c1d; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-mine-code { font-family: var(--mono); color: var(--muted); letter-spacing: .08em; }
+.mk-mine-row a { color: var(--gold-deep); text-decoration: none; }
+.mk-mine-row a:hover { text-decoration: underline; }

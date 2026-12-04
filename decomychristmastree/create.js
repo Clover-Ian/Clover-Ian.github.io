@@ -81,6 +81,25 @@
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* 忽略 */ }
   }
 
+  function paintMyTrees() {
+    const box = document.getElementById('myTrees');
+    const list = document.getElementById('myTreeList');
+    if (!box || !list) return;
+
+    let mine = [];
+    try { mine = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]'); } catch { /* 忽略 */ }
+    if (!mine.length) { box.hidden = true; return; }
+
+    list.innerHTML = mine.map((item) => `
+      <div class="mk-mine-row">
+        <span class="mk-mine-host">${String(item.host || '').replace(/[<>&]/g, '')}</span>
+        <span class="mk-mine-code">${item.code}</span>
+        <a href="review.html?code=${encodeURIComponent(item.code)}">view</a>
+        <a href="play.html?code=${encodeURIComponent(item.code)}">play</a>
+      </div>`).join('');
+    box.hidden = false;
+  }
+
   function show(step) {
     Object.values(el.steps).forEach((node) => { node.hidden = true; });
     el.steps[step].hidden = false;
@@ -284,8 +303,17 @@
 
     clearDraft();
     const code = String(data).toUpperCase();
+
+    try {
+      const mine = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]');
+      mine.unshift({ code, host: state.host, at: Date.now() });
+      localStorage.setItem('iys.tree.mine', JSON.stringify(mine.slice(0, 12)));
+      paintMyTrees();
+    } catch { /* 忽略 */ }
     el.code.textContent = code;
     el.link.value = `${location.origin}${location.pathname.replace(/create\.html$/, '')}join.html?code=${code}`;
+    const review = el.reviewLink || document.getElementById('reviewLink');
+    if (review) review.href = `review.html?code=${code}`;
   }
 
   el.next.addEventListener('click', () => {

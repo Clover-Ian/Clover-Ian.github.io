@@ -107,15 +107,20 @@
     if (ribbon) ribbon.textContent = kind === 'error' ? 'Something is not ready' : 'No tree here';
 
     const card = document.querySelector('[data-screen="intro"] .card-body');
-    const title = kind === 'error' ? 'The tree service is not ready' : 'Tree not found';
+    const title = kind === 'error'
+      ? 'The tree service is not ready'
+      : kind === 'nocode' ? 'This link is incomplete' : 'Tree not found';
+
     const copy = kind === 'error'
       ? 'Something on our side is not set up yet. Try again in a moment.'
-      : `The code <strong>${escapeHTML(CODE)}</strong> does not open a tree. Check it with the friend who sent it — codes are six characters, like 7K3M9Q.`;
+      : kind === 'nocode'
+        ? 'The link is missing the tree code. Ask the person who sent it for the six-character code — or start your own tree.'
+        : `The code <strong>${escapeHTML(CODE)}</strong> does not open a tree. Check it with the friend who sent it — codes are six characters, like 7K3M9Q.`;
 
     card.innerHTML = `
       <p class="result-title">${title}</p>
       <p class="result-copy">${copy}</p>
-      <a class="cta" href="join.html">Try another code</a>
+      <a class="cta" href="join.html">Enter a code</a>
       <a class="ghost" href="create.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">Make your own tree</a>`;
   }
 
@@ -424,13 +429,18 @@
   function syncURL() {
     if (!state.name) return;
     const params = new URLSearchParams();
+    if (CODE) params.set('code', CODE);
     params.set('n', state.name);
     params.set('s', String(state.score));
     history.replaceState(null, '', `?${params.toString()}`);
   }
 
   function share() {
-    const url = `${location.origin}${location.pathname}?n=${encodeURIComponent(state.name)}&s=${state.score}`;
+    const params = new URLSearchParams();
+    if (CODE) params.set('code', CODE);
+    params.set('n', state.name);
+    params.set('s', String(state.score));
+    const url = `${location.origin}${location.pathname}?${params.toString()}`;
     navigator.clipboard?.writeText(url).then(
       () => say('Link copied — send it to a friend'),
       () => say(url),
@@ -497,7 +507,10 @@
 
   setTimeout(revealCard, 4000);   // 兜底：4 秒后一定显示
 
-  if (CODE || DEMO) {
+  if (!CODE && !DEMO) {
+    revealCard();
+    showMissing('nocode');
+  } else if (CODE || DEMO) {
     loadTree().then((result) => {
       if (result === 'missing' || result === 'error') showMissing(result);
       else if (result === true) paintBoard();
