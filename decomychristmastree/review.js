@@ -79,6 +79,21 @@
     return TREE_BOTTOM - (TREE_BOTTOM - TREE_TOP) * ratio;
   }
 
+  // 每一层树冠的半宽，用来保证球挂在树上
+  function halfWidth(y) {
+    const anchors = [[70, 26], [110, 36], [160, 52], [220, 70], [282, 88]];
+    if (y <= anchors[0][0]) return anchors[0][1];
+    for (let i = 1; i < anchors.length; i += 1) {
+      const [y2, w2] = anchors[i];
+      const [y1, w1] = anchors[i - 1];
+      if (y <= y2) {
+        const t = (y - y1) / (y2 - y1);
+        return w1 + (w2 - w1) * t;
+      }
+    }
+    return anchors[anchors.length - 1][1];
+  }
+
   function paintTree(rows) {
     const crowd = document.getElementById('reviewCrowd');
     const note = document.getElementById('treeNote');
@@ -88,18 +103,24 @@
     const palette = ['#e0313f', '#ffd166', '#8ecae6', '#a06cd5', '#43b87c', '#ff8fab', '#f4a261', '#4f7cc4'];
 
     rows.slice(0, 14).forEach((row, i) => {
-      const y = baubleY(row.score, row.total || 10);
-      const x = 110 + ((i % 3) - 1) * 26;
+      const y = baubleY(row.score, row.total || 10) + (i % 3) * 4;
+      const w = halfWidth(y);
+      const slot = (i % 3) - 1;                       // -1 / 0 / 1
+      const x = 110 + slot * w * 0.58;
       const color = palette[i % palette.length];
       const initial = String(row.name || '?').trim().slice(0, 1).toUpperCase();
+      const name = String(row.name).replace(/[<>&"]/g, '');
 
       const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       g.setAttribute('transform', `translate(${x} ${y})`);
       g.innerHTML = `
-        <circle r="9" fill="${color}" stroke="rgba(0,0,0,.25)" stroke-width="1"></circle>
-        <ellipse cx="-3" cy="-3" rx="2.6" ry="1.8" fill="#ffffff" opacity=".55"></ellipse>
-        <text y="3.2" text-anchor="middle" font-size="8" fill="#2b1a10" font-weight="600">${initial}</text>
-        <title>${String(row.name).replace(/[<>&"]/g, '')} — ${row.score}/${row.total}</title>`;
+        <path d="M-4 -9 Q 0 -17 4 -9" fill="none" stroke="#c9a45c" stroke-width="1.6" stroke-linecap="round"/>
+        <rect x="-3.6" y="-10.5" width="7.2" height="4" rx="1.4" fill="#e6c07a" stroke="#b78f45" stroke-width=".8"/>
+        <circle r="9.5" fill="${color}" stroke="rgba(0,0,0,.28)" stroke-width="1.2"/>
+        <ellipse cx="-3.2" cy="-3.4" rx="3.2" ry="2.2" fill="#ffffff" opacity=".55"/>
+        <ellipse cx="2.6" cy="4" rx="5" ry="3" fill="#000000" opacity=".12"/>
+        <text y="3.2" text-anchor="middle" font-size="8.2" font-weight="600" fill="#241407" opacity=".85">${initial}</text>
+        <title>${name} — ${row.score}/${row.total}</title>`;
       crowd.append(g);
     });
 
