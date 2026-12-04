@@ -7,7 +7,8 @@
     <title>Christmas Games · IYS</title>
     <link rel="icon" type="image/png" href="IYS.png">
     <link rel="stylesheet" href="style.css?v=20261204a">
-    <link rel="stylesheet" href="games.css?v=5">
+    <link rel="stylesheet" href="decomychristmastree/xmas-bg.css?v=9">
+    <link rel="stylesheet" href="games.css?v=6">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261202a" defer></script>
@@ -30,56 +31,56 @@
     <a class="games-back" href="IYS Christmas.html">← Christmas</a>
 
     <header class="games-head">
-        <p class="eyebrow">Christmas · 小游戏</p>
-        <h1>手快的人有礼物。</h1>
-        <p class="games-sub">两个小游戏，选一个开始。</p>
+        <p class="eyebrow">Christmas · Mini games</p>
+        <h1>Fast hands get the gifts.</h1>
+        <p class="games-sub">Two small games. Pick one.</p>
     </header>
 
     <section class="game-picker" id="picker">
         <button class="game-card" data-start="unwrap">
             <span class="game-emoji" aria-hidden="true">🎁</span>
-            <h2>拆礼物</h2>
-            <p>30 秒内能拆开多少个礼物盒？点得越快，拆得越多。</p>
-            <span class="game-cta">开始拆 →</span>
+            <h2>Unwrap the gifts</h2>
+            <p>How many presents can you open in 30 seconds? The faster you tap, the more you get.</p>
+            <span class="game-cta">Start unwrapping →</span>
         </button>
 
         <button class="game-card" data-start="ginger">
             <span class="game-emoji" aria-hidden="true">🍪</span>
-            <h2>吃姜饼人</h2>
-            <p>对面有个 AI 在抢。把姜饼人拖进自己的盘子，看谁拿得多。</p>
-            <span class="game-cta">开始抢 →</span>
+            <h2>Grab the gingerbread</h2>
+            <p>An AI is grabbing from the other side. Drag cookies to your plate — whoever takes more wins.</p>
+            <span class="game-cta">Start grabbing →</span>
         </button>
     </section>
 
-    <!-- 游戏 1：拆礼物 -->
+    <!-- Game 1: unwrap -->
     <section class="stage-panel" id="unwrapStage" hidden>
         <div class="stage-bar">
-            <div class="stage-stat"><b id="unwrapCount">0</b><span>已拆开</span></div>
-            <div class="stage-stat"><b id="unwrapTime">30.0</b><span>剩余秒数</span></div>
-            <div class="stage-stat"><b id="unwrapRate">0.0</b><span>个 / 秒</span></div>
-            <button class="stage-quit" data-quit>结束</button>
+            <div class="stage-stat"><b id="unwrapCount">0</b><span>Unwrapped</span></div>
+            <div class="stage-stat"><b id="unwrapTime">30.0</b><span>Seconds left</span></div>
+            <div class="stage-stat"><b id="unwrapRate">0.0</b><span>Per second</span></div>
+            <button class="stage-quit" data-quit>End</button>
         </div>
 
-        <div class="unwrap-grid" id="unwrapGrid" aria-label="礼物盒"></div>
+        <div class="unwrap-grid" id="unwrapGrid" aria-label="Gift"></div>
 
         <div class="stage-over" id="unwrapOver" hidden>
-            <p class="over-kicker">时间到</p>
-            <p class="over-score"><b id="unwrapFinal">0</b> 个礼物</p>
+            <p class="over-kicker">Time is up</p>
+            <p class="over-score"><b id="unwrapFinal">0</b> gifts</p>
             <p class="over-note" id="unwrapNote"></p>
             <div class="over-actions">
-                <button class="game-btn" data-retry="unwrap">再来一次</button>
-                <button class="game-btn game-btn--ghost" data-quit>回到选择</button>
+                <button class="game-btn" data-retry="unwrap">Play again</button>
+                <button class="game-btn game-btn--ghost" data-quit>Back to games</button>
             </div>
         </div>
     </section>
 
-    <!-- 游戏 2：吃姜饼人 -->
+    <!-- Game 2: gingerbread -->
     <section class="stage-panel" id="gingerStage" hidden>
         <div class="stage-bar">
-            <div class="stage-stat"><b id="myScore">0</b><span>我的盘子</span></div>
-            <div class="stage-stat"><b id="aiScore">0</b><span>AI 的盘子</span></div>
-            <div class="stage-stat"><b id="leftScore">12</b><span>盘子里还剩</span></div>
-            <button class="stage-quit" data-quit>结束</button>
+            <div class="stage-stat"><b id="myScore">0</b><span>My plate</span></div>
+            <div class="stage-stat"><b id="aiScore">0</b><span>AI plate</span></div>
+            <div class="stage-stat"><b id="leftScore">12</b><span>Left on the table</span></div>
+            <button class="stage-quit" data-quit>End</button>
         </div>
 
         <div class="ginger-arena" id="gingerArena">
@@ -90,27 +91,27 @@
 
             <div class="ginger-table">
                 <div class="table-items" id="tableItems"></div>
-                <p class="table-hint">把姜饼人拖到下面的盘子</p>
+                <p class="table-hint">Drag a gingerbread to your plate</p>
             </div>
 
             <div class="ginger-plate ginger-plate--me" data-drop="me">
-                <span class="plate-label">我</span>
+                <span class="plate-label">Me</span>
                 <div class="plate-items" id="myPlate"></div>
             </div>
         </div>
 
         <div class="stage-over" id="gingerOver" hidden>
-            <p class="over-kicker" id="gingerVerdict">平局</p>
+            <p class="over-kicker" id="gingerVerdict">Draw</p>
             <p class="over-score"><b id="gingerMine">0</b> : <b id="gingerTheirs">0</b></p>
             <p class="over-note" id="gingerNote"></p>
             <div class="over-actions">
-                <button class="game-btn" data-retry="ginger">再来一局</button>
-                <button class="game-btn game-btn--ghost" data-quit>回到选择</button>
+                <button class="game-btn" data-retry="ginger">Play again</button>
+                <button class="game-btn game-btn--ghost" data-quit>Back to games</button>
             </div>
         </div>
     </section>
 
-    <p class="games-foot">最好成绩存在这台设备上 · 拆礼物 <span id="bestUnwrap">0</span> · 姜饼人 <span id="bestGinger">0</span></p>
+    <p class="games-foot">Best scores are saved on this device · Unwrap <span id="bestUnwrap">0</span> · Gingerbread <span id="bestGinger">0</span></p>
 </main>
 
 <div class="xmas-gate" id="xmasGate">
@@ -123,6 +124,7 @@
     </div>
 </div>
 
-<script src="games.js?v=3" defer></script>
+<script src="decomychristmastree/xmas-bg.js?v=8" defer></script>
+<script src="games.js?v=4" defer></script>
 </body>
 </html>

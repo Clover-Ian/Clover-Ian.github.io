@@ -51,7 +51,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'gift';
-      button.setAttribute('aria-label', '礼物盒');
+      button.setAttribute('aria-label', 'Gift');
       button.innerHTML = giftMarkup();
 
       // 每个盒子轻微不同：角度、大小，看起来不是复制粘贴
@@ -112,14 +112,14 @@
     $('unwrapFinal').textContent = String(unwrapCount);
 
     const rate = unwrapCount / UNWRAP_SECONDS;
-    let note = '慢一点也没关系，礼物不会跑。';
-    if (rate >= 2.4) note = '这手速，包装纸都跟不上你。';
-    else if (rate >= 1.6) note = '很快了，再练练能上 70 个。';
-    else if (rate >= 0.9) note = '中规中矩，礼物拆得挺优雅。';
+    let note = 'Slow and steady — the presents are not going anywhere.';
+    if (rate >= 2.4) note = 'That fast? The wrapping paper could not keep up.';
+    else if (rate >= 1.6) note = 'Quick — keep going and 70 is within reach.';
+    else if (rate >= 0.9) note = 'Steady pace, and quite elegant about it.';
 
     if (unwrapCount > best.unwrap) {
       best.unwrap = unwrapCount;
-      note += ' 新纪录！';
+      note += ' New best!';
     }
 
     $('unwrapNote').textContent = note;
@@ -137,7 +137,7 @@
     const el = document.createElement('img');
     el.className = 'cookie';
     el.src = COOKIE_IMG;
-    el.alt = '姜饼人';
+    el.alt = 'Gingerbread';
     el.draggable = false;
     return el;
   }
@@ -272,14 +272,14 @@
     $('gingerMine').textContent = String(mine);
     $('gingerTheirs').textContent = String(theirs);
 
-    let verdict = '平局';
-    let note = '你和 AI 一样快。';
-    if (mine > theirs) { verdict = '你赢了'; note = `比 AI 多拿了 ${mine - theirs} 个。`; }
-    else if (mine < theirs) { verdict = 'AI 赢了'; note = `还差 ${theirs - mine} 个，再来一局。`; }
+    let verdict = 'Draw';
+    let note = 'You and the AI finished level.';
+    if (mine > theirs) { verdict = 'You win'; note = `You took ${mine - theirs} more than the AI.`; }
+    else if (mine < theirs) { verdict = 'AI wins'; note = `${theirs - mine} short — one more round?`; }
 
     if (mine > best.ginger) {
       best.ginger = mine;
-      note += ' 新纪录！';
+      note += ' New best!';
     }
 
     $('gingerVerdict').textContent = verdict;
