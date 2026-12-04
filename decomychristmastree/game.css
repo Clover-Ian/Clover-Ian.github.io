@@ -845,7 +845,11 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
 .polaroid--mono .polaroid-face { position: relative; overflow: hidden; }
 
 /* 载入完成前不要闪出占位名字 */
-.tree-booting .invite-card,
+.tree-booting [data-host],
+.tree-booting [data-polaroid] {
+    visibility: hidden;
+}
+
 .tree-booting .stage-back {
     opacity: 0;
 }

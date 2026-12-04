@@ -328,7 +328,46 @@
   }
 
 
+  function localPlayed() {
+    try {
+      const all = JSON.parse(localStorage.getItem('iys.tree.played') || '{}');
+      return all[CODE] || null;
+    } catch { return null; }
+  }
+
+  function savePlayed(row) {
+    try {
+      const all = JSON.parse(localStorage.getItem('iys.tree.played') || '{}');
+      all[CODE] = row;
+      localStorage.setItem('iys.tree.played', JSON.stringify(all));
+    } catch { /* 忽略 */ }
+  }
+
+  function renderPlayed(row, fromCache) {
+    revealCard();
+    state.name = row.name;
+    state.score = row.score;
+    const y = baubleY(row.score);
+
+    el.resultTitle.textContent = `Branch ${row.score} of ${row.total ?? QUESTIONS.length}`;
+    el.resultCopy.textContent = fromCache
+      ? 'You already climbed this tree — one climb per account. Your result is saved below.'
+      : 'You already climbed this tree — one climb per account. Your result is saved below.';
+    el.resultBauble.setAttribute('transform', `translate(0 ${y - 66})`);
+    el.baubleName.textContent = row.name;
+
+    show('result');
+  }
+
   async function showAlreadyPlayed() {
+    // 先看本机记录：立刻出结果，不等数据库
+    const cached = localPlayed();
+    if (cached) {
+      renderPlayed(cached, true);
+      paintBoard();
+      return true;
+    }
+
     const client = window.iysSupabase;
     if (!client || !CODE) return false;
 
@@ -348,16 +387,8 @@
       const row = data?.[0];
       if (!row) return false;
 
-      state.name = row.name;
-      state.score = row.score;
-      const y = baubleY(row.score);
-
-      el.resultTitle.textContent = `Branch ${row.score} of ${row.total}`;
-      el.resultCopy.textContent = `You already climbed this tree — one climb per account. Your result is saved below.`;
-      el.resultBauble.setAttribute('transform', `translate(0 ${y - 66})`);
-      el.baubleName.textContent = row.name;
-
-      show('result');
+      savePlayed(row);
+      renderPlayed(row, false);
       paintBoard();
       return true;
     } catch { return false; }
@@ -380,6 +411,8 @@
     const total = friendCount() + 1;
     el.friendCount.textContent = String(total);
     bumpFriendCount(total);
+
+    savePlayed({ name: state.name, score, total: QUESTIONS.length });
 
     show('result');
     syncURL();
