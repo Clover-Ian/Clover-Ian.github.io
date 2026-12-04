@@ -47,12 +47,20 @@
   };
 
   /* ---------- 草稿 ---------- */
-  function saveDraft() {
+  function saveDraft(extra) {
     try {
+      const panel = el.customPanel && !el.customPanel.hidden ? {
+        open: true,
+        text: el.cqText.value,
+        options: Array.from(el.customPanel.querySelectorAll('[data-opt]')).map((i) => i.value),
+        correct: Array.from(el.customPanel.querySelectorAll('[data-correct]')).map((b) => b.checked),
+      } : null;
+
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
         host: state.host,
         questions: state.questions,
         index: state.index,
+        panel: panel || extra?.panel || null,
         at: Date.now(),
       }));
       if (el.draftNote) el.draftNote.hidden = false;
@@ -142,10 +150,12 @@
     el.cqHint.classList.remove('is-error');
     el.customPanel.hidden = false;
     el.cqText.focus();
+    saveDraft();
   }
 
   function closeCustom() {
     el.customPanel.hidden = true;
+    saveDraft({ panel: null });
   }
 
   function saveCustom() {
@@ -307,6 +317,18 @@
     show('quiz');
     render();
     if (el.draftNote) el.draftNote.hidden = false;
+
+    // 上次填到一半的自定义题也恢复
+    if (draft.panel && draft.panel.open) {
+      openCustom();
+      el.cqText.value = draft.panel.text || '';
+      el.customPanel.querySelectorAll('[data-opt]').forEach((input, i) => {
+        input.value = draft.panel.options?.[i] || '';
+      });
+      el.customPanel.querySelectorAll('[data-correct]').forEach((box, i) => {
+        box.checked = Boolean(draft.panel.correct?.[i]);
+      });
+    }
   }
 
   el.skip.addEventListener('click', skipCurrent);
@@ -314,6 +336,20 @@
   el.nextBtn.addEventListener('click', nextQuestion);
 
   el.customBtn.addEventListener('click', openCustom);
+
+  // 面板里每敲一下都存一次草稿
+  el.customPanel.addEventListener('input', () => {
+    if (!el.customPanel.hidden) saveDraft();
+  });
+  // 面板打开时每 400ms 兜底存一次（不依赖 input 事件）
+  setInterval(() => {
+    if (el.customPanel && !el.customPanel.hidden) saveDraft();
+  }, 400);
+
+  window.addEventListener('pagehide', () => saveDraft());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveDraft();
+  });
 
   // 输入法组合期间不要处理按键
   el.customPanel.addEventListener('keydown', (event) => {

@@ -15,7 +15,7 @@
         if (window.iysSupabase) {
           clearInterval(timer);
           resolve(window.iysSupabase);
-        } else if (tries > 60) {
+        } else if (tries > 200) {
           clearInterval(timer);
           resolve(null);
         }
@@ -36,14 +36,21 @@
     const client = await waitForClient();
 
     if (!client) {
-      // Supabase 没加载出来，也当未登录处理
-      window.location.replace(signIn);
+      // 网络慢导致客户端没起来：不要跳走，盖一层提示即可
+      showGate();
       return;
     }
 
-    const { data } = await client.auth.getSession();
+    let session = null;
+    try {
+      const { data } = await client.auth.getSession();
+      session = data?.session || null;
+    } catch {
+      showGate();
+      return;
+    }
 
-    if (!data?.session) {
+    if (!session) {
       showGate();
       return;
     }
@@ -57,8 +64,17 @@
       if (banned === true) window.location.replace('../IYS Account Banned.html');
     } catch { /* 忽略 */ }
 
-    client.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || !session) window.location.replace(signIn);
+    // 会话掉线时不要再整页跳走：先确认一次，确实没了就盖登录层，页面内容保留
+    client.auth.onAuthStateChange(async (event, session) => {
+      if (session) return;
+      if (event !== 'SIGNED_OUT') return;
+
+      try {
+        const { data } = await client.auth.getSession();
+        if (data?.session) return;      // 误报，忽略
+      } catch { /* 网络抖动也忽略 */ }
+
+      if (!document.querySelector('.tree-gate')) showGate();
     });
   }
 
@@ -89,6 +105,7 @@
 
     body().append(layer);
     body().classList.add('is-gated');
+    document.body.classList.remove('is-ready');
   }
 
   document.documentElement.classList.add('is-checking');
