@@ -27,7 +27,6 @@
     playerLabels: Array.from(document.querySelectorAll('[data-player]')),
     friendCount: document.getElementById('friendCount'),
     share: document.getElementById('shareBtn'),
-    again: document.getElementById('againBtn'),
     toast: document.getElementById('toast'),
   };
 
@@ -120,7 +119,8 @@
     card.innerHTML = `
       <p class="result-title">${title}</p>
       <p class="result-copy">${copy}</p>
-      <a class="cta" href="join.html">Enter a code</a>
+      <a class="cta" href="#" onclick="location.reload();return false">Try again</a>
+      <a class="ghost" href="join.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">Enter a code</a>
       <a class="ghost" href="create.html" style="display:block;margin-top:10px;text-align:center;text-decoration:none">Make your own tree</a>`;
   }
 
@@ -564,17 +564,6 @@
   el.start.addEventListener('click', startGame);
   el.name.addEventListener('keydown', (event) => { if (event.key === 'Enter') startGame(); });
   el.share.addEventListener('click', share);
-  el.again.addEventListener('click', () => {
-    state.index = 0;
-    state.score = 0;
-    state.results = [];
-    state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
-    paintBaubleColor();
-    show('quiz');
-    paintClimb();
-    paintDots();
-    renderQuestion();
-  });
 
   state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
   paintBaubleColor();
@@ -583,20 +572,45 @@
   frame();
   addEventListener('resize', resize);
 
-  setTimeout(revealCard, 4000);   // 兜底：4 秒后一定显示
+  setTimeout(revealCard, 4000);
 
-  if (!CODE && !DEMO) {
-    revealCard();
-    showMissing('nocode');
-  } else if (CODE || DEMO) {
-    loadTree().then(async (result) => {
-      if (result === 'missing' || result === 'error') { showMissing(result); return; }
-      if (result !== true) { showMissing('missing'); return; }
-      if (!DEMO) {
-        const already = await showAlreadyPlayed();
-        if (already) return;
+  const withTimeout = (promise, ms) => Promise.race([
+    promise,
+    new Promise((resolve) => setTimeout(() => resolve('timeout'), ms)),
+  ]);
+
+  (async () => {
+    if (!CODE && !DEMO) {
+      revealCard();
+      showMissing('nocode');
+      return;
+    }
+
+    // 1) 本机记录：立刻出成绩
+    if (!DEMO) {
+      const cached = localPlayed();
+      if (cached) {
+        renderPlayed(cached, true);
+        paintBoard();
+        return;
       }
-      paintBoard();
-    }).catch(() => { revealCard(); showMissing('error'); });
-  }
+    }
+
+    // 2) 数据库：这个账号是否已经玩过（与树数据并行，不等它）
+    if (!DEMO && CODE) {
+      const played = await withTimeout(showAlreadyPlayed(), 6000);
+      if (played === true) {
+        paintBoard();
+        return;
+      }
+    }
+
+    // 3) 正常加载
+    const result = await withTimeout(loadTree(), 10000);
+    if (result === 'timeout') { showMissing('error'); return; }
+    if (result === 'missing' || result === 'error') { showMissing(result); return; }
+    if (result !== true) { showMissing('missing'); return; }
+
+    paintBoard();
+  })().catch(() => { revealCard(); showMissing('error'); });
 })();

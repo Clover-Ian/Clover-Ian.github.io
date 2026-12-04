@@ -847,7 +847,7 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
 /* 载入完成前不要闪出占位名字 */
 .tree-booting [data-host],
 .tree-booting [data-polaroid] {
-    visibility: hidden;
+    opacity: .35;
 }
 
 .tree-booting .stage-back {
