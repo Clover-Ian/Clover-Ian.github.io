@@ -328,13 +328,48 @@
   }
 
 
+  async function showAlreadyPlayed() {
+    const client = window.iysSupabase;
+    if (!client || !CODE) return false;
+
+    try {
+      const { data: session } = await client.auth.getSession();
+      const uid = session?.session?.user?.id;
+      if (!uid) return false;
+
+      const { data } = await client
+        .from('tree_plays')
+        .select('name, score, total')
+        .eq('tree_code', CODE)
+        .eq('player_id', uid)
+        .order('created_at', { ascending: true })
+        .limit(1);
+
+      const row = data?.[0];
+      if (!row) return false;
+
+      state.name = row.name;
+      state.score = row.score;
+      const y = baubleY(row.score);
+
+      el.resultTitle.textContent = `Branch ${row.score} of ${row.total}`;
+      el.resultCopy.textContent = `You already climbed this tree — one climb per account. Your result is saved below.`;
+      el.resultBauble.setAttribute('transform', `translate(0 ${y - 66})`);
+      el.baubleName.textContent = row.name;
+
+      show('result');
+      paintBoard();
+      return true;
+    } catch { return false; }
+  }
+
   function finish() {
     const score = state.score;
     const y = baubleY(score);
 
     el.resultTitle.textContent = `Branch ${score} of ${QUESTIONS.length}`;
     el.resultCopy.textContent = score >= 8
-      ? `${state.name}, you know Ian suspiciously well. Your bauble is hanging near the top.`
+      ? `${state.name}, you know ${HOST} suspiciously well. Your bauble is hanging near the top.`
       : score >= 4
         ? `${state.name}, a solid climb. Your bauble is hanging in the middle of the tree.`
         : `${state.name}, you made it onto the tree — just low down, among the gifts.`;
@@ -387,12 +422,22 @@
 
     if (!data?.length) { host.innerHTML = ''; return; }
 
-    host.innerHTML = `<p class="board-title">Top climbers</p>` + data.map((row, i) => `
+    let rank = 0;
+    let lastScore = null;
+    const rows = data.map((row, i) => {
+      if (row.score !== lastScore) {
+        rank = i + 1;            // 分数不同才换名次，同分并列
+        lastScore = row.score;
+      }
+      return `
       <div class="board-row">
-        <span class="board-rank">${i + 1}</span>
+        <span class="board-rank">${rank}</span>
         <span class="board-name">${escapeHTML(row.name)}</span>
         <span class="board-score">${row.score} / ${row.total}</span>
-      </div>`).join('');
+      </div>`;
+    }).join('');
+
+    host.innerHTML = `<p class="board-title">Top climbers</p>` + rows;
   }
 
   // 拍立得用名字生成的字母卡，不再是写死的图片
@@ -511,10 +556,14 @@
     revealCard();
     showMissing('nocode');
   } else if (CODE || DEMO) {
-    loadTree().then((result) => {
-      if (result === 'missing' || result === 'error') showMissing(result);
-      else if (result === true) paintBoard();
-      else showMissing('missing');
+    loadTree().then(async (result) => {
+      if (result === 'missing' || result === 'error') { showMissing(result); return; }
+      if (result !== true) { showMissing('missing'); return; }
+      if (!DEMO) {
+        const already = await showAlreadyPlayed();
+        if (already) return;
+      }
+      paintBoard();
     }).catch(() => { revealCard(); showMissing('error'); });
   }
 })();
