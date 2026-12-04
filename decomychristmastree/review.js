@@ -177,5 +177,41 @@
     } catch { $('linkOut').select(); }
   });
 
+  const deleteBtn = $('deleteBtn');
+  const deleteNote = $('deleteNote');
+
+  deleteBtn?.addEventListener('click', async () => {
+    if (!confirm('Delete this tree? The code stops working and all plays are removed. This cannot be undone.')) return;
+
+    deleteBtn.disabled = true;
+    deleteNote.textContent = 'Deleting…';
+
+    const client = await waitClient();
+    if (!client) { deleteNote.textContent = 'Could not reach the tree service.'; deleteBtn.disabled = false; return; }
+
+    const { data: session } = await client.auth.getSession();
+    const uid = session?.session?.user?.id;
+    if (!uid) { deleteNote.textContent = 'Sign in again and retry.'; deleteBtn.disabled = false; return; }
+
+    const { error } = await client
+      .from('tree_trees')
+      .delete()
+      .eq('code', CODE)
+      .eq('owner_id', uid);
+
+    if (error) {
+      deleteNote.textContent = 'Delete failed — the database policy may be missing.';
+      deleteBtn.disabled = false;
+      return;
+    }
+
+    try {
+      const all = JSON.parse(localStorage.getItem('iys.tree.mine') || '[]');
+      localStorage.setItem('iys.tree.mine', JSON.stringify(all.filter((t) => t.code !== CODE)));
+    } catch { /* 忽略 */ }
+
+    location.href = 'index.html';
+  });
+
   load();
 })();

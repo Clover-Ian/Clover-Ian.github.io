@@ -505,3 +505,15 @@
     letter-spacing: .06em;
     color: var(--muted);
 }
+
+.cta--danger {
+    background: transparent;
+    border: 1px solid rgba(179, 56, 44, .45);
+    color: #b3382c;
+    box-shadow: none;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+.cta--danger:hover { background: rgba(179, 56, 44, .08); }
