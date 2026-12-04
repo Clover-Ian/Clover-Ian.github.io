@@ -138,7 +138,7 @@
       box.checked = Array.isArray(item?.correct) && item.correct.includes(i);
     });
 
-    el.cqHint.textContent = '勾选正确答案（可多选），至少填两个选项。';
+    el.cqHint.textContent = 'Tick the correct answer(s) — at least two options.';
     el.cqHint.classList.remove('is-error');
     el.customPanel.hidden = false;
     el.cqText.focus();
@@ -160,18 +160,18 @@
       .filter((i) => i >= 0);
 
     if (!q) {
-      el.cqHint.textContent = '先写一个问题。';
+      el.cqHint.textContent = 'Write a question first.';
       el.cqHint.classList.add('is-error');
       el.cqText.focus();
       return;
     }
     if (filled.length < 2) {
-      el.cqHint.textContent = '至少填两个选项。';
+      el.cqHint.textContent = 'Fill in at least two options.';
       el.cqHint.classList.add('is-error');
       return;
     }
     if (!correct.length) {
-      el.cqHint.textContent = '至少勾一个正确答案。';
+      el.cqHint.textContent = 'Tick at least one correct answer.';
       el.cqHint.classList.add('is-error');
       return;
     }
