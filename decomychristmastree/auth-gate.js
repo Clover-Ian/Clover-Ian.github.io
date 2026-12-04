@@ -4,7 +4,14 @@
  */
 (() => {
   const here = location.pathname.split('/').pop() || 'index.html';
-  const next = encodeURIComponent(`decomychristmastree/${here}${location.hash || ''}`);
+
+  // 把查询串一起带上（?code=XXXXXX），否则登录回来会丢掉是哪棵树
+  const params = new URLSearchParams(location.search);
+  params.delete('dev');
+  const query = params.toString();
+  const next = encodeURIComponent(
+    `decomychristmastree/${here}${query ? `?${query}` : ''}${location.hash || ''}`,
+  );
   const signIn = `../IYS Account Sign In.html?next=${next}`;
 
   function waitForClient() {
