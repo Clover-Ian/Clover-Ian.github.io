@@ -54,12 +54,17 @@
 
     paintTasks();
 
+    await paintRemaining(client);
+  }
+
+  async function paintRemaining(client) {
     const { data: left } = await client.rpc('xmas_remaining');
-    if (typeof left === 'number') {
-      $('remaining').textContent = left > 0
-        ? `${left} of 20 codes left`
-        : 'All 20 codes have been claimed';
-    }
+    if (typeof left !== 'number') return;
+
+    const text = left > 0 ? `${left} of 20 codes left` : 'All 20 codes have been claimed';
+    $('remaining').textContent = text;
+    const top = $('seatsTop');
+    if (top) top.textContent = text;
   }
 
   function showCode(code, already) {
@@ -88,8 +93,7 @@
     }
 
     showCode(data.code, data.again);
-    const { data: left } = await client.rpc('xmas_remaining');
-    if (typeof left === 'number') $('remaining').textContent = `${left} of 20 codes left`;
+    await paintRemaining(client);
   });
 
   $('copyBtn').addEventListener('click', async () => {
