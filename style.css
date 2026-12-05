@@ -7095,3 +7095,23 @@ button.button-link:disabled {
 }
 
 #copyBtn:hover { background: rgba(255, 209, 102, .22); border-color: rgba(255, 209, 102, .8); }
+
+/* 第三个入口：单独占一行，放在两个游戏选项下面 */
+.limited-card--full {
+    grid-column: 1 / -1;
+    border-color: rgba(255, 209, 102, .3);
+}
+
+.xmas-page .limited-card--full {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 18px;
+}
+
+.xmas-page .limited-card--full h3 { margin: 0; }
+.xmas-page .limited-card--full p { max-width: 62ch; }
+
+@media (max-width: 720px) {
+    .xmas-page .limited-card--full { grid-template-columns: 1fr; }
+}
