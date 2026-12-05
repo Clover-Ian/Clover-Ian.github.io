@@ -588,10 +588,10 @@
     const typed = typingInput.value;
     const elapsed = typingElapsed();
 
+    // 逐位比对：错一个只算那一个错，不影响后面的字符
     let correct = 0;
     for (let i = 0; i < typed.length; i += 1) {
       if (typed[i] === typing.target[i]) correct += 1;
-      else break; // 一旦错位，后面不再计入正确
     }
 
     const minutes = elapsed / 60;
