@@ -137,6 +137,7 @@
       note += ' New best!';
     }
 
+    try { localStorage.setItem('iys.games.played', '1'); } catch { /* 忽略 */ }
     $('unwrapNote').textContent = note;
     $('unwrapOver').hidden = false;
     paintBest();
@@ -297,6 +298,7 @@
       note += ' New best!';
     }
 
+    try { localStorage.setItem('iys.games.played', '1'); } catch { /* 忽略 */ }
     $('gingerVerdict').textContent = verdict;
     $('gingerNote').textContent = note;
     $('gingerOver').hidden = false;

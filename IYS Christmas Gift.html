@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Finish three Christmas tasks and get a single-use code for the IYM AutoClicker Christmas theme.">
+    <title>Christmas Gift Code · IYS</title>
+    <link rel="icon" type="image/png" href="IYS.png">
+    <link rel="stylesheet" href="style.css?v=20261205a">
+    <link rel="stylesheet" href="decomychristmastree/xmas-bg.css?v=9">
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261202a" defer></script>
+    <script src="account-nav.js?v=20261203d" defer></script>
+    <script src="ai-assistant.js?v=20261202a" defer></script>
+    <script src="presence.js?v=20261204a" defer></script>
+    <script src="christmas.js?v=3" defer></script>
+    <script src="decomychristmastree/xmas-bg.js?v=8" defer></script>
+    <script src="gift.js?v=1" defer></script>
+</head>
+<body class="xmas-page is-xmas-locked">
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="xmas-nav">
+    <a class="xmas-nav-brand" href="index.html" aria-label="IYS home">IYS</a>
+    <div class="nav-links">
+        <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+        <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+    </div>
+</header>
+
+<main class="content-width gift-main">
+    <a class="games-back" href="IYS Christmas.html">← Christmas</a>
+
+    <header class="gift-head">
+        <p class="eyebrow">Christmas · IYM AutoClicker</p>
+        <h1>A Christmas theme, for free.</h1>
+        <p class="gift-sub">
+            Finish three small tasks on this site, claim a code, and unlock the Christmas look in
+            IYM AutoClicker. <strong>20 codes in total — one use each.</strong>
+        </p>
+    </header>
+
+    <section class="gift-card">
+        <p class="gift-step">Task 1</p>
+        <h2>Climb someone's tree</h2>
+        <p>Answer all ten questions on any Christmas tree. You just need one finished climb.</p>
+        <a class="gift-link" href="decomychristmastree/join.html">Open a tree →</a>
+        <p class="gift-state" data-task="play">Not done yet</p>
+    </section>
+
+    <section class="gift-card">
+        <p class="gift-step">Task 2</p>
+        <h2>Make a tree of your own</h2>
+        <p>Pick ten questions about yourself and publish the tree. One is enough.</p>
+        <a class="gift-link" href="decomychristmastree/create.html">Create a tree →</a>
+        <p class="gift-state" data-task="create">Not done yet</p>
+    </section>
+
+    <section class="gift-card">
+        <p class="gift-step">Task 3</p>
+        <h2>Play a Christmas game</h2>
+        <p>Unwrap gifts or race the AI for gingerbread — one round is enough.</p>
+        <a class="gift-link" href="IYS Christmas Games.html">Play a game →</a>
+        <p class="gift-state" data-task="game">Not done yet</p>
+    </section>
+
+    <section class="gift-claim">
+        <p class="gift-remaining" id="remaining">Checking codes…</p>
+        <button type="button" class="game-btn" id="claimBtn" disabled>Claim my code</button>
+
+        <div class="gift-code" id="codeBox" hidden>
+            <p class="gift-code-label">Your code</p>
+            <p class="gift-code-value" id="codeValue">—</p>
+            <button type="button" class="game-btn game-btn--ghost" id="copyBtn">Copy code</button>
+            <p class="gift-code-note">
+                Open IYM AutoClicker → Settings → Appearance → paste the code.
+                It stops working after one use.
+            </p>
+        </div>
+
+        <p class="gift-note" id="giftNote"></p>
+    </section>
+</main>
+
+<div class="xmas-gate" id="xmasGate">
+    <div class="xmas-gate-card">
+        <p class="xmas-gate-kicker">IYS Account needed</p>
+        <h2>Sign in to claim</h2>
+        <p class="xmas-gate-copy">Gift codes are tied to your IYS account, so one code stays yours.</p>
+        <a class="xmas-gate-button" id="gateSignIn" href="IYS Account Sign In.html">Sign in</a>
+        <a class="xmas-gate-link" id="gateSignUp" href="IYS Account Sign Up.html">Create an account</a>
+    </div>
+</div>
+</body>
+</html>
