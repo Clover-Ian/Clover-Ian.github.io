@@ -196,6 +196,9 @@
       const cookie = table.querySelector('.cookie:not(.caught)');
       if (!cookie) { finishGinger(); return; }
 
+      // 正在被玩家拖着：这轮跳过，别和玩家抢同一个
+      if (drag && drag.el === cookie) { scheduleAI(); return; }
+
       // 立刻标记并计数，避免动画期间被重复抓走
       cookie.classList.add('caught');
       ginger.theirs += 1;
@@ -267,7 +270,8 @@
     const cookie = drag.el;
     drag = null;
 
-    if (hit && ginger && !ginger.over) {
+    if (hit && ginger && !ginger.over && cookie.isConnected && !cookie.classList.contains('caught')) {
+      cookie.classList.add('caught');
       cookie.remove();
       $('myPlate').append(makeCookie());
       ginger.mine += 1;
