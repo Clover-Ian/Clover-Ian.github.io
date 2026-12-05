@@ -7038,3 +7038,60 @@ button.button-link:disabled {
     letter-spacing: .12em;
     color: #ffd166;
 }
+
+/* 领取按钮 */
+#claimBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 240px;
+    padding: 15px 34px;
+    border: 0;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffe08a 0%, #ffc94a 45%, #e0a33a 100%);
+    color: #29180a;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow:
+        0 10px 26px rgba(224, 163, 58, .35),
+        0 2px 0 rgba(255, 255, 255, .35) inset,
+        0 -2px 0 rgba(150, 100, 20, .35) inset;
+    transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
+}
+
+#claimBtn:not(:disabled):hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+    box-shadow:
+        0 16px 34px rgba(224, 163, 58, .45),
+        0 2px 0 rgba(255, 255, 255, .4) inset,
+        0 -2px 0 rgba(150, 100, 20, .35) inset;
+}
+
+#claimBtn:not(:disabled):active { transform: translateY(0); }
+
+#claimBtn:disabled {
+    background: linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .05));
+    border: 1px solid rgba(255, 255, 255, .12);
+    color: rgba(246, 241, 230, .4);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+#copyBtn {
+    padding: 11px 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 209, 102, .5);
+    background: rgba(255, 209, 102, .12);
+    color: #ffd166;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease;
+}
+
+#copyBtn:hover { background: rgba(255, 209, 102, .22); border-color: rgba(255, 209, 102, .8); }

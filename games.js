@@ -53,36 +53,26 @@
       button.className = 'gift';
       button.setAttribute('aria-label', 'Gift');
       button.innerHTML = giftMarkup();
-
-      // 每个盒子轻微不同：角度、大小，看起来不是复制粘贴
-      const tilt = (Math.random() * 10 - 5).toFixed(1);
-      const scale = (0.92 + Math.random() * 0.14).toFixed(2);
-      const img = button.querySelector('img');
-      img.style.transform = `rotate(${tilt}deg) scale(${scale})`;
-
+      button.style.order = String(i);
+      button.dataset.busy = '0';
       button.addEventListener('click', () => unwrapGift(button));
       grid.append(button);
     }
   }
 
   function unwrapGift(button) {
-    if (!unwrapRunning || button.classList.contains('is-open')) return;
+    if (!unwrapRunning || button.dataset.busy === '1') return;
 
+    button.dataset.busy = '1';
     button.classList.add('is-open');
     unwrapCount += 1;
     $('unwrapCount').textContent = String(unwrapCount);
 
     setTimeout(() => {
       if (!unwrapRunning) return;
-      button.classList.remove('is-open');
 
-      // 换个随机位置重新出现
-      const others = Array.from(grid.children).filter((node) => node !== button);
-      if (others.length) {
-        const target = others[Math.floor(Math.random() * others.length)];
-        if (Math.random() < 0.5) grid.insertBefore(button, target);
-        else grid.insertBefore(button, target.nextSibling);
-      }
+      button.classList.remove('is-open');
+      button.innerHTML = giftMarkup();
 
       const img = button.querySelector('img');
       if (img) {
@@ -90,7 +80,11 @@
         const scale = (0.92 + Math.random() * 0.14).toFixed(2);
         img.style.transform = `rotate(${tilt}deg) scale(${scale})`;
       }
-    }, 560);
+
+      // 随机挪到别的格子里
+      button.style.order = String(Math.floor(Math.random() * 9));
+      button.dataset.busy = '0';
+    }, 520);
   }
 
   function tickUnwrap() {
