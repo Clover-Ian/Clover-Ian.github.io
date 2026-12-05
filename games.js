@@ -18,8 +18,13 @@
   function showStage(name) {
     picker.hidden = true;
     Object.entries(stages).forEach(([key, node]) => { node.hidden = key !== name; });
-    if (name === 'unwrap') startUnwrap();
-    if (name === 'ginger') startGinger();
+    const gate = document.getElementById(name === 'unwrap' ? 'unwrapGate' : 'gingerGate');
+    if (gate) gate.hidden = false;
+
+    // 让整个金色框完整出现在窗口里
+    requestAnimationFrame(() => {
+      stages[name]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
   }
 
   function backToPicker() {
@@ -188,15 +193,17 @@
     const timer = setTimeout(() => {
       if (!ginger || ginger.over) return;
       const table = $('tableItems');
-      const cookie = table.querySelector('.cookie');
+      const cookie = table.querySelector('.cookie:not(.caught)');
       if (!cookie) { finishGinger(); return; }
 
+      // 立刻标记并计数，避免动画期间被重复抓走
       cookie.classList.add('caught');
+      ginger.theirs += 1;
+      $('aiScore').textContent = String(ginger.theirs);
+
       setTimeout(() => {
         cookie.remove();
         $('aiPlate').append(makeCookie());
-        ginger.theirs += 1;
-        $('aiScore').textContent = String(ginger.theirs);
         checkGingerLeft();
       }, 320);
 
@@ -219,6 +226,7 @@
   function beginDrag(event) {
     if (!ginger || ginger.over) return;
     const cookie = event.currentTarget;
+    if (cookie.classList.contains('caught')) return;
     const rect = cookie.getBoundingClientRect();
 
     drag = { el: cookie, offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top };
@@ -306,6 +314,19 @@
     $('bestUnwrap').textContent = String(best.unwrap);
     $('bestGinger').textContent = String(best.ginger);
   }
+
+  document.querySelectorAll('.start-gate').forEach((gate) => {
+    const go = () => {
+      if (gate.hidden) return;
+      gate.hidden = true;
+      if (gate.id === 'unwrapGate') startUnwrap();
+      else startGinger();
+    };
+    gate.addEventListener('click', go);
+    gate.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); go(); }
+    });
+  });
 
   document.querySelectorAll('[data-start]').forEach((button) => {
     button.addEventListener('click', () => showStage(button.dataset.start));
