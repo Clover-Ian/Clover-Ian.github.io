@@ -52,7 +52,7 @@
     $('linkOut').value = link;
     $('shareBox').hidden = false;
 
-    loadBoard(client);
+    loadBoard(client, data.questions || []);
 
     list.innerHTML = (data.questions || []).map((item, qi) => {
       const correct = Array.isArray(item.correct) ? item.correct.map(Number) : [Number(item.correct) || 0];
@@ -131,14 +131,38 @@
     }
   }
 
-  async function loadBoard(client) {
+  function buildDetail(row, questions) {
+    const answers = Array.isArray(row.answers) ? row.answers : null;
+
+    if (!answers) {
+      return '<p class="review-empty">No per-question detail — this player finished before the update.</p>';
+    }
+
+    return questions.map((item, qi) => {
+      const correct = Array.isArray(item.correct) ? item.correct.map(Number) : [Number(item.correct) || 0];
+      const picked = Array.isArray(answers[qi]) ? answers[qi].map(Number) : [];
+      const same = picked.length === correct.length && picked.every((v) => correct.includes(v));
+
+      const pickedText = picked.map((oi) => esc(item.options?.[oi] ?? '—')).join(' · ');
+      const correctText = correct.map((oi) => esc(item.options?.[oi] ?? '—')).join(' · ');
+
+      return `
+        <div class="review-answer ${same ? 'is-right' : 'is-wrong'}">
+          <p class="review-answer-q">${qi + 1}. ${esc(item.q)}</p>
+          <p class="review-answer-row"><span>Picked</span>${pickedText || '<em>nothing</em>'}</p>
+          ${same ? '' : `<p class="review-answer-row"><span>Correct</span>${correctText}</p>`}
+        </div>`;
+    }).join('');
+  }
+
+  async function loadBoard(client, questions) {
     const box = $('boardBox');
     const list = $('boardList');
     if (!box || !list) return;
 
     const { data, error } = await client
       .from('tree_plays')
-      .select('id, name, score, total, created_at')
+      .select('id, name, score, total, answers, created_at')
       .eq('tree_code', CODE)
       .order('score', { ascending: false })
       .order('created_at', { ascending: true })
@@ -160,14 +184,42 @@
     paintTree(data);
 
     list.innerHTML = data.map((row, i) => `
-      <a class="review-player" href="player.html?code=${encodeURIComponent(CODE)}&id=${encodeURIComponent(row.id)}">
-        <span class="review-rank">${i + 1}</span>
-        <span class="review-name">${esc(row.name)}</span>
-        <span class="review-score">${row.score} / ${row.total}</span>
-        <span class="review-when">${when(row.created_at)}</span>
-        <span class="review-chev">›</span>
-      </a>`).join('');
+      <div class="review-player-wrap" data-player="${i}">
+        <button type="button" class="review-player">
+          <span class="review-rank">${i + 1}</span>
+          <span class="review-name">${esc(row.name)}</span>
+          <span class="review-score">${row.score} / ${row.total}</span>
+          <span class="review-when">${when(row.created_at)}</span>
+          <span class="review-chev">⌄</span>
+        </button>
+        <div class="review-detail" hidden></div>
+      </div>`).join('');
     box.hidden = false;
+
+    // 手风琴：一次只展开一个人
+    list.querySelectorAll('.review-player-wrap').forEach((wrap) => {
+      const row = data[Number(wrap.dataset.player)];
+      const detail = wrap.querySelector('.review-detail');
+
+      wrap.querySelector('.review-player').addEventListener('click', () => {
+        const open = !detail.hidden;
+
+        list.querySelectorAll('.review-player-wrap').forEach((other) => {
+          other.classList.remove('is-open');
+          const d = other.querySelector('.review-detail');
+          if (d) d.hidden = true;
+        });
+
+        if (open) return;
+
+        if (!detail.dataset.built) {
+          detail.innerHTML = buildDetail(row, questions);
+          detail.dataset.built = '1';
+        }
+        detail.hidden = false;
+        wrap.classList.add('is-open');
+      });
+    });
 
     list.querySelectorAll('.review-player-wrap').forEach((wrap) => {
       const index = Number(wrap.dataset.player);
