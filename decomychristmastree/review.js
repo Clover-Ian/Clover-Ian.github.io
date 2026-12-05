@@ -196,21 +196,16 @@
       </div>`).join('');
     box.hidden = false;
 
-    // 手风琴：一次只展开一个人
     list.querySelectorAll('.review-player-wrap').forEach((wrap) => {
       const row = data[Number(wrap.dataset.player)];
       const detail = wrap.querySelector('.review-detail');
 
       wrap.querySelector('.review-player').addEventListener('click', () => {
-        const open = !detail.hidden;
-
-        list.querySelectorAll('.review-player-wrap').forEach((other) => {
-          other.classList.remove('is-open');
-          const d = other.querySelector('.review-detail');
-          if (d) d.hidden = true;
-        });
-
-        if (open) return;
+        if (!detail.hidden) {
+          detail.hidden = true;
+          wrap.classList.remove('is-open');
+          return;
+        }
 
         if (!detail.dataset.built) {
           detail.innerHTML = buildDetail(row, questions);
