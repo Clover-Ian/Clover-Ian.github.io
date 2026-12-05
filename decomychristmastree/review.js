@@ -52,7 +52,7 @@
     $('linkOut').value = link;
     $('shareBox').hidden = false;
 
-    loadBoard(client, data.questions || []);
+    loadBoard(client);
 
     list.innerHTML = (data.questions || []).map((item, qi) => {
       const correct = Array.isArray(item.correct) ? item.correct.map(Number) : [Number(item.correct) || 0];
@@ -131,38 +131,14 @@
     }
   }
 
-  function buildDetail(row, questions) {
-    const answers = Array.isArray(row.answers) ? row.answers : null;
-
-    if (!answers) {
-      return '<p class="review-empty">No per-question detail — this player finished before the update.</p>';
-    }
-
-    return questions.map((item, qi) => {
-      const correct = Array.isArray(item.correct) ? item.correct.map(Number) : [Number(item.correct) || 0];
-      const picked = Array.isArray(answers[qi]) ? answers[qi].map(Number) : [];
-      const same = picked.length === correct.length && picked.every((v) => correct.includes(v));
-
-      const labels = (picked.length ? picked : []).map((oi) => esc(item.options?.[oi] ?? '—')).join(' · ');
-      const right = correct.map((oi) => esc(item.options?.[oi] ?? '—')).join(' · ');
-
-      return `
-        <div class="review-answer ${same ? 'is-right' : 'is-wrong'}">
-          <p class="review-answer-q">${qi + 1}. ${esc(item.q)}</p>
-          <p class="review-answer-row"><span>Picked</span>${labels || '<em>nothing</em>'}</p>
-          ${same ? '' : `<p class="review-answer-row"><span>Correct</span>${right}</p>`}
-        </div>`;
-    }).join('');
-  }
-
-  async function loadBoard(client, questions) {
+  async function loadBoard(client) {
     const box = $('boardBox');
     const list = $('boardList');
     if (!box || !list) return;
 
     const { data, error } = await client
       .from('tree_plays')
-      .select('name, score, total, created_at, answers')
+      .select('id, name, score, total, created_at')
       .eq('tree_code', CODE)
       .order('score', { ascending: false })
       .order('created_at', { ascending: true })
@@ -184,16 +160,13 @@
     paintTree(data);
 
     list.innerHTML = data.map((row, i) => `
-      <div class="review-player-wrap" data-player="${i}">
-        <button type="button" class="review-player">
-          <span class="review-rank">${i + 1}</span>
-          <span class="review-name">${esc(row.name)}</span>
-          <span class="review-score">${row.score} / ${row.total}</span>
-          <span class="review-when">${when(row.created_at)}</span>
-          <span class="review-chev">⌄</span>
-        </button>
-        <div class="review-detail" hidden></div>
-      </div>`).join('');
+      <a class="review-player" href="player.html?code=${encodeURIComponent(CODE)}&id=${encodeURIComponent(row.id)}">
+        <span class="review-rank">${i + 1}</span>
+        <span class="review-name">${esc(row.name)}</span>
+        <span class="review-score">${row.score} / ${row.total}</span>
+        <span class="review-when">${when(row.created_at)}</span>
+        <span class="review-chev">›</span>
+      </a>`).join('');
     box.hidden = false;
 
     list.querySelectorAll('.review-player-wrap').forEach((wrap) => {

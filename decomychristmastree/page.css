@@ -540,7 +540,12 @@
     border-radius: 9px;
     font: inherit;
     text-align: left;
+    text-decoration: none;
+    color: #3a2c1d;
+    transition: border-color 140ms ease, background 140ms ease;
 }
+
+.review-player:hover { border-color: #d9cbb2; background: #fff; text-decoration: none; }
 
 .review-player-wrap.is-open .review-player { border-radius: 9px 9px 0 0; }
 

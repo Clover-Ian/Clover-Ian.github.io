@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Player result · Christmas Tree</title>
+<meta name="theme-color" content="#0b1a24">
+<link rel="stylesheet" href="ai-fab.css?v=1">
+<link rel="stylesheet" href="home.css?v=11">
+<link rel="stylesheet" href="page.css?v=17">
+<script src="../supabase.js?v=20261116d" defer></script>
+<script src="../supabase-config.js?v=20261116d" defer></script>
+<script src="../account-nav.js?v=20261203d" defer></script>
+<script src="../ai-assistant.js?v=20261205a" defer></script>
+<script src="auth-gate.js?v=5" defer></script>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="tree-nav">
+  <a class="tree-brand" href="../index.html">IYS</a>
+  <div class="tree-center">
+    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path d="M12 2 18 11h-3.5L20 17H4l5.5-6H6Z" fill="#43b87c" stroke="#1d6b45" stroke-width=".6"/>
+    </svg>
+    <span>IYS Christmas Tree</span>
+  </div>
+  <div class="nav-links">
+    <a class="account-nav-link" href="../IYS Account Sign In.html">Sign in</a>
+    <a class="account-nav-link account-signup-link" href="../IYS Account Sign Up.html">Sign up</a>
+  </div>
+</header>
+
+<main class="page-stage">
+  <a class="back-link" id="backLink" href="index.html">← My trees</a>
+
+  <section class="page-card">
+    <p class="page-label">Player</p>
+    <h1 id="playerName">—</h1>
+    <p class="page-copy" id="playerScore">Loading…</p>
+
+    <div class="review-list" id="answerList"></div>
+  </section>
+</main>
+
+<script src="player.js?v=1" defer></script>
+</body>
+</html>
