@@ -5,7 +5,7 @@
   const note = $('giftNote');
 
   const ARCADE_TESTS = ['reaction', 'click', 'typing', 'numbers', 'sequence', 'aim', 'circle'];
-  let state = { tree: false, arcade: false, arcadeDone: 0 };
+  let state = { tree: false, arcade: false, arcadeDone: 0, games: false, gamesDone: 0 };
 
   function paintTasks() {
     const treeNode = document.querySelector('[data-task="tree"]');
@@ -22,9 +22,17 @@
       arcadeNode.classList.toggle('is-done', state.arcade);
     }
 
-    const ready = state.tree && state.arcade;
+    const gamesNode = document.querySelector('[data-task="games"]');
+    if (gamesNode) {
+      gamesNode.textContent = state.games
+        ? 'Done — both games played'
+        : `${state.gamesDone} / 2 done`;
+      gamesNode.classList.toggle('is-done', state.games);
+    }
+
+    const ready = state.tree && state.arcade && state.games;
     claimBtn.disabled = !ready;
-    if (!ready) note.textContent = 'Finish both tasks to unlock the code.';
+    if (!ready) note.textContent = 'Finish all three tasks to unlock the code.';
   }
 
   async function waitClient() {
@@ -41,6 +49,11 @@
 
     const { data: session } = await client.auth.getSession();
     const uid = session?.session?.user?.id;
+
+    const unwrapDone = localStorage.getItem('iys.games.unwrap') === '1';
+    const gingerDone = localStorage.getItem('iys.games.ginger') === '1';
+    state.gamesDone = Number(unwrapDone) + Number(gingerDone);
+    state.games = unwrapDone && gingerDone;
 
     if (uid) {
       const [plays, scores] = await Promise.all([

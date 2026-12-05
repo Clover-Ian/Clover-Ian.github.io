@@ -137,7 +137,7 @@
       note += ' New best!';
     }
 
-    try { localStorage.setItem('iys.games.played', '1'); } catch { /* 忽略 */ }
+    try { localStorage.setItem('iys.games.unwrap', '1'); } catch { /* 忽略 */ }
     $('unwrapNote').textContent = note;
     $('unwrapOver').hidden = false;
     paintBest();
@@ -298,7 +298,9 @@
       note += ' New best!';
     }
 
-    try { localStorage.setItem('iys.games.played', '1'); } catch { /* 忽略 */ }
+    if (mine > theirs) {
+      try { localStorage.setItem('iys.games.ginger', '1'); } catch { /* 忽略 */ }
+    }
     $('gingerVerdict').textContent = verdict;
     $('gingerNote').textContent = note;
     $('gingerOver').hidden = false;
