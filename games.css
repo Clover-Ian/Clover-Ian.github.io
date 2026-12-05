@@ -64,9 +64,14 @@
 /* 舞台：木桌 */
 .stage-panel {
     position: relative;
-    max-width: 860px;
+    width: min(1040px, 94vw);
+    max-width: none;
+    min-height: min(66vh, 660px);
+    scroll-margin-top: 86px;
     margin: 0 auto;
     padding: 0 0 18px;
+    display: flex;
+    flex-direction: column;
     border-radius: 26px;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, .10);
@@ -119,11 +124,11 @@
 .unwrap-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: minmax(0, 1fr);
-    gap: 8px;
-    padding: 16px 18px 8px;
-    min-height: 46vh;
-    max-height: 58vh;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    padding: 18px 22px 10px;
+    flex: 1 1 auto;
+    min-height: 0;
 }
 
 .gift {
@@ -200,9 +205,10 @@
 .ginger-arena {
     display: grid;
     grid-template-rows: auto 1fr auto;
-    gap: 10px;
-    padding: 22px 22px 12px;
-    min-height: 430px;
+    gap: 12px;
+    padding: 22px 26px 14px;
+    flex: 1 1 auto;
+    min-height: 0;
 }
 
 .ginger-plate {
@@ -426,11 +432,11 @@
 .start-gate[hidden] { display: none; }
 
 .start-gate span {
-    padding: 14px 28px;
+    padding: 16px 34px;
     border-radius: 999px;
     border: 1px solid rgba(255, 209, 102, .55);
     background: rgba(255, 209, 102, .14);
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     letter-spacing: .02em;
     color: #ffe08a;

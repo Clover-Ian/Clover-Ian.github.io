@@ -23,7 +23,7 @@
 
     // 让整个金色框完整出现在窗口里
     requestAnimationFrame(() => {
-      stages[name]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      stages[name]?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     });
   }
 
