@@ -529,3 +529,37 @@
 }
 
 .mk-mine-row .my-tree-del:hover { text-decoration: underline; }
+
+/* 作者查看某位玩家的逐题对错 */
+.review-player-wrap { display: grid; gap: 0; }
+
+.review-player {
+    width: 100%;
+    border: 1px solid #f2ebda;
+    background: #fffdf8;
+    border-radius: 9px;
+    font: inherit;
+    text-align: left;
+}
+
+.review-player-wrap.is-open .review-player { border-radius: 9px 9px 0 0; }
+
+.review-chev { font-size: 12px; color: var(--muted); }
+
+.review-detail {
+    border: 1px solid #f2ebda;
+    border-top: 0;
+    border-radius: 0 0 9px 9px;
+    padding: 10px 12px;
+    background: #fff;
+    display: grid;
+    gap: 8px;
+}
+
+.review-answer { padding: 8px 10px; border-radius: 8px; background: #faf7f0; }
+.review-answer.is-right { background: rgba(47, 158, 99, .08); }
+.review-answer.is-wrong { background: rgba(179, 56, 44, .06); }
+
+.review-answer-q { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: #3a2c1d; }
+.review-answer-row { margin: 2px 0 0; font-size: 12px; color: #5c4a35; display: flex; gap: 8px; }
+.review-answer-row span { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 52px; }

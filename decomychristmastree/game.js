@@ -46,6 +46,7 @@
     locked: false,
     color: BAUBLE_COLORS[0],
     picked: [],
+    answers: [],       // 每题选了哪些选项（用于作者回看）
   };
 
   const DEMO = new URLSearchParams(location.search).has('demo');
@@ -307,6 +308,8 @@
 
     if (el.submit) el.submit.disabled = true;
 
+    state.answers[state.index] = [...state.picked].sort((a, b) => a - b);
+
     if (right) {
       state.score += 1;
       state.results.push(true);
@@ -429,6 +432,7 @@
         p_name: state.name,
         p_score: score,
         p_total: QUESTIONS.length,
+        p_answers: state.answers,
       });
 
       if (data?.ok) {
