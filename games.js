@@ -37,8 +37,8 @@
   let unwrapCount = 0;
   let unwrapRunning = false;
 
-  const GIFT_IMG = 'emoji/gift.png';
-  const SPARK_IMG = 'emoji/sparkle.png';
+  const GIFT_IMG = 'emoji/gift.webp';
+  const SPARK_IMG = 'emoji/sparkle.webp';
 
   function giftMarkup() {
     return `<img src="${GIFT_IMG}" alt="" draggable="false">
