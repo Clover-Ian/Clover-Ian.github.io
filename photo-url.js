@@ -8,6 +8,7 @@
   const expiry = document.getElementById('photo-expiry');
   const customWrap = document.getElementById('photo-custom-wrap');
   const customDays = document.getElementById('photo-custom-days');
+  const FREE_MAX_DAYS = 7;
   const maxWidth = document.getElementById('photo-max');
   const quality = document.getElementById('photo-quality');
   const run = document.getElementById('photo-run');
@@ -82,6 +83,28 @@
 
   drop.addEventListener('drop', (event) => pickImage(event.dataTransfer?.files?.[0]));
 
+  /** 非 Pro 只能用 7 天以内的期限 */
+  function applyProGate() {
+    const pro = Boolean(window.IYS?.license?.isPro());
+    const select = document.getElementById('photo-expiry');
+    if (!select) return;
+
+    Array.from(select.options).forEach((option) => {
+      const value = option.value;
+      const needsPro = value === 'forever' || value === 'custom' || Number(value) > FREE_MAX_DAYS;
+      option.disabled = !pro && needsPro;
+    });
+
+    if (!pro) {
+      if (Number(select.value) > FREE_MAX_DAYS || select.value === 'forever' || select.value === 'custom') {
+        select.value = '7';
+        select.dispatchEvent(new Event('change'));
+      }
+    }
+
+    if (customDays) customDays.disabled = !pro;
+  }
+
   function chosenDays() {
     if (expiry.value === 'forever') return null;
     if (expiry.value === 'custom') {
@@ -152,7 +175,10 @@
       });
       if (uploadError) throw uploadError;
 
-      const days = chosenDays();
+      let days = chosenDays();
+      if (!window.IYS?.license?.isPro() && days && days > FREE_MAX_DAYS) {
+        days = FREE_MAX_DAYS;   // 服务端也会校验，这里先拦一层
+      }
       const expiresAt = days ? new Date(Date.now() + days * 86400000).toISOString() : null;
 
       await client.from('photo_links').insert({ path, expires_at: expiresAt });
@@ -174,6 +200,11 @@
       run.disabled = false;
     }
   });
+
+  applyProGate();
+  // license 验证可能晚一点完成，真实 Pro 状态下再放开一次
+  setTimeout(applyProGate, 1200);
+  setTimeout(applyProGate, 3000);
 
   copy.addEventListener('click', async () => {
     try {

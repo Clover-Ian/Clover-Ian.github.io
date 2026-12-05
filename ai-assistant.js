@@ -268,9 +268,14 @@
     modelSelect.innerHTML = '';
     modelSource.clear();
 
+    // 免费用户只能用第一个模型；其余模型是 Pro 功能
+    const pro = Boolean(window.IYS?.license?.isPro());
+    const visible = pro ? iysList : iysList.slice(0, 1);
+    const locked = pro ? [] : iysList.slice(1);
+
     const iys = document.createElement('optgroup');
     iys.label = 'IYS';
-    iysList.forEach((id) => {
+    visible.forEach((id) => {
       const option = document.createElement('option');
       option.value = id;
       option.textContent = NICE[id] || id;
@@ -278,6 +283,19 @@
       iys.append(option);
     });
     modelSelect.append(iys);
+
+    if (locked.length) {
+      const lock = document.createElement('optgroup');
+      lock.label = 'Pro';
+      locked.forEach((id) => {
+        const option = document.createElement('option');
+        option.value = `locked|${id}`;
+        option.textContent = `${NICE[id] || id} — Pro`;
+        option.disabled = true;
+        lock.append(option);
+      });
+      modelSelect.append(lock);
+    }
 
     groups.forEach((group) => {
       if (!group.models?.length) return;
@@ -294,7 +312,7 @@
     });
 
     if (selected && modelSource.has(selected)) modelSelect.value = selected;
-    else modelSelect.value = iysList[0] || '';
+    else modelSelect.value = visible[0] || '';
   }
 
   function client() {
@@ -514,6 +532,11 @@
     event.preventDefault();
     const text = input.value.trim();
     if (!text) return;
+
+    if (modelSelect.value.startsWith('locked|')) {
+      line('That model is part of IYS Pro. Unlock it in Settings → License.');
+      return;
+    }
 
     if (used >= MAX_PER_SESSION) {
       line('That is enough for one visit. Reload the page to keep going.');
