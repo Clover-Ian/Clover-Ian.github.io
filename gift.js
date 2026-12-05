@@ -4,17 +4,27 @@
   const claimBtn = $('claimBtn');
   const note = $('giftNote');
 
-  let state = { play: false, create: false, game: false };
+  const ARCADE_TESTS = ['reaction', 'click', 'typing', 'numbers', 'sequence', 'aim', 'circle'];
+  let state = { tree: false, arcade: false, arcadeDone: 0 };
 
   function paintTasks() {
-    document.querySelectorAll('[data-task]').forEach((node) => {
-      const done = state[node.dataset.task];
-      node.textContent = done ? 'Done' : 'Not done yet';
-      node.classList.toggle('is-done', done);
-    });
-    const ready = state.play && state.create && state.game;
+    const treeNode = document.querySelector('[data-task="tree"]');
+    if (treeNode) {
+      treeNode.textContent = state.tree ? 'Done — perfect climb' : 'Not done yet';
+      treeNode.classList.toggle('is-done', state.tree);
+    }
+
+    const arcadeNode = document.querySelector('[data-task="arcade"]');
+    if (arcadeNode) {
+      arcadeNode.textContent = state.arcade
+        ? 'Done — all 7 tests'
+        : `${state.arcadeDone} / 7 done`;
+      arcadeNode.classList.toggle('is-done', state.arcade);
+    }
+
+    const ready = state.tree && state.arcade;
     claimBtn.disabled = !ready;
-    if (!ready) note.textContent = 'Finish all three tasks to unlock the code.';
+    if (!ready) note.textContent = 'Finish both tasks to unlock the code.';
   }
 
   async function waitClient() {
@@ -32,15 +42,17 @@
     const { data: session } = await client.auth.getSession();
     const uid = session?.session?.user?.id;
 
-    state.game = localStorage.getItem('iys.games.played') === '1';
-
     if (uid) {
-      const [plays, trees] = await Promise.all([
-        client.from('tree_plays').select('id').eq('player_id', uid).limit(1),
-        client.from('tree_trees').select('code').eq('owner_id', uid).limit(1),
+      const [plays, scores] = await Promise.all([
+        client.from('tree_plays').select('score, total').eq('player_id', uid).limit(50),
+        client.from('benchmark_scores').select('test').eq('user_id', uid).limit(200),
       ]);
-      state.play = Boolean(plays.data?.length);
-      state.create = Boolean(trees.data?.length);
+
+      state.tree = Boolean((plays.data || []).some((row) => row.total > 0 && row.score >= row.total));
+
+      const done = new Set((scores.data || []).map((row) => row.test));
+      state.arcadeDone = ARCADE_TESTS.filter((t) => done.has(t)).length;
+      state.arcade = state.arcadeDone === ARCADE_TESTS.length;
 
       // 已经领过：直接把码显示出来
       const { data: mine } = await client
