@@ -10,7 +10,7 @@
   function paintTasks() {
     const treeNode = document.querySelector('[data-task="tree"]');
     if (treeNode) {
-      treeNode.textContent = state.tree ? 'Done — perfect climb' : 'Not done yet';
+      treeNode.textContent = state.tree ? 'Done — you made a tree' : 'Not done yet';
       treeNode.classList.toggle('is-done', state.tree);
     }
 
@@ -56,12 +56,12 @@
     state.games = unwrapDone && gingerDone;
 
     if (uid) {
-      const [plays, scores] = await Promise.all([
-        client.from('tree_plays').select('score, total').eq('player_id', uid).limit(50),
+      const [trees, scores] = await Promise.all([
+        client.from('tree_trees').select('code').eq('owner_id', uid).limit(1),
         client.from('benchmark_scores').select('test').eq('user_id', uid).limit(200),
       ]);
 
-      state.tree = Boolean((plays.data || []).some((row) => row.total > 0 && row.score >= row.total));
+      state.tree = Boolean(trees.data?.length);
 
       const done = new Set((scores.data || []).map((row) => row.test));
       state.arcadeDone = ARCADE_TESTS.filter((t) => done.has(t)).length;
