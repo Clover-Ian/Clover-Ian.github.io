@@ -268,10 +268,11 @@
     modelSelect.innerHTML = '';
     modelSource.clear();
 
-    // 免费用户只能用第一个模型；其余模型是 Pro 功能
+    // 免费用户只能用一个 Qwen 模型；其余模型是 Pro 功能
     const pro = Boolean(window.IYS?.license?.isPro());
-    const visible = pro ? iysList : iysList.slice(0, 1);
-    const locked = pro ? [] : iysList.slice(1);
+    const freeModel = iysList.includes('qwen-3.8-flash') ? 'qwen-3.8-flash' : iysList[0];
+    const visible = pro ? iysList : [freeModel];
+    const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
 
     const iys = document.createElement('optgroup');
     iys.label = 'IYS';

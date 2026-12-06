@@ -7134,3 +7134,19 @@ button.button-link:disabled {
 .nav-links.is-account-pending .account-nav-link:not(.account-nav-user) {
     visibility: hidden;
 }
+
+/* 账号胶囊上的 PRO 角标 */
+.account-nav-pro {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffd166, #e0a33a);
+    color: #2a1808;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    line-height: 1.5;
+}
+
+.account-nav-pro[hidden] { display: none; }

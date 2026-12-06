@@ -89,9 +89,14 @@
     select.innerHTML = '';
     source.clear();
 
+    const pro = Boolean(window.IYS?.license?.isPro());
+    const freeModel = iysList.includes('qwen-3.8-flash') ? 'qwen-3.8-flash' : iysList[0];
+    const visible = pro ? iysList : [freeModel];
+    const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
+
     const iys = document.createElement('optgroup');
     iys.label = 'IYS';
-    iysList.forEach((id) => {
+    visible.forEach((id) => {
       const option = document.createElement('option');
       option.value = id;
       option.textContent = NICE[id] || id;
@@ -99,6 +104,19 @@
       iys.append(option);
     });
     select.append(iys);
+
+    if (locked.length) {
+      const lock = document.createElement('optgroup');
+      lock.label = 'Pro';
+      locked.forEach((id) => {
+        const option = document.createElement('option');
+        option.value = `locked|${id}`;
+        option.textContent = `${NICE[id] || id} — Pro`;
+        option.disabled = true;
+        lock.append(option);
+      });
+      select.append(lock);
+    }
 
     groups.forEach((group) => {
       if (!group.models?.length) return;

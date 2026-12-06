@@ -183,6 +183,20 @@
     label.textContent = displayNameOf(user);
     pill.append(buildAvatar(user, 24), label);
 
+    // Pro 用户：名字后面加一个小 PRO 角标
+    const proBadge = document.createElement('span');
+    proBadge.className = 'account-nav-pro';
+    proBadge.textContent = 'PRO';
+    proBadge.hidden = true;
+    pill.append(proBadge);
+
+    const paintPro = () => {
+      if (window.IYS?.license?.isPro()) proBadge.hidden = false;
+    };
+    paintPro();
+    setTimeout(paintPro, 1200);
+    setTimeout(paintPro, 3000);
+
     // 菜单：Settings / Sign out
     const menu = document.createElement('div');
     menu.className = 'account-menu';
