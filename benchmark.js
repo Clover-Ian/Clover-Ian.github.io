@@ -1874,6 +1874,16 @@
       console.warn('[benchmark] 读取用户名失败：', nameError);
     }
 
+    // 这些用户里谁是 Pro（公开 RPC，用于名字后面的角标）
+    let proIds = new Set();
+    try {
+      const ids = [...new Set(data.map((row) => row.user_id).filter(Boolean))];
+      if (ids.length) {
+        const { data: proRows } = await client.rpc('pro_users', { p_ids: ids });
+        proIds = new Set((proRows || []).map((row) => row.user_id));
+      }
+    } catch { /* 没这个函数也不影响榜单 */ }
+
     // 同一用户同一项目只留最好的一条（数据已按成绩排好，先出现的即最好）
     const seen = new Set();
     const top = [];
@@ -1918,7 +1928,7 @@
       nameText.textContent = display;
       name.append(nameText);
 
-      if (row.detail?.pro) {
+      if (row.detail?.pro || proIds.has(row.user_id)) {
         const pro = document.createElement('span');
         pro.className = 'hb-board-pro';
         pro.textContent = 'PRO';
