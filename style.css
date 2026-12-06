@@ -7150,3 +7150,91 @@ button.button-link:disabled {
 }
 
 .account-nav-pro[hidden] { display: none; }
+
+/* ---------- 导航右侧账号区：更紧凑、更靠右、胶囊重做 ---------- */
+.navigation .nav-links > .nav-inbox {
+    margin-right: -22px;
+}
+
+.navigation .nav-links .account-menu-container {
+    margin-left: 0;
+    margin-right: -8px;
+}
+
+.navigation .nav-links .account-nav-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 3px 12px 3px 4px;
+    border: 1px solid #e4dfd6;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffffff, #fbf8f3);
+    box-shadow: 0 1px 2px rgba(20, 16, 12, .05), 0 6px 16px rgba(20, 16, 12, .04);
+    font-size: 13px;
+    color: var(--ink);
+    max-width: 200px;
+    transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.navigation .nav-links .account-nav-user:hover {
+    border-color: #d6cbb8;
+    box-shadow: 0 2px 4px rgba(20, 16, 12, .07), 0 10px 22px rgba(20, 16, 12, .06);
+    transform: translateY(-1px);
+}
+
+.navigation .nav-links .account-nav-user .avatar {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 50%;
+    overflow: hidden;
+    flex: none;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06);
+}
+
+.navigation .nav-links .account-nav-user .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.navigation .nav-links .account-nav-name {
+    font-weight: 500;
+    letter-spacing: -.01em;
+}
+
+/* PRO 角标：黑金 / 玫瑰金 */
+.navigation .account-nav-pro,
+.account-nav-pro {
+    margin-left: 2px;
+    padding: 2px 7px 1px;
+    border-radius: 6px;
+    border: 1px solid rgba(214, 167, 116, .6);
+    background: linear-gradient(150deg, #2b2320 0%, #17110f 60%, #241a15 100%);
+    color: #edc3a4;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    line-height: 1.5;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 214, 170, .28),
+        0 1px 3px rgba(0, 0, 0, .25);
+}
+
+.account-nav-pro[hidden] { display: none; }
+
+/* 邮件图标与胶囊同风格 */
+.navigation .nav-links > .nav-inbox {
+    border: 1px solid #e4dfd6;
+    background: linear-gradient(180deg, #ffffff, #fbf8f3);
+    color: #6e6a63;
+    box-shadow: 0 1px 2px rgba(20, 16, 12, .05);
+}
+
+.navigation .nav-links > .nav-inbox:hover {
+    border-color: #d6cbb8;
+    background: #fff;
+    color: var(--ink);
+}
