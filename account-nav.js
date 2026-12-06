@@ -93,11 +93,14 @@
     try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; }
   })();
 
-  // 检查期间先藏起 Sign in / Sign up
-  navLinks.classList.add('is-account-pending');
-  const pendingTimer = setTimeout(() => navLinks.classList.remove('is-account-pending'), 8000);
-
+  // 只有“确实有缓存账号”时才藏起 Sign in / Sign up
+  let pendingTimer = null;
   let provisional = null;
+  if (cachedUser?.name) {
+    navLinks.classList.add('is-account-pending');
+    pendingTimer = setTimeout(() => navLinks.classList.remove('is-account-pending'), 3000);
+  }
+
   if (cachedUser?.name) {
     provisional = document.createElement('a');
     provisional.className = 'account-nav-link account-nav-user is-cached';
@@ -113,7 +116,7 @@
   async function currentSession() {
     const first = await client.auth.getSession();
     if (first?.data?.session?.user) return first.data.session;
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await new Promise((resolve) => setTimeout(resolve, 350));
     const second = await client.auth.getSession();
     return second?.data?.session ?? null;
   }
