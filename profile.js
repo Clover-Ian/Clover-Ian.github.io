@@ -793,7 +793,7 @@
   }
 
   function remainingText(expiresAt, active) {
-    if (!expiresAt) return active ? 'Never expires' : '—';
+    if (!expiresAt) return active ? 'No expiry' : '—';
 
     const left = new Date(expiresAt).getTime() - Date.now();
     if (left <= 0) return 'Expired';
@@ -803,9 +803,9 @@
     return days > 0 ? `${days} days` : `${hours} hours`;
   }
 
-  /** 这把 key 的总时长（从开始到到期），永久就是 Lifetime */
+  /** 这把 key 的总时长（从开始到到期），永久就是 Forever */
   function totalText(row) {
-    if (!row.expires_at) return 'Lifetime';
+    if (!row.expires_at) return 'Forever';
 
     const startRaw = row.starts_at || row.activated_at;
     if (!startRaw) return '—';
