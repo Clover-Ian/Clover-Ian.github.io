@@ -85,12 +85,17 @@
     if (!c) return [];
 
     try {
+      // select('*')：线上表可能还没有 starts_at 这一列，写死列名会整条查询失败
       const { data, error } = await c
         .from('site_license_activations')
-        .select('license_key, starts_at, activated_at, expires_at')
+        .select('*')
         .order('activated_at', { ascending: false });
 
-      if (error || !Array.isArray(data)) return [];
+      if (error) {
+        console.warn('[license] loadAll failed:', error.message);
+        return [];
+      }
+      if (!Array.isArray(data)) return [];
 
       const now = Date.now();
       // 逐个问服务端：这把 key 有没有被禁用
