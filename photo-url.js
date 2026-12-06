@@ -91,12 +91,13 @@
 
     Array.from(select.options).forEach((option) => {
       const value = option.value;
-      const needsPro = value === 'forever' || value === 'custom' || Number(value) > FREE_MAX_DAYS;
+      // 只有“Never”和“Custom”是 Pro 功能（和 Pro 页的 Included 一致）
+      const needsPro = value === 'forever' || value === 'custom';
       option.disabled = !pro && needsPro;
     });
 
     if (!pro) {
-      if (Number(select.value) > FREE_MAX_DAYS || select.value === 'forever' || select.value === 'custom') {
+      if (select.value === 'forever' || select.value === 'custom') {
         select.value = '7';
         select.dispatchEvent(new Event('change'));
       }
@@ -176,9 +177,6 @@
       if (uploadError) throw uploadError;
 
       let days = chosenDays();
-      if (!window.IYS?.license?.isPro() && days && days > FREE_MAX_DAYS) {
-        days = FREE_MAX_DAYS;   // 服务端也会校验，这里先拦一层
-      }
       const expiresAt = days ? new Date(Date.now() + days * 86400000).toISOString() : null;
 
       await client.from('photo_links').insert({ path, expires_at: expiresAt });
