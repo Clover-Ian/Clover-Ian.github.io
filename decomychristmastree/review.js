@@ -216,23 +216,6 @@
       });
     });
 
-    list.querySelectorAll('.review-player-wrap').forEach((wrap) => {
-      const index = Number(wrap.dataset.player);
-      const row = data[index];
-      const detail = wrap.querySelector('.review-detail');
-      const button = wrap.querySelector('.review-player');
-
-      button.addEventListener('click', () => {
-        if (!detail.hidden) { detail.hidden = true; wrap.classList.remove('is-open'); return; }
-
-        if (!detail.dataset.built) {
-          detail.innerHTML = buildDetail(row, questions);
-          detail.dataset.built = '1';
-        }
-        detail.hidden = false;
-        wrap.classList.add('is-open');
-      });
-    });
   }
 
   $('copyBtn').addEventListener('click', async () => {
