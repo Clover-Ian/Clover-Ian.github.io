@@ -200,6 +200,15 @@
     setTimeout(paintPro, 1200);
     setTimeout(paintPro, 3000);
 
+    // license 验证完成时刷新角标；再轮询几次兜底
+    window.addEventListener('iys:license', paintPro);
+    let tries = 0;
+    const poll = setInterval(() => {
+      tries += 1;
+      paintPro();
+      if (window.IYS?.license?.isPro() || tries >= 12) clearInterval(poll);
+    }, 1000);
+
     // 菜单：Settings / Sign out
     const menu = document.createElement('div');
     menu.className = 'account-menu';

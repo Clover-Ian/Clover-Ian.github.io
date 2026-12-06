@@ -25,6 +25,11 @@
     try {
       localStorage.setItem(STORE.state, JSON.stringify({ ...payload, at: Date.now() }));
     } catch { /* 忽略 */ }
+
+    // 通知页面其它部分（比如导航栏的 PRO 角标）
+    try {
+      window.dispatchEvent(new CustomEvent('iys:license', { detail: payload }));
+    } catch { /* 忽略 */ }
   }
 
   function client() { return window.iysSupabase; }
