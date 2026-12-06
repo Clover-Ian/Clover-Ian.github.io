@@ -7466,3 +7466,16 @@ body.checkout-page .site-footer {
 .action-row > .dl {
     transform: translateX(-8px);
 }
+
+/* AI 表单：所有输入框、下拉框等长 */
+.ai-key-form input[type="text"],
+.ai-key-form input[type="email"],
+.ai-key-form input[type="password"],
+.ai-key-form select,
+.ai-key-form .ai-model {
+    width: 100%;
+    max-width: 440px;
+    box-sizing: border-box;
+    display: block;
+    margin-left: 0;
+}
