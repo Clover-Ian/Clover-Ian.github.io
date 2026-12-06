@@ -10,7 +10,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
-    <link rel="stylesheet" href="style.css?v=20261206r">
+    <link rel="stylesheet" href="style.css?v=20261206s">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261206f" defer></script>
@@ -28,8 +28,6 @@
         <nav class="navigation" aria-label="Main navigation">
             <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
             <div class="nav-links">
-                <button type="button" class="account-nav-link" data-open="leaderboard">Leaderboard</button>
-                <button type="button" class="account-nav-link" data-open="history">My scores</button>
                 <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
                 <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
             </div>
@@ -55,6 +53,17 @@
                     How fast are you, really? Seven short tests — reaction time, click speed, typing,
                     numbers, sequences, aim and a steady hand. Your scores are saved to your IYS account, so please remember to sign in before the game begins. 
                 </p>
+            </div>
+
+            <div class="hb-quicklinks">
+                <button type="button" class="hb-quicklink" data-open="leaderboard">
+                    Leaderboard
+                    <span aria-hidden="true">→</span>
+                </button>
+                <button type="button" class="hb-quicklink" data-open="history">
+                    My scores
+                    <span aria-hidden="true">→</span>
+                </button>
             </div>
 
             <div class="hb-cards">

@@ -7403,3 +7403,38 @@ body.checkout-page .site-footer {
     text-overflow: ellipsis;
     display: block;
 }
+
+/* Arcade 首页：排行榜 / 我的成绩入口 */
+.hb-quicklinks {
+    display: flex;
+    gap: 10px;
+    margin: -6px 0 22px;
+}
+
+.hb-quicklink {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 15px;
+    border: 1px solid rgb(101 84 217 / 22%);
+    border-radius: 999px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--hb-ink, #1d1d1f);
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.hb-quicklink span { color: #6554d9; }
+
+.hb-quicklink:hover {
+    border-color: rgb(101 84 217 / 45%);
+    background: #f7f5ff;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 640px) {
+    .hb-quicklinks { flex-wrap: wrap; }
+}
