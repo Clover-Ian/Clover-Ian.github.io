@@ -7359,3 +7359,19 @@ body.profile-page .nav-links .nav-inbox {
 .has-account-cache .nav-links .account-nav-link:not(.account-nav-user) {
     visibility: hidden;
 }
+
+
+/* 结账页：内容少的时候也要把页脚压到窗口底部 */
+body.checkout-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body.checkout-page > main {
+    flex: 1 0 auto;
+}
+
+body.checkout-page .site-footer {
+    margin-top: auto;
+}
