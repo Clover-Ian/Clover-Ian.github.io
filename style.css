@@ -7161,7 +7161,22 @@ button.button-link:disabled {
     margin-right: -8px;
 }
 
-.navigation .nav-links .account-nav-user {
+.navigation .nav-links .account-nav-user:not(.is-pro) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 3px 12px 3px 4px;
+    border: 1px solid #e6d9ea;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #fff7ff, #eef7ff);
+    box-shadow: none;
+    font-size: 13px;
+    color: var(--ink);
+    max-width: 200px;
+}
+
+.navigation .nav-links .account-nav-user.is-pro {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -7237,4 +7252,28 @@ button.button-link:disabled {
     border-color: #d6cbb8;
     background: #fff;
     color: var(--ink);
+}
+
+
+/* 账号区高度统一 */
+.navigation .nav-links > .nav-inbox,
+.navigation .nav-links .account-nav-user {
+    box-sizing: border-box;
+    height: 34px;
+    min-height: 34px;
+}
+
+/* 公开列表里的 PRO 角标 */
+.hb-board-pro {
+    margin-left: 6px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid rgba(214, 167, 116, .6);
+    background: linear-gradient(150deg, #2b2320, #17110f);
+    color: #edc3a4;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    vertical-align: middle;
 }

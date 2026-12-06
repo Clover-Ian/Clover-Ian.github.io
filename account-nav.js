@@ -191,7 +191,9 @@
     pill.append(proBadge);
 
     const paintPro = () => {
-      if (window.IYS?.license?.isPro()) proBadge.hidden = false;
+      const pro = Boolean(window.IYS?.license?.isPro());
+      pill.classList.toggle('is-pro', pro);
+      proBadge.hidden = !pro;
     };
     paintPro();
     setTimeout(paintPro, 1200);

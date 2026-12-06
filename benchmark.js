@@ -1801,7 +1801,7 @@
         user_id: user.id,
         test,
         value,
-        detail: { name, avatar: user.user_metadata?.avatar_url || null, ...extra },
+        detail: { name, avatar: user.user_metadata?.avatar_url || null, pro: Boolean(window.IYS?.license?.isPro()), ...extra },
       });
       if (error) {
         console.warn('[benchmark] 排行榜写入失败：', error.message);
@@ -1917,6 +1917,13 @@
       nameText.className = 'hb-board-name-text';
       nameText.textContent = display;
       name.append(nameText);
+
+      if (row.detail?.pro) {
+        const pro = document.createElement('span');
+        pro.className = 'hb-board-pro';
+        pro.textContent = 'PRO';
+        name.append(pro);
+      }
 
       const score = document.createElement('span');
       score.className = 'hb-board-score';
