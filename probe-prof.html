@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your IYS account — profile, photo, username, email and password.">
+    <title>IYS Account</title>
+    <link rel="icon" type="image/png" href="IYS.png">
+    <link rel="apple-touch-icon" href="IYS.png">
+    <link rel="stylesheet" href="style.css?v=20261206j">
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261206a" defer></script>
+    <script src="account-nav.js?v=20261206f" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="profile.js?v=20261206a" defer></script>
+    <script src="ai-assistant.js?v=20261206b" defer></script>
+</head>
+<body class="corner-background profile-page">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a href="IYS Software.html">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a href="IYS Website.html">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Pro</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="profile-wrap">
+        <section class="profile-shell">
+            <aside class="profile-tabs" aria-label="Account sections">
+                <button type="button" class="profile-tab is-active" data-tab="account">Account</button>
+                <button type="button" class="profile-tab" data-tab="ai">AI</button>
+                <button type="button" class="profile-tab" data-tab="license">Pro</button>
+                <button type="button" class="profile-tab profile-tab--danger" data-tab="danger">Danger zone</button>
+            </aside>
+
+            <div class="profile-panels">
+                <section class="profile-panel is-active" data-panel="account">
+                    <div class="profile-hero">
+                        <div class="profile-avatar" data-profile-avatar></div>
+                        <div>
+                            <h1 class="profile-name" data-profile-name>—</h1>
+                            <p class="profile-email" data-profile-email>—</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-block">
+                        <h3>Photo</h3>
+                        <p class="profile-note">Choose an image, drag to position, zoom to taste, then save.</p>
+
+                        <div class="avatar-editor">
+                            <canvas class="avatar-canvas" width="256" height="256" data-avatar-canvas></canvas>
+                            <div class="avatar-controls">
+                                <input type="file" accept="image/*" data-photo-input hidden>
+                                <div class="avatar-file">
+                                    <button type="button" class="profile-button profile-button--ghost" data-photo-choose>Choose image</button>
+                                    <span class="avatar-filename" data-photo-name>No image chosen</span>
+                                </div>
+                                <label class="avatar-zoom">
+                                    <span>Zoom</span>
+                                    <input type="range" min="1" max="3" step="0.05" value="1" data-avatar-zoom disabled>
+                                </label>
+                                <div class="avatar-actions">
+                                    <button type="button" class="profile-button" data-photo-save disabled>Save photo</button>
+                                    <button type="button" class="profile-button profile-button--ghost" data-photo-remove>Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="profile-status" data-status="photo"></p>
+                    </div>
+
+                    <div class="profile-block">
+                        <h3>Username</h3>
+                        <p class="profile-note">3–20 characters. Letters, numbers, spaces, dashes and underscores.</p>
+                        <label class="profile-label" for="username-input">Username</label>
+                        <input id="username-input" type="text" maxlength="20" data-username-input autocomplete="off">
+                        <button type="button" class="profile-button" data-username-save>Save username</button>
+                        <p class="profile-status" data-status="username"></p>
+                    </div>
+
+                    <div class="profile-block">
+                        <h3>Email</h3>
+                        <p class="profile-note">We will send a confirmation link to the new address.</p>
+                        <label class="profile-label" for="email-input">New email</label>
+                        <input id="email-input" type="email" data-email-input autocomplete="off">
+                        <button type="button" class="profile-button" data-email-save>Save email</button>
+                        <p class="profile-status" data-status="email"></p>
+                    </div>
+
+                    <div class="profile-block">
+                        <h3>Password</h3>
+                        <p class="profile-note">At least 8 characters.</p>
+                        <label class="profile-label" for="password-input">New password</label>
+                        <input id="password-input" type="password" data-password-input autocomplete="new-password">
+
+                        <label class="profile-label" for="password-confirm" style="margin-top:12px">Confirm password</label>
+                        <input id="password-confirm" type="password" data-password-confirm autocomplete="new-password">
+
+                        <button type="button" class="profile-button" data-password-save>Save password</button>
+                        <p class="profile-status" data-status="password"></p>
+                    </div>
+                </section>
+
+
+                <section class="profile-panel" data-panel="ai">
+                    <h2>AI</h2>
+                    <p class="profile-note">
+                        Use your own API keys for IYS AI. Keys are stored on the server and never shown again.
+                    </p>
+
+                    <div data-ai-empty hidden>
+                        <p class="ai-empty-title">No AI API key yet</p>
+                        <button type="button" class="profile-button" data-ai-add>Add API key</button>
+                    </div>
+
+                    <div data-ai-list hidden>
+                        <table class="ai-key-table">
+                            <thead>
+                                <tr><th>Name</th><th>Key</th><th>Model</th><th>Base URL</th><th></th></tr>
+                            </thead>
+                            <tbody data-ai-rows></tbody>
+                        </table>
+                        <button type="button" class="profile-button" data-ai-add style="margin-top:16px">Add another key</button>
+                    </div>
+
+                    <form class="ai-key-form" data-ai-form hidden>
+                        <h3 data-ai-form-title>Add API key</h3>
+
+                        <label class="profile-label" for="ai-key-input">Key <span class="required">required</span></label>
+                        <input id="ai-key-input" type="password" data-ai-key autocomplete="off" placeholder="sk-...">
+
+                        <label class="profile-label" for="ai-name-input" style="margin-top:14px">Name <span class="required">required</span></label>
+                        <input id="ai-name-input" type="text" data-ai-name maxlength="24" placeholder="My key" autocomplete="off">
+                        <p class="profile-note" style="margin-top:6px">Shown in the model list. It cannot contain “IYS”.</p>
+
+                        <label class="profile-label" for="ai-base-input" style="margin-top:14px">Base URL <span class="required">required</span></label>
+                        <input id="ai-base-input" type="text" data-ai-base placeholder="https://relaydock.omnis.com.cn/v1">
+
+                        <label class="profile-label" for="ai-model-input" style="margin-top:14px">Default model <span class="required">required</span></label>
+                        <select id="ai-model-input" data-ai-model></select>
+                        <input id="ai-model-custom" type="text" data-ai-model-custom hidden
+                               placeholder="model-name" style="margin-top:8px">
+
+                        <div class="avatar-actions" style="margin-top:16px">
+                            <button type="button" class="profile-button" data-ai-save>Save key</button>
+                            <button type="button" class="profile-button profile-button--ghost" data-ai-cancel>Cancel</button>
+                        </div>
+                    </form>
+
+                    <p class="profile-status" data-status="ai"></p>
+                </section>
+
+
+                <section class="profile-panel" data-panel="license">
+                    <h2>Pro</h2>
+                    <p class="profile-note">
+                        One key unlocks every paid feature on clover-ian.github.io.
+                    </p>
+
+
+                    <div class="license-banner" data-license-banner hidden></div>
+
+                    <div class="ai-key-table" data-license-table hidden>
+                        <div class="ai-key-row ai-key-head">
+                            <span>Key</span>
+                            <span>Status</span>
+                            <span>Remaining</span>
+                            <span></span>
+                        </div>
+                        <div data-license-rows></div>
+                    </div>
+
+                    <p class="profile-note" data-license-empty>
+                        No licence yet — enter a key below to unlock Pro.
+                    </p>
+
+                    <label class="profile-label" for="license-input">Key</label>
+                    <input id="license-input" type="text" data-license-input
+                           placeholder="IYS-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX"
+                           autocomplete="off">
+
+                    <div class="avatar-actions" style="margin-top:16px">
+                        <button type="button" class="profile-button" data-license-save>Activate key</button>
+                    </div>
+
+                    <p class="profile-status" data-status="license"></p>
+                    <p class="profile-note" data-license-state style="margin-top:10px"></p>
+                </section>
+
+                <section class="profile-panel" data-panel="danger">
+                    <h2 class="profile-danger-title">Danger zone</h2>
+                    <p class="profile-note">These actions cannot be undone.</p>
+
+                    <div class="profile-danger-row">
+                        <div>
+                            <strong>Sign out everywhere</strong>
+                            <p class="profile-note">Ends every session on every device.</p>
+                        </div>
+                        <button type="button" class="profile-button profile-button--danger" data-signout-all>Sign out all</button>
+                    </div>
+
+                    <div class="profile-danger-row">
+                        <div>
+                            <strong>Delete account</strong>
+                            <p class="profile-note">Removes your account, scores and messages for good.</p>
+                        </div>
+                        <button type="button" class="profile-button profile-button--danger" data-delete-account>Delete account</button>
+                    </div>
+
+                    <p class="profile-status" data-status="danger"></p>
+                </section>
+            </div>
+        </section>
+    </main>
+
+
+    <dialog class="account-settings-dialog" id="delete-dialog" aria-labelledby="account-delete-title">
+        <form class="account-settings-form" method="dialog" id="delete-form">
+            <h2 id="account-delete-title">Delete your account?</h2>
+            <p class="account-delete-warning">
+                This permanently deletes your account and signs you out on all devices. This cannot be undone.
+            </p>
+            <label>
+                Current password
+                <input name="currentPassword" type="password" autocomplete="current-password" maxlength="128" required>
+            </label>
+            <label class="account-delete-confirm">
+                <input name="confirmation" type="checkbox" required>
+                I understand and want to permanently delete my account.
+            </label>
+            <p class="account-feedback" role="status" hidden></p>
+            <div class="account-email-actions">
+                <button class="account-email-cancel" type="button" data-delete-cancel>Cancel</button>
+                <button class="account-delete-submit" type="submit" data-delete-submit>Delete account</button>
+            </div>
+        </form>
+    </dialog>
+
+
+    <dialog class="account-settings-dialog site-confirm" data-confirm-dialog>
+        <form class="account-settings-form" method="dialog">
+            <h2 data-confirm-title>Delete this key?</h2>
+            <p class="account-delete-warning" data-confirm-text></p>
+            <div class="account-email-actions">
+                <button class="account-email-cancel" type="button" data-confirm-cancel>Cancel</button>
+                <button class="account-delete-submit" type="button" data-confirm-ok>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Have an idea or feedback? <a href="mailto:iys-ian@outlook.com">Get in touch</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+<script>
+addEventListener('load', () => setTimeout(() => {
+  const box = document.createElement('div');
+  box.className = 'nav-inbox';
+  document.querySelector('.nav-links').append(box);
+  const cs = getComputedStyle(box);
+  const pill = document.querySelector('.account-nav-user');
+  document.title = JSON.stringify({
+    inboxBg: cs.backgroundColor, inboxBorder: cs.borderColor,
+    pillBg: pill ? getComputedStyle(pill).backgroundColor : 'none',
+  });
+}, 1500));
+</script></body>
+</html>

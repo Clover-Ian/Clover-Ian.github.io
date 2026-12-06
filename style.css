@@ -7319,20 +7319,37 @@ button.button-link:disabled {
 }
 
 
-/* 收件箱图标：主站导航里不论免费还是 Pro，一律蓝色 */
-.navigation .nav-links > a.nav-inbox,
-.navigation .nav-links > a.nav-inbox:hover {
-    border: 1px solid rgb(0 102 204 / 32%) !important;
-    background: #eef6ff !important;
+/* 收件箱图标：主站所有页面（含 Settings）一律蓝色 */
+.navigation .nav-links .nav-inbox,
+.navigation .nav-links a.nav-inbox {
+    border: 1px solid rgb(0 102 204 / 34%) !important;
+    background: #e6f2ff !important;
     color: var(--blue, #0066cc) !important;
     box-shadow: none !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
-.navigation .nav-links > a.nav-inbox svg {
+.navigation .nav-links .nav-inbox svg,
+.navigation .nav-links a.nav-inbox svg {
     stroke: currentColor !important;
+    color: var(--blue, #0066cc) !important;
 }
 
-.navigation .nav-links > a.nav-inbox:hover {
+.navigation .nav-links .nav-inbox:hover,
+.navigation .nav-links a.nav-inbox:hover {
     border-color: rgb(0 102 204 / 55%) !important;
-    background: #e3f0ff !important;
+    background: #d9ebff !important;
+}
+
+/* Settings 页也一样 */
+body.profile-page .nav-links .nav-inbox {
+    border: 1px solid rgb(0 102 204 / 34%) !important;
+    background: #e6f2ff !important;
+    color: var(--blue, #0066cc) !important;
 }
