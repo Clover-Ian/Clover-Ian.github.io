@@ -7317,3 +7317,26 @@ button.button-link:disabled {
     color: var(--ink) !important;
     box-shadow: 0 1px 2px rgba(20, 16, 12, .05), 0 6px 16px rgba(20, 16, 12, .04) !important;
 }
+
+
+/* 收件箱图标：不论免费还是 Pro，一律蓝色 */
+.navigation .nav-links > a.nav-inbox,
+.navigation .nav-links > a.nav-inbox:hover,
+.navigation .nav-inbox,
+.nav-inbox {
+    border: 1px solid rgb(0 102 204 / 32%) !important;
+    background: #eef6ff !important;
+    color: var(--blue, #0066cc) !important;
+    box-shadow: none !important;
+}
+
+.navigation .nav-links > a.nav-inbox svg,
+.nav-inbox svg {
+    stroke: currentColor !important;
+}
+
+.navigation .nav-links > a.nav-inbox:hover,
+.nav-inbox:hover {
+    border-color: rgb(0 102 204 / 55%) !important;
+    background: #e3f0ff !important;
+}
