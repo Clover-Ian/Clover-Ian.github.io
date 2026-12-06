@@ -7167,12 +7167,12 @@ button.button-link:disabled {
     gap: 7px;
     height: 34px;
     padding: 3px 12px 3px 4px;
-    border: 1px solid #e6d9ea;
+    border: 1px solid rgb(0 102 204 / 32%);
     border-radius: 999px;
-    background: linear-gradient(180deg, #fff7ff, #eef7ff);
+    background: #eef6ff;
     box-shadow: none;
     font-size: 13px;
-    color: var(--ink);
+    color: var(--blue);
     max-width: 200px;
 }
 
@@ -7199,8 +7199,8 @@ button.button-link:disabled {
 }
 
 .navigation .nav-links .account-nav-user .avatar {
-    width: 26px !important;
-    height: 26px !important;
+    width: 24px !important;
+    height: 24px !important;
     border-radius: 50%;
     overflow: hidden;
     flex: none;
