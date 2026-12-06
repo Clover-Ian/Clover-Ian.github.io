@@ -142,6 +142,13 @@
         } catch { /* 忽略 */ }
       }
 
+      // 备注 / 订单号：只有服务端知道，能拿到就附在行上
+      const notes = new Map();
+      try {
+        const { data: meta } = await c.rpc('my_key_meta');
+        (meta || []).forEach((item) => notes.set(String(item.license_key).toUpperCase(), item.note || ''));
+      } catch { /* 没这个函数就跳过 */ }
+
       const now = Date.now();
       // 逐个问服务端：这把 key 有没有被禁用
       // 已经过期的 key 不需要再问服务端，直接按 expired 处理（少一堆请求）
@@ -166,8 +173,13 @@
         const state = states[index] ?? { status: 'ok' };
         const revoked = state.status === 'revoked';
 
+        const note = notes.get(String(row.license_key).toUpperCase()) || '';
+        const order = (note.match(/order\s+([A-Za-z0-9]+)/i) || [])[1] || '';
+
         return {
           key: row.license_key,
+          note,
+          order,
           starts_at: row.starts_at,
           activated_at: row.activated_at,
           expires_at: row.expires_at,

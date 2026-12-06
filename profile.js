@@ -844,6 +844,11 @@
       badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : (row.queued ? 'is-queued' : 'is-off'));
       badge.textContent = row.revoked ? 'Disabled' : (row.active ? 'Pro' : (row.queued ? 'Queued' : 'Expired'));
 
+      const orderCell = document.createElement('span');
+      orderCell.className = 'ai-key-note ai-key-order';
+      orderCell.textContent = row.order || '—';
+      if (!row.order) orderCell.classList.add('is-empty');
+
       const totalCell = document.createElement('span');
       totalCell.className = 'ai-key-note ai-key-total';
       totalCell.dataset.licenseTotal = '';
@@ -905,7 +910,7 @@
       });
 
       actions.append(copy, remove);
-      line.append(key, badge, totalCell, left, actions);
+      line.append(key, badge, orderCell, totalCell, left, actions);
       licenseRows?.append(line);
     });
 
