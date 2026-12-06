@@ -7438,3 +7438,26 @@ body.checkout-page .site-footer {
 @media (max-width: 640px) {
     .hb-quicklinks { flex-wrap: wrap; }
 }
+
+/* 下载按钮和右侧文字链接对齐到按钮中心，版本号悬浮在按钮下方 */
+.action-row {
+    align-items: center;
+    padding-bottom: 20px;      /* 给版本号留位置 */
+}
+
+.dl {
+    position: relative;
+}
+
+.dl-caption {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: 6px;
+    white-space: nowrap;
+}
+
+.action-row > .text-link {
+    min-height: 0;
+    align-self: center;
+}
