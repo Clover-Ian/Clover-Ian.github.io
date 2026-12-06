@@ -667,11 +667,8 @@
       aiHasSavedKey = false;
       if (aiFormTitle) aiFormTitle.textContent = 'Add API key';
       aiKeyInput.placeholder = 'sk-...';
-
-      // 地址也留空：占位符已经写明默认值，用户想改可以直接输入
-      if (aiBaseInput) {
-        aiBaseInput.value = '';
-        aiBaseInput.placeholder = DEFAULT_BASE;
+      if (aiBaseInput && !aiBaseInput.value.trim()) {
+        aiBaseInput.value = DEFAULT_BASE;
       }
       markDefaultBase();
       renderModelOptions(IYS_MODELS[0]);
@@ -683,8 +680,7 @@
 
   function validateAiFields() {
     const key = aiKeyInput.value.trim();
-    // 留空就用默认地址，占位符里已经写明
-    const base = aiBaseInput.value.trim() || DEFAULT_BASE;
+    const base = aiBaseInput.value.trim();
     const model = currentModelValue();
     const name = aiNameInput?.value.trim() ?? '';
 
@@ -693,8 +689,9 @@
 
     const keyRequired = !editingRow;
 
-    if ((keyRequired && !key) || !model || !name) {
+    if ((keyRequired && !key) || !base || !model || !name) {
       if (keyRequired && !key) aiKeyInput.classList.add('is-invalid');
+      if (!base) aiBaseInput.classList.add('is-invalid');
       if (!model) (customVisible() ? aiModelCustom : aiModelInput)?.classList.add('is-invalid');
       if (!name) aiNameInput?.classList.add('is-invalid');
       return 'All fields are required.';
@@ -741,7 +738,7 @@
 
     const payload = {
       label: aiNameInput.value.trim(),
-      base_url: aiBaseInput.value.trim() || DEFAULT_BASE,
+      base_url: aiBaseInput.value.trim(),
       model: currentModelValue(),
     };
     if (aiKeyInput.value.trim()) payload.api_key = aiKeyInput.value.trim();
