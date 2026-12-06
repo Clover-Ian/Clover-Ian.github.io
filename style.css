@@ -7356,7 +7356,8 @@ body.profile-page .nav-links .nav-inbox {
 
 
 /* 有账号缓存时，脚本执行前就先藏起登录按钮（不闪） */
-.has-account-cache .nav-links .account-nav-link:not(.account-nav-user) {
+.has-account-cache .nav-links .account-nav-link[href*="Sign In"],
+.has-account-cache .nav-links .account-nav-link[href*="Sign Up"] {
     visibility: hidden;
 }
 
