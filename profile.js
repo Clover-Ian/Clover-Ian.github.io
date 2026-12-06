@@ -663,8 +663,6 @@
   document.querySelectorAll('[data-ai-add]').forEach((button) => {
     button.addEventListener('click', () => {
       aiForm?.reset();
-      // 浏览器的密码管理器会把这个字段自动填上旧的 key，这里强制清空
-      if (aiKeyInput) aiKeyInput.value = '';
       editingRow = null;
       aiHasSavedKey = false;
       if (aiFormTitle) aiFormTitle.textContent = 'Add API key';
