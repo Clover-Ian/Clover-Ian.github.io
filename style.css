@@ -7277,3 +7277,43 @@ button.button-link:disabled {
     letter-spacing: .14em;
     vertical-align: middle;
 }
+
+
+/* 账号区：统一高度，免费为蓝色胶囊，Pro 为白底黑金 */
+.navigation .nav-links > .nav-inbox,
+.navigation .nav-links .account-nav-user {
+    box-sizing: border-box !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.navigation .nav-links > .nav-inbox {
+    width: 34px !important;
+    border: 1px solid rgb(0 102 204 / 32%) !important;
+    background: #eef6ff !important;
+    color: var(--blue) !important;
+    box-shadow: none !important;
+}
+
+.navigation .nav-links > .nav-inbox:hover {
+    border-color: rgb(0 102 204 / 55%) !important;
+    background: #e3f0ff !important;
+}
+
+.navigation .nav-links .account-nav-user:not(.is-pro) {
+    border: 1px solid rgb(0 102 204 / 32%) !important;
+    background: #eef6ff !important;
+    color: var(--blue) !important;
+    box-shadow: none !important;
+}
+
+.navigation .nav-links .account-nav-user.is-pro {
+    border: 1px solid #e4dfd6 !important;
+    background: linear-gradient(180deg, #ffffff, #fbf8f3) !important;
+    color: var(--ink) !important;
+    box-shadow: 0 1px 2px rgba(20, 16, 12, .05), 0 6px 16px rgba(20, 16, 12, .04) !important;
+}

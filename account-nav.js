@@ -191,7 +191,8 @@
     pill.append(proBadge);
 
     const paintPro = () => {
-      const pro = Boolean(window.IYS?.license?.isPro());
+      // 本体缓存可能过期：必须真的有 key 才算 Pro
+      const pro = Boolean(window.IYS?.license?.isPro() && window.IYS?.license?.key?.());
       pill.classList.toggle('is-pro', pro);
       proBadge.hidden = !pro;
     };
