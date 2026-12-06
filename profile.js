@@ -419,6 +419,12 @@
   function renderModelOptions(selected) {
     aiModelInput.innerHTML = '';
 
+    // 默认不选任何模型：先放一条占位项
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '—';
+    aiModelInput.append(placeholder);
+
     const iys = document.createElement('optgroup');
     iys.label = 'IYS';
     IYS_MODELS.forEach((id) => {
@@ -457,7 +463,7 @@
     custom.textContent = 'Custom model…';
     aiModelInput.append(custom);
 
-    if (selected) aiModelInput.value = selected;
+    aiModelInput.value = selected || '';
     if (aiModelCustom) aiModelCustom.hidden = !customVisible();
   }
 
@@ -673,7 +679,7 @@
         aiBaseInput.placeholder = DEFAULT_BASE;
       }
       markDefaultBase();
-      renderModelOptions(IYS_MODELS[0]);
+      renderModelOptions('');
       showForm(true);
     });
   });
