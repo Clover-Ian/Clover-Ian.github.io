@@ -89,7 +89,12 @@
 
       const now = Date.now();
       // 逐个问服务端：这把 key 有没有被禁用
+      // 已经过期的 key 不需要再问服务端，直接按 expired 处理（少一堆请求）
+      const nowMs = Date.now();
       const states = await Promise.all(data.map(async (row) => {
+        const expires = row.expires_at ? new Date(row.expires_at).getTime() : null;
+        if (expires !== null && expires <= nowMs) return { status: 'ok' };
+
         try {
           const { data: state } = await c.rpc('site_key_state', { p_key: row.license_key });
           return state ?? { status: 'ok' };

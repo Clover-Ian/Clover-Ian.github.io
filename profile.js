@@ -866,16 +866,23 @@
         );
         if (!ok) return;
 
-        try {
-          await client()
-            .from('site_license_activations')
-            .delete()
-            .eq('license_key', row.key);
-        } catch { /* 忽略 */ }
-
+        // 先让这一行立刻消失，再在后台删 + 刷新
+        remove.disabled = true;
+        const wasActive = row.active;
+        line.remove();
         status('license', 'Key removed and cancelled.');
-        await window.IYS.license.loadAll();
-        paintLicense();
+
+        if (wasActive && licenseState) {
+          licenseState.textContent = 'Updating…';
+        }
+
+        client()
+          .from('site_license_activations')
+          .delete()
+          .eq('license_key', row.key)
+          .then(() => window.IYS.license.loadAll())
+          .then(() => paintLicense())
+          .catch(() => paintLicense());
       });
 
       actions.append(copy, remove);
