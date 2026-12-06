@@ -7319,24 +7319,20 @@ button.button-link:disabled {
 }
 
 
-/* 收件箱图标：不论免费还是 Pro，一律蓝色 */
+/* 收件箱图标：主站导航里不论免费还是 Pro，一律蓝色 */
 .navigation .nav-links > a.nav-inbox,
-.navigation .nav-links > a.nav-inbox:hover,
-.navigation .nav-inbox,
-.nav-inbox {
+.navigation .nav-links > a.nav-inbox:hover {
     border: 1px solid rgb(0 102 204 / 32%) !important;
     background: #eef6ff !important;
     color: var(--blue, #0066cc) !important;
     box-shadow: none !important;
 }
 
-.navigation .nav-links > a.nav-inbox svg,
-.nav-inbox svg {
+.navigation .nav-links > a.nav-inbox svg {
     stroke: currentColor !important;
 }
 
-.navigation .nav-links > a.nav-inbox:hover,
-.nav-inbox:hover {
+.navigation .nav-links > a.nav-inbox:hover {
     border-color: rgb(0 102 204 / 55%) !important;
     background: #e3f0ff !important;
 }
