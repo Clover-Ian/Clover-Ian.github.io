@@ -34,6 +34,36 @@
 
   function client() { return window.iysSupabase; }
 
+  /** 等 auth 恢复会话：太早发请求会以匿名身份被 RLS 挡掉，返回空数组 */
+  async function ensureSession(c, timeoutMs = 4000) {
+    const first = await c.auth.getSession();
+    if (first?.data?.session) return first.data.session;
+
+    return new Promise((resolve) => {
+      let done = false;
+
+      const finish = (session) => {
+        if (done) return;
+        done = true;
+        try { c.auth.onAuthStateChange(() => {}); } catch { /* 忽略 */ }
+        resolve(session ?? null);
+      };
+
+      try {
+        const { data } = c.auth.onAuthStateChange((event, session) => {
+          if (session) finish(session);
+        });
+        void data;
+      } catch { /* 忽略 */ }
+
+      setTimeout(async () => {
+        if (done) return;
+        const again = await c.auth.getSession();
+        finish(again?.data?.session ?? null);
+      }, timeoutMs);
+    });
+  }
+
   async function verify(key = readKey()) {
     if (!key) return { pro: false, status: 'missing' };
 
@@ -85,6 +115,10 @@
     if (!c) return [];
 
     try {
+      // 没恢复会话就查询，RLS 会让它返回空表 —— 看起来就像"没有 Pro"
+      const session = await ensureSession(c);
+      if (!session) return [];
+
       // select('*')：线上表可能还没有 starts_at 这一列，写死列名会整条查询失败
       const { data, error } = await c
         .from('site_license_activations')
