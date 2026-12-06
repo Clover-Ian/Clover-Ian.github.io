@@ -372,8 +372,8 @@
           signIn = result.data;
           error = result.error;
 
-          const networkFailure = !error
-            || /load failed|failed to fetch|network|timed out/i.test(String(error.message ?? ''));
+          const networkFailure = Boolean(error)
+            && /load failed|failed to fetch|network|timed out/i.test(String(error.message ?? ''));
           if (!networkFailure) break;
           if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
         }
