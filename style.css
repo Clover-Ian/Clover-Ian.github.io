@@ -7129,3 +7129,8 @@ button.button-link:disabled {
 .pro-live ul { margin: 10px 0 12px; padding-left: 20px; }
 .pro-live li { margin: 6px 0; font-size: 14px; color: var(--ink); }
 .pro-live-note { margin: 0; font-size: 12.5px; color: var(--muted); }
+
+/* 账号检查期间：避免先闪出 Sign in / Sign up */
+.nav-links.is-account-pending .account-nav-link:not(.account-nav-user) {
+    visibility: hidden;
+}

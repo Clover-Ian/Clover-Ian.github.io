@@ -87,6 +87,29 @@
   const client = window.iysSupabase;
   if (!client) return;
 
+  /* ---------- 先用缓存把账号显示出来，避免刷新时闪成 Sign in ---------- */
+  const CACHE_KEY = 'iys.account.cache';
+  const cachedUser = (() => {
+    try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; }
+  })();
+
+  // 检查期间先藏起 Sign in / Sign up
+  navLinks.classList.add('is-account-pending');
+  const pendingTimer = setTimeout(() => navLinks.classList.remove('is-account-pending'), 8000);
+
+  let provisional = null;
+  if (cachedUser?.name) {
+    provisional = document.createElement('a');
+    provisional.className = 'account-nav-link account-nav-user is-cached';
+    provisional.href = `${basePrefix}IYS Account Profile.html`;
+    provisional.append(buildAvatar({ user_metadata: { display_name: cachedUser.name, avatar_url: cachedUser.avatar } }, 24));
+    const cachedLabel = document.createElement('span');
+    cachedLabel.className = 'account-nav-name';
+    cachedLabel.textContent = cachedUser.name;
+    provisional.append(cachedLabel);
+    navLinks.append(provisional);
+  }
+
   async function currentSession() {
     const first = await client.auth.getSession();
     if (first?.data?.session?.user) return first.data.session;
@@ -124,11 +147,26 @@
 
   async function init() {
     const session = await currentSession();
-    if (!session?.user) return;
+
+    navLinks.classList.remove('is-account-pending');
+    clearTimeout(pendingTimer);
+    if (provisional) { provisional.remove(); provisional = null; }
+
+    if (!session?.user) {
+      try { localStorage.removeItem(CACHE_KEY); } catch { /* 忽略 */ }
+      return;
+    }
 
     if (await kickIfBanned()) return;
 
     const user = session.user;
+
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({
+        name: displayNameOf(user),
+        avatar: avatarUrlOf(user),
+      }));
+    } catch { /* 忽略 */ }
 
     // 头像 + 名字的胶囊
     const pill = document.createElement('button');
@@ -210,6 +248,7 @@
     signOut.addEventListener('click', async () => {
       setOpen(false);
       await client.auth.signOut().catch(() => {});
+      try { localStorage.removeItem(CACHE_KEY); } catch { /* 忽略 */ }
       window.location.assign(`${basePrefix}index.html`);
     });
 
