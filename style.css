@@ -5601,7 +5601,7 @@ body.theme-dark .tool-field input[type="number"] {
 
 .ai-key-table .ai-key-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 84px 92px 122px 78px;
+    grid-template-columns: minmax(0, 1fr) 74px 84px 128px 132px;
     align-items: center;
     gap: 14px;
     padding: 10px 2px;
@@ -7374,4 +7374,23 @@ body.checkout-page > main {
 
 body.checkout-page .site-footer {
     margin-top: auto;
+}
+
+
+/* 授权表格：剩余时间与按钮不再互相压住 */
+.ai-key-table .ai-key-note {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ai-key-table .ai-key-actions {
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.ai-key-table .ai-key-copy,
+.ai-key-table .ai-key-delete {
+    white-space: nowrap;
 }
