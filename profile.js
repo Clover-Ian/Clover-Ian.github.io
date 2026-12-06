@@ -667,8 +667,10 @@
       aiHasSavedKey = false;
       if (aiFormTitle) aiFormTitle.textContent = 'Add API key';
       aiKeyInput.placeholder = 'sk-...';
-      if (aiBaseInput && !aiBaseInput.value.trim()) {
-        aiBaseInput.value = DEFAULT_BASE;
+      // 打开就是空的，默认地址只当占位符提示，不预先填进去
+      if (aiBaseInput) {
+        aiBaseInput.value = '';
+        aiBaseInput.placeholder = DEFAULT_BASE;
       }
       markDefaultBase();
       renderModelOptions(IYS_MODELS[0]);
