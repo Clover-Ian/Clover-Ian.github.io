@@ -803,6 +803,20 @@
     return days > 0 ? `${days} days` : `${hours} hours`;
   }
 
+  /** 这把 key 的总时长（从开始到到期），永久就是 Lifetime */
+  function totalText(row) {
+    if (!row.expires_at) return 'Lifetime';
+
+    const startRaw = row.starts_at || row.activated_at;
+    if (!startRaw) return '—';
+
+    const totalMs = new Date(row.expires_at).getTime() - new Date(startRaw).getTime();
+    if (!Number.isFinite(totalMs) || totalMs <= 0) return '—';
+
+    const days = Math.round(totalMs / 86400000);
+    return days >= 1 ? `${days} days` : `${Math.max(1, Math.round(totalMs / 3600000))} hours`;
+  }
+
   function paintLicense() {
     const rows = window.IYS?.license?.rows?.() ?? [];
     const pro = Boolean(window.IYS?.license?.isPro());
@@ -833,9 +847,10 @@
       const left = document.createElement('span');
       left.className = 'ai-key-note';
       left.dataset.licenseRemaining = '';
+      const total = totalText(row);
       left.textContent = row.queued
-        ? `Starts in ${remainingText(row.starts_at, true)}`
-        : remainingText(row.expires_at, row.active);
+        ? `${total} · starts in ${remainingText(row.starts_at, true)}`
+        : `${total} · ${remainingText(row.expires_at, row.active)}`;
 
       const actions = document.createElement('span');
       actions.className = 'ai-key-actions';
