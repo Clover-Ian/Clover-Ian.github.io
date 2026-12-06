@@ -97,6 +97,17 @@
       }
       if (!Array.isArray(data)) return [];
 
+      // 兜底：激活表读不到时，用 user_site_license 里记的那把 key 再验一次
+      if (data.length === 0) {
+        try {
+          const { data: mine } = await c.from('user_site_license').select('license_key').maybeSingle();
+          if (mine?.license_key) {
+            const verified = await verify(mine.license_key);
+            if (verified?.pro) return [{ key: mine.license_key, active: true, queued: false, revoked: false, expired: false, expires_at: verified.expires_at, activated_at: verified.activated_at, starts_at: null }];
+          }
+        } catch { /* 忽略 */ }
+      }
+
       const now = Date.now();
       // 逐个问服务端：这把 key 有没有被禁用
       // 已经过期的 key 不需要再问服务端，直接按 expired 处理（少一堆请求）
