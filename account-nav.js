@@ -157,6 +157,7 @@
 
     if (!session?.user) {
       try { localStorage.removeItem(CACHE_KEY); } catch { /* 忽略 */ }
+      document.documentElement.classList.remove('has-account-cache');
       return;
     }
 
