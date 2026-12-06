@@ -844,13 +844,17 @@
       badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : (row.queued ? 'is-queued' : 'is-off'));
       badge.textContent = row.revoked ? 'Disabled' : (row.active ? 'Pro' : (row.queued ? 'Queued' : 'Expired'));
 
+      const totalCell = document.createElement('span');
+      totalCell.className = 'ai-key-note ai-key-total';
+      totalCell.dataset.licenseTotal = '';
+      totalCell.textContent = totalText(row);
+
       const left = document.createElement('span');
       left.className = 'ai-key-note';
       left.dataset.licenseRemaining = '';
-      const total = totalText(row);
       left.textContent = row.queued
-        ? `${total} · starts in ${remainingText(row.starts_at, true)}`
-        : `${total} · ${remainingText(row.expires_at, row.active)}`;
+        ? `Starts in ${remainingText(row.starts_at, true)}`
+        : remainingText(row.expires_at, row.active);
 
       const actions = document.createElement('span');
       actions.className = 'ai-key-actions';
@@ -901,7 +905,7 @@
       });
 
       actions.append(copy, remove);
-      line.append(key, badge, left, actions);
+      line.append(key, badge, totalCell, left, actions);
       licenseRows?.append(line);
     });
 

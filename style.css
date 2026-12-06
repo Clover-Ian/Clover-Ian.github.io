@@ -5601,7 +5601,7 @@ body.theme-dark .tool-field input[type="number"] {
 
 .ai-key-table .ai-key-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 84px 132px 78px;
+    grid-template-columns: minmax(0, 1fr) 84px 92px 122px 78px;
     align-items: center;
     gap: 14px;
     padding: 10px 2px;
