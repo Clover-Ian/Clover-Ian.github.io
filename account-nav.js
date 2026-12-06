@@ -191,8 +191,10 @@
     pill.append(proBadge);
 
     const paintPro = () => {
-      // 本体缓存可能过期：必须真的有 key 才算 Pro
-      const pro = Boolean(window.IYS?.license?.isPro() && window.IYS?.license?.key?.());
+      // 有本地 key，或者账号里有生效中的授权行（在别的设备上激活的也算）
+      const rows = window.IYS?.license?.rows?.() ?? [];
+      const hasActiveRow = rows.some((row) => row.active);
+      const pro = Boolean(window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow));
       pill.classList.toggle('is-pro', pro);
       proBadge.hidden = !pro;
     };
