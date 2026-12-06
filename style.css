@@ -7461,3 +7461,8 @@ body.checkout-page .site-footer {
     min-height: 0;
     align-self: center;
 }
+
+/* 下载按钮整体往左挪一点，和右侧链接的视觉间距更均匀 */
+.action-row > .dl {
+    transform: translateX(-8px);
+}
