@@ -190,7 +190,7 @@
           <span class="review-name">${esc(row.name)}</span>
           <span class="review-score">${row.score} / ${row.total}</span>
           <span class="review-when">${when(row.created_at)}</span>
-          <span class="review-chev">⌄</span>
+          <span class="review-chev" aria-hidden="true">›</span>
         </button>
         <div class="review-detail" hidden></div>
       </div>`).join('');

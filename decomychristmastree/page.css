@@ -568,3 +568,22 @@
 .review-answer-q { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: #3a2c1d; }
 .review-answer-row { margin: 2px 0 0; font-size: 12px; color: #5c4a35; display: flex; gap: 8px; }
 .review-answer-row span { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 52px; }
+
+
+/* 展开/收起：箭头从 › 转到 ›（向下），收起时朝右 */
+.review-chev {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--muted);
+    transition: transform 160ms ease;
+    transform: rotate(0deg);
+}
+
+.review-player-wrap.is-open .review-chev {
+    transform: rotate(90deg);
+}
+
+/* hidden 属性要能真的把详情藏起来 */
+.review-detail[hidden] {
+    display: none !important;
+}
