@@ -669,8 +669,11 @@
       aiHasSavedKey = false;
       if (aiFormTitle) aiFormTitle.textContent = 'Add API key';
       aiKeyInput.placeholder = 'sk-...';
-      if (aiBaseInput && !aiBaseInput.value.trim()) {
-        aiBaseInput.value = DEFAULT_BASE;
+
+      // 地址也留空：占位符已经写明默认值，用户想改可以直接输入
+      if (aiBaseInput) {
+        aiBaseInput.value = '';
+        aiBaseInput.placeholder = DEFAULT_BASE;
       }
       markDefaultBase();
       renderModelOptions(IYS_MODELS[0]);
@@ -740,7 +743,7 @@
 
     const payload = {
       label: aiNameInput.value.trim(),
-      base_url: aiBaseInput.value.trim(),
+      base_url: aiBaseInput.value.trim() || DEFAULT_BASE,
       model: currentModelValue(),
     };
     if (aiKeyInput.value.trim()) payload.api_key = aiKeyInput.value.trim();
