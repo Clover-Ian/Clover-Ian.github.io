@@ -683,7 +683,8 @@
 
   function validateAiFields() {
     const key = aiKeyInput.value.trim();
-    const base = aiBaseInput.value.trim();
+    // 留空就用默认地址，占位符里已经写明
+    const base = aiBaseInput.value.trim() || DEFAULT_BASE;
     const model = currentModelValue();
     const name = aiNameInput?.value.trim() ?? '';
 
@@ -692,9 +693,8 @@
 
     const keyRequired = !editingRow;
 
-    if ((keyRequired && !key) || !base || !model || !name) {
+    if ((keyRequired && !key) || !model || !name) {
       if (keyRequired && !key) aiKeyInput.classList.add('is-invalid');
-      if (!base) aiBaseInput.classList.add('is-invalid');
       if (!model) (customVisible() ? aiModelCustom : aiModelInput)?.classList.add('is-invalid');
       if (!name) aiNameInput?.classList.add('is-invalid');
       return 'All fields are required.';
