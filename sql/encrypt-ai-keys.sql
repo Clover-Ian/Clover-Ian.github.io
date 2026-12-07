@@ -1,7 +1,7 @@
 -- 把用户自己的 AI API key 加密存储（静态加密），读出时自动解密
 -- 前端代码不用改：public.user_ai_settings 变成一个带 INSTEAD OF 触发器的视图。
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto with schema extensions;
 create schema if not exists private;
 
 create table if not exists private.ai_secret (
@@ -20,10 +20,10 @@ create or replace function private.encrypt_key(p_text text)
 returns bytea
 language sql
 security definer
-set search_path = private, public
+set search_path = private, public, extensions
 as $$
     select case when p_text is null or p_text = '' then null
-                else pgp_sym_encrypt(p_text, (select secret from private.ai_secret where id = 1))
+                else extensions.pgp_sym_encrypt(p_text, (select secret from private.ai_secret where id = 1))
            end;
 $$;
 
@@ -31,10 +31,10 @@ create or replace function private.decrypt_key(p_blob bytea)
 returns text
 language sql
 security definer
-set search_path = private, public
+set search_path = private, public, extensions
 as $$
     select case when p_blob is null then null
-                else pgp_sym_decrypt(p_blob, (select secret from private.ai_secret where id = 1))
+                else extensions.pgp_sym_decrypt(p_blob, (select secret from private.ai_secret where id = 1))
            end;
 $$;
 
@@ -80,7 +80,7 @@ create or replace function private.ai_settings_insert()
 returns trigger
 language plpgsql
 security definer
-set search_path = private, public
+set search_path = private, public, extensions
 as $$
 begin
     insert into public.user_ai_settings_enc
@@ -103,7 +103,7 @@ create or replace function private.ai_settings_update()
 returns trigger
 language plpgsql
 security definer
-set search_path = private, public
+set search_path = private, public, extensions
 as $$
 begin
     update public.user_ai_settings_enc
@@ -123,7 +123,7 @@ create or replace function private.ai_settings_delete()
 returns trigger
 language plpgsql
 security definer
-set search_path = private, public
+set search_path = private, public, extensions
 as $$
 begin
     delete from public.user_ai_settings_enc where id = old.id;
