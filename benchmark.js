@@ -1874,6 +1874,10 @@
       console.warn('[benchmark] 读取用户名失败：', nameError);
     }
 
+    // 名字查询也是 await：期间用户可能已经切了标签，
+    // 这里必须再确认一次，否则旧结果会追加到新榜单下面。
+    if (token !== leaderboardToken) return;
+
     // 同一用户同一项目只留最好的一条（数据已按成绩排好，先出现的即最好）
     const seen = new Set();
     const top = [];
