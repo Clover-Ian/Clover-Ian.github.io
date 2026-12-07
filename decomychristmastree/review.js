@@ -7,6 +7,8 @@
   const $ = (id) => document.getElementById(id);
 
   const status = $('status');
+  let boardRows = [];
+  let hostName = '';
   const list = $('reviewList');
 
   function esc(text) {
@@ -44,7 +46,8 @@
     if (!data) { fail('No tree with that code.'); return; }
 
     $('hostLabel').textContent = 'Tree by';
-    $('hostTitle').textContent = data.host_name || 'Your tree';
+    hostName = data.host_name || 'Your tree';
+    $('hostTitle').textContent = hostName;
     status.textContent = `${(data.questions || []).length} questions · code ${CODE}`;
 
     const link = `${location.origin}${location.pathname.replace('review.html', '')}join.html?code=${CODE}`;
@@ -183,6 +186,8 @@
 
     paintTree(data);
 
+    boardRows = data;
+
     list.innerHTML = data.map((row, i) => `
       <div class="review-player-wrap" data-player="${i}">
         <button type="button" class="review-player">
@@ -217,6 +222,94 @@
     });
 
   }
+
+  /* ---------- 分享卡片：把树画成一张 1080×1350 的图 ---------- */
+  function svgToImage(svg, width, height) {
+    const clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', String(width));
+    clone.setAttribute('height', String(height));
+    const text = new XMLSerializer().serializeToString(clone);
+    const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }));
+    return new Promise((resolve) => {
+      const image = new Image();
+      image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+      image.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+      image.src = url;
+    });
+  }
+
+  async function saveShareCard() {
+    const button = $('shareCardBtn');
+    const tree = document.querySelector('.review-tree');
+    if (!tree) return;
+
+    button.disabled = true;
+    button.textContent = 'Drawing…';
+
+    try {
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 背景
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#fbf9f6');
+      bg.addColorStop(1, '#f2eee6');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 标题
+      ctx.fillStyle = '#1d1d1f';
+      ctx.font = '600 52px "Iowan Old Style", Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('IYS Christmas Tree', W / 2, 130);
+
+      ctx.fillStyle = '#6b655c';
+      ctx.font = '400 30px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      ctx.fillText(hostName, W / 2, 190);
+
+      // 树
+      const image = await svgToImage(tree, 220, 320);
+      if (image) {
+        const treeW = 620;
+        const treeH = treeW * (320 / 220);
+        ctx.drawImage(image, (W - treeW) / 2, 250, treeW, treeH);
+      }
+
+      // 数据
+      const total = boardRows.length;
+      const best = boardRows.reduce((acc, row) => (row.score > (acc?.score ?? -1) ? row : acc), null);
+
+      ctx.fillStyle = '#1d1d1f';
+      ctx.font = '500 34px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+      ctx.fillText(`${total} ${total === 1 ? 'person' : 'people'} climbed`, W / 2, 1180);
+
+      if (best) {
+        ctx.fillStyle = '#8a6b3f';
+        ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
+        ctx.fillText(`${best.name} · ${best.score} / ${best.total}`, W / 2, 1228);
+      }
+
+      // 邀请码
+      ctx.fillStyle = '#9a938a';
+      ctx.font = '400 24px ui-monospace, Menlo, monospace';
+      ctx.fillText(`code ${CODE}`, W / 2, 1290);
+
+      const link = document.createElement('a');
+      link.download = `IYS-tree-${CODE}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Save share card';
+    }
+  }
+
+  $('shareCardBtn')?.addEventListener('click', saveShareCard);
 
   $('copyBtn').addEventListener('click', async () => {
     try {
