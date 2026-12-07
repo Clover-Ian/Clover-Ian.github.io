@@ -236,6 +236,9 @@
   /* ---------- 分享卡片：把树画成一张 1080×1350 的图 ---------- */
   function svgToImage(svg, width, height) {
     const clone = svg.cloneNode(true);
+
+    // 分享卡只画树：去掉所有玩家吊坠（名字、头像），避免暴露别人信息
+    clone.querySelectorAll('#reviewCrowd, text, .review-name-label').forEach((node) => node.remove());
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     clone.setAttribute('width', String(width));
     clone.setAttribute('height', String(height));
