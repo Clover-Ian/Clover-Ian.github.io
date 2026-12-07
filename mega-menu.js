@@ -55,6 +55,20 @@
         ] },
       ],
     },
+    limited: {
+      title: 'Limited',
+      columns: [
+        { heading: 'Seasonal', links: [
+          ['IYS Christmas Tree', 'decomychristmastree/index.html'],
+          ['Christmas Games', 'IYS Christmas Games.html'],
+          ['IYM AutoClicker Christmas Code', 'IYS Christmas Gift.html'],
+        ] },
+        { heading: 'Limited', links: [
+          ['IYS Limited — December', 'IYS Limited.html'],
+          ['All limited releases', 'IYS Limited.html#past'],
+        ] },
+      ],
+    },
     developer: {
       title: 'IYS Developer',
       columns: [
@@ -90,6 +104,7 @@
     if (href === 'IYS Studio.html') return 'studio';
     if (href === 'IYS Website.html') return 'website';
     if (href === 'IYS Developer.html') return 'developer';
+    if (href === 'IYS Limited.html') return 'limited';
     return null;
   };
 

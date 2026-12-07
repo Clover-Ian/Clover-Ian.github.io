@@ -123,3 +123,33 @@ end;
 $$;
 
 grant execute on function public.admin_delete_issued(text, text) to anon, authenticated;
+
+-- 4) 清空所有未激活的 key
+create or replace function public.admin_delete_unused(p_passcode text)
+returns int
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+    removed int;
+begin
+    if p_passcode <> 'iys-pro-8074ed5a77cfe853' then
+        return -1;
+    end if;
+
+    with gone as (
+        delete from public.issued_keys k
+         where not exists (
+             select 1 from public.license_activations a
+              where upper(a.license_key) = upper(k.license_key)
+         )
+        returning 1
+    )
+    select count(*) into removed from gone;
+
+    return coalesce(removed, 0);
+end;
+$$;
+
+grant execute on function public.admin_delete_unused(text) to anon, authenticated;
