@@ -214,8 +214,9 @@
     state.results = [];
     state.locked = false;
     paintBaubleColor();
+  rememberColor();
     el.playerLabels.forEach((label) => { label.textContent = name; });
-    if (el.baubleName) el.baubleName.textContent = name;
+    if (el.baubleName) el.baubleName.textContent = initialOf(name);
 
     show('quiz');
     paintClimb();
@@ -365,9 +366,35 @@
     } catch { /* 忽略 */ }
   }
 
+  function initialOf(name) {
+    const text = String(name || '').trim();
+    return text ? text[0].toUpperCase() : '?';
+  }
+
+  function savedColorIndex() {
+    try {
+      const raw = localStorage.getItem(`iys.tree.color.${CODE}`);
+      const index = Number(raw);
+      if (Number.isInteger(index) && index >= 0 && index < BAUBLE_COLORS.length) return index;
+    } catch { /* 忽略 */ }
+    return null;
+  }
+
+  function rememberColor() {
+    try {
+      const index = BAUBLE_COLORS.indexOf(state.color);
+      if (index >= 0) localStorage.setItem(`iys.tree.color.${CODE}`, String(index));
+    } catch { /* 忽略 */ }
+  }
+
   function renderPlayed(row, fromCache) {
     revealCard();
     state.name = row.name;
+
+    // 沿用第一次爬树时随机到的颜色，不要每次刷新都换
+    const savedColor = savedColorIndex();
+    if (savedColor !== null) state.color = BAUBLE_COLORS[savedColor];
+    paintBaubleColor();
     state.score = row.score;
     const y = baubleY(row.score, row.total || QUESTIONS.length || 10);
 
@@ -376,7 +403,7 @@
       ? 'You already climbed this tree — one climb per account. Your result is saved below.'
       : 'You already climbed this tree — one climb per account. Your result is saved below.';
     el.resultBauble.setAttribute('transform', `translate(0 ${y - 30})`);
-    el.baubleName.textContent = row.name;
+    el.baubleName.textContent = initialOf(row.name);
 
     show('result');
   }
@@ -428,7 +455,7 @@
         : `${state.name}, you made it onto the tree — just low down, among the gifts.`;
 
     el.resultBauble.setAttribute('transform', `translate(0 ${y - 30})`);
-    el.baubleName.textContent = state.name;
+    el.baubleName.textContent = initialOf(state.name);
 
     const total = friendCount() + 1;
     el.friendCount.textContent = String(total);
@@ -620,7 +647,10 @@
   el.name.addEventListener('keydown', (event) => { if (event.key === 'Enter') startGame(); });
   el.share.addEventListener('click', share);
 
-  state.color = BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
+  const remembered = savedColorIndex();
+  state.color = remembered !== null
+    ? BAUBLE_COLORS[remembered]
+    : BAUBLE_COLORS[Math.floor(Math.random() * BAUBLE_COLORS.length)];
   paintBaubleColor();
   el.friendCount.textContent = String(friendCount() + 1);
   resize();
