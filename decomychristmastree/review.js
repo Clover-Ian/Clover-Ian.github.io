@@ -188,17 +188,26 @@
 
     boardRows = data;
 
-    list.innerHTML = data.map((row, i) => `
-      <div class="review-player-wrap" data-player="${i}">
+    let rank = 0;
+    let lastScore = null;
+
+    list.innerHTML = data.map((row, index) => {
+      if (row.score !== lastScore) {
+        rank += 1;
+        lastScore = row.score;
+      }
+      return `
+      <div class="review-player-wrap" data-player="${index}">
         <button type="button" class="review-player">
-          <span class="review-rank">${i + 1}</span>
+          <span class="review-rank">${rank}</span>
           <span class="review-name">${esc(row.name)}</span>
           <span class="review-score">${row.score} / ${row.total}</span>
           <span class="review-when">${when(row.created_at)}</span>
           <span class="review-chev" aria-hidden="true">›</span>
         </button>
         <div class="review-detail" hidden></div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
     box.hidden = false;
 
     list.querySelectorAll('.review-player-wrap').forEach((wrap) => {
@@ -292,23 +301,22 @@
       ctx.font = '400 24px ui-monospace, Menlo, monospace';
       ctx.fillText(`code ${CODE}`, W / 2, 1290);
 
-      const dataUrl = canvas.toDataURL('image/png');
-      const viewer = $('cardViewer');
-      const preview = $('cardViewerImage');
-      const download = $('cardDownload');
-
-      if (preview) preview.src = dataUrl;
-      if (download) {
-        download.href = dataUrl;
-        download.download = `IYS-tree-${CODE}.png`;
-      }
-      if (viewer) viewer.hidden = false;
-      else {
-        const link = document.createElement('a');
-        link.download = `IYS-tree-${CODE}.png`;
-        link.href = dataUrl;
-        link.click();
-      }
+      // 直接下载：blob URL + download 属性，不打开浏览器的图片查看器
+      await new Promise((resolve) => {
+        canvas.toBlob((blob) => {
+          if (!blob) { resolve(); return; }
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `IYS-tree-${CODE}.png`;
+          link.style.display = 'none';
+          document.body.append(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          resolve();
+        }, 'image/png');
+      });
     } finally {
       button.disabled = false;
       button.textContent = 'Save share card';
