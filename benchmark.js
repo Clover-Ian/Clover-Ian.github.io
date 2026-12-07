@@ -1874,16 +1874,6 @@
       console.warn('[benchmark] 读取用户名失败：', nameError);
     }
 
-    // 这些用户里谁是 Pro（公开 RPC，用于名字后面的角标）
-    let proIds = new Set();
-    try {
-      const ids = [...new Set(data.map((row) => row.user_id).filter(Boolean))];
-      if (ids.length) {
-        const { data: proRows } = await client.rpc('pro_users', { p_ids: ids });
-        proIds = new Set((proRows || []).map((row) => row.user_id));
-      }
-    } catch { /* 没这个函数也不影响榜单 */ }
-
     // 同一用户同一项目只留最好的一条（数据已按成绩排好，先出现的即最好）
     const seen = new Set();
     const top = [];
@@ -1913,6 +1903,7 @@
       item.className = 'hb-board-row';
       if (me && row.user_id === me) item.classList.add('is-me');
       item.dataset.rank = String(lastRank);
+      if (row.user_id) item.dataset.userId = row.user_id;
 
       const rank = document.createElement('span');
       rank.className = 'hb-board-rank';
@@ -1928,7 +1919,7 @@
       nameText.textContent = display;
       name.append(nameText);
 
-      if (row.detail?.pro || proIds.has(row.user_id)) {
+      if (row.detail?.pro) {
         const pro = document.createElement('span');
         pro.className = 'hb-board-pro';
         pro.textContent = 'PRO';
@@ -1942,6 +1933,33 @@
       item.append(rank, name, score);
       lbRows.appendChild(item);
     });
+
+    // 角标：不阻塞渲染，最多等 4 秒，失败就算了
+    if (top.some((row) => row.user_id)) {
+      const ids = [...new Set(top.map((row) => row.user_id).filter(Boolean))];
+      const withTimeout = (promise, ms) => Promise.race([
+        promise,
+        new Promise((resolve) => setTimeout(() => resolve(null), ms)),
+      ]);
+
+      withTimeout(client.rpc('pro_users', { p_ids: ids }), 4000)
+        .then((result) => {
+          const rows = result?.data;
+          if (!Array.isArray(rows)) return;
+          const proIds = new Set(rows.map((row) => row.user_id));
+          lbRows.querySelectorAll('[data-user-id]').forEach((node) => {
+            if (!proIds.has(node.dataset.userId)) return;
+            if (node.querySelector('.hb-board-pro')) return;
+            const nameEl = node.querySelector('.hb-board-name');
+            if (!nameEl) return;
+            const badge = document.createElement('span');
+            badge.className = 'hb-board-pro';
+            badge.textContent = 'PRO';
+            nameEl.append(badge);
+          });
+        })
+        .catch(() => { /* 没有这个函数就不显示角标 */ });
+    }
   }
 
   $$('[data-lb-test]').forEach((tab) => {
