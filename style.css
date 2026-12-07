@@ -7632,3 +7632,27 @@ body.checkout-page .site-footer {
     .compare-row { grid-template-columns: 1fr 1fr; }
     .compare-row span:first-child { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
 }
+
+/* 过季：入口保留，只是标成"不在季节" */
+[data-xmas-season].is-offseason {
+    filter: saturate(.45);
+    opacity: .96;
+}
+
+[data-xmas-season].is-offseason .xmas-hero-badge {
+    border-color: #d8d2c8;
+    color: #7a746b;
+}
+
+[data-xmas-season].is-offseason a[href="#"] {
+    background: #efece6;
+    color: #6b655c;
+    box-shadow: none;
+    cursor: default;
+}
+
+.season-note {
+    margin: 14px 0 0;
+    font-size: 13px;
+    color: #7a746b;
+}
