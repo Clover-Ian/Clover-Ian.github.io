@@ -72,11 +72,19 @@
 
     if (!client || !CODE) return false;
 
-    const { data, error } = await client
+    const fetchTree = () => client
       .from('tree_trees')
       .select('host_name, questions')
       .eq('code', CODE)
       .maybeSingle();
+
+    let { data, error } = await fetchTree();
+
+    // 偶发的网络空结果，重试一次再判定"没有这棵树"
+    if (!error && !data) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      ({ data, error } = await fetchTree());
+    }
 
     if (error) return 'error';        // 服务没准备好
     if (!data) return 'missing';      // 码不存在
