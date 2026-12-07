@@ -39,3 +39,35 @@ probe() { curl -s -o /dev/null -w "%{http_code}" -X POST \
 probe pro_users '{"p_ids":[]}'
 probe admin_issued_keys '{"p_passcode":"x"}'
 ```
+
+## 管理员口令（重要）
+
+口令目前以明文形式出现在历史 SQL 与两个 App 的源码里。处理方式：
+
+```bash
+./scripts/rotate-admin-passcode.sh
+```
+
+脚本会：
+
+1. 生成新口令（`iys-pro-<32 hex>`）
+2. 写入 `~/.iys/admin-passcode`（权限 600，不进仓库）
+3. 打印一段 SQL：在 Supabase SQL Editor 执行后，库里所有 `admin_*` 函数的口令会一次性替换
+
+两个 Mac App 现在优先从 `~/.iys/admin-passcode` 读取口令，其次读环境变量 `IYS_ADMIN_PASSCODE`，最后才回退到内置旧值。所以执行完 SQL 后重启 App 即可。
+
+## 管理员口令（重要）
+
+口令目前以明文形式出现在历史 SQL 与两个 App 的源码里。处理方式：
+
+```bash
+../scripts/rotate-admin-passcode.sh
+```
+
+脚本会：
+
+1. 生成新口令（`iys-pro-<32 hex>`）
+2. 写入 `~/.iys/admin-passcode`（权限 600，不进仓库）
+3. 打印一段 SQL：在 Supabase SQL Editor 执行后，库里所有包含旧口令的函数会一次性替换
+
+两个 Mac App 现在优先从 `~/.iys/admin-passcode` 读取口令，其次读环境变量 `IYS_ADMIN_PASSCODE`，最后才回退到内置旧值。执行完 SQL 后重启 App 即可。
