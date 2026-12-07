@@ -282,17 +282,10 @@
 
       // 数据
       const total = boardRows.length;
-      const best = boardRows.reduce((acc, row) => (row.score > (acc?.score ?? -1) ? row : acc), null);
 
       ctx.fillStyle = '#1d1d1f';
       ctx.font = '500 34px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
-      ctx.fillText(`${total} ${total === 1 ? 'person' : 'people'} climbed`, W / 2, 1180);
-
-      if (best) {
-        ctx.fillStyle = '#8a6b3f';
-        ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif';
-        ctx.fillText(`${best.name} · ${best.score} / ${best.total}`, W / 2, 1228);
-      }
+      ctx.fillText(`${total} ${total === 1 ? 'person' : 'people'} climbed`, W / 2, 1200);
 
       // 邀请码
       ctx.fillStyle = '#9a938a';
