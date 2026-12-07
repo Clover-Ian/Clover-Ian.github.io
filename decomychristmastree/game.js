@@ -544,8 +544,9 @@
         rank += 1;
         lastScore = row.score;
       }
+      const isMe = state.name && String(row.name).trim() === String(state.name).trim();
       return `
-      <div class="board-row">
+      <div class="board-row${isMe ? ' is-me' : ''}">
         <span class="board-rank">${rank}</span>
         <span class="board-name">${escapeHTML(row.name)}</span>
         <span class="board-score">${row.score} / ${row.total}</span>

@@ -673,7 +673,7 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
     color: var(--muted);
 }
 
-.board-row:nth-child(2) .board-name { color: var(--red); font-weight: 600; }
+.board-row.is-me .board-name { color: var(--red); font-weight: 600; }
 
 .board-score {
     font-family: ui-monospace, Menlo, monospace;
