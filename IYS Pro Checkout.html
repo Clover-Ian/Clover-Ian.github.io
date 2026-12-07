@@ -10,14 +10,14 @@
     <link rel="apple-touch-icon" href="IYS AI.png">
     <link rel="preload" as="image" href="wechat-qr.jpg?v=6">
     <link rel="preload" as="image" href="alipay-qr.jpg?v=6">
-    <link rel="stylesheet" href="style.css?v=20261207b">
+    <link rel="stylesheet" href="style.css?v=20261207d">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261206f" defer></script>
     <script src="account-nav.js?v=20261206i" defer></script>
     <script src="mega-menu.js?v=20261207b" defer></script>
     <script src="ai-assistant.js?v=20261206b" defer></script>
-    <script src="checkout.js?v=20261201o" defer></script>
+    <script src="checkout.js?v=20261207a" defer></script>
 </head>
 <body class="corner-background checkout-page">
     <header class="site-header">
@@ -118,6 +118,23 @@
             </ol>
         </section>
     </main>
+
+    <div class="order-save" data-order-save hidden>
+        <div class="order-save-card" role="dialog" aria-modal="true" aria-labelledby="order-save-title">
+            <p class="order-save-eyebrow">Order received</p>
+            <h2 id="order-save-title">Save your order number.</h2>
+            <p class="order-save-code" data-order-save-code>—</p>
+            <p class="order-save-warning">
+                <strong>You must keep this file.</strong> It is the only proof of your order —
+                we cannot recover the reference for you, and it is needed to check a payment or ask for a refund.
+            </p>
+            <div class="order-save-actions">
+                <button type="button" class="button-link" data-order-download>Download the .txt</button>
+                <button type="button" class="button-quiet" data-order-done disabled>I have saved it</button>
+            </div>
+            <p class="order-save-hint" data-order-hint>Download the file first, then you can close this window.</p>
+        </div>
+    </div>
 
     <footer class="site-footer">
         <div class="footer-inner">

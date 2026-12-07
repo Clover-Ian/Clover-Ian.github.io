@@ -133,6 +133,67 @@
     });
   });
 
+  /* ---------- 订单号文件：必须让用户保存 ---------- */
+  const saveSheet = document.querySelector('[data-order-save]');
+  const saveCode = document.querySelector('[data-order-save-code]');
+  const saveBtn = document.querySelector('[data-order-download]');
+  const saveDone = document.querySelector('[data-order-done]');
+  const saveHint = document.querySelector('[data-order-hint]');
+  let savedOnce = false;
+
+  function orderFileText() {
+    const price = plan?.dataset.price || '';
+    const days = plan?.dataset.plan || '';
+    const lines = [
+      'IYS Site Pro — order confirmation',
+      '',
+      `Order number: ${reference}`,
+      `Plan: ${days} days`,
+      `Amount: $${price}`,
+      `Payment method: ${method || '—'}`,
+      `Created: ${new Date().toLocaleString()}`,
+      '',
+      'Keep this file. The order number is needed to check your payment',
+      'and to request a refund. It cannot be recovered for you.',
+      '',
+      'Next step: send the amount with the order number in the transfer note.',
+      'Your key appears in Settings → Pro once the payment is checked.',
+      '',
+      'Questions: iys-ian@outlook.com',
+    ];
+    return lines.join('\n');
+  }
+
+  function downloadOrderFile() {
+    const blob = new Blob([orderFileText()], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `IYS-order-${reference}.txt`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+    savedOnce = true;
+    if (saveDone) saveDone.disabled = false;
+    if (saveHint) saveHint.textContent = 'File downloaded. Keep it somewhere you can find it.';
+    if (saveBtn) saveBtn.textContent = 'Download again';
+  }
+
+  function openSaveSheet() {
+    if (!saveSheet) return;
+    if (saveCode) saveCode.textContent = reference;
+    saveSheet.hidden = false;
+    saveDone && (saveDone.disabled = !savedOnce);
+  }
+
+  saveBtn?.addEventListener('click', downloadOrderFile);
+  saveDone?.addEventListener('click', () => {
+    if (!savedOnce) return;
+    if (saveSheet) saveSheet.hidden = true;
+  });
+
   confirm?.addEventListener('click', async () => {
     const client = window.iysSupabase;
     if (!client) return;
@@ -144,6 +205,7 @@
     if (!ok) { confirm.disabled = false; return; }
 
     say(`Order ${reference} received. Once the payment is checked your key appears in Settings → Pro — usually within 7 working days.`);
+    openSaveSheet();
   });
 
   // 从 ?plan= 进入时预选方案
