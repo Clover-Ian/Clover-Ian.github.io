@@ -63,7 +63,7 @@
             <p>We use information to run and secure the site, sign you in, save and display your scores and trees, activate licences, answer you, prevent abuse of the licence system, and keep backups for recovery. We do not sell your personal information, and we do not use it for advertising.</p>
 
             <h2>AI requests</h2>
-            <p>When you use IYS AI with your own key, the server retrieves that key to send your prompt to the provider you configured. Your key is stored in our database with access limited to your own account and is never shown back to you in full. Prompts and replies pass through our server in order to be delivered; we do not use them to train models.</p>
+            <p>When you use IYS AI with your own key, the server retrieves that key to send your prompt to the provider you configured. Your key is <strong>encrypted at rest</strong> in our database and decrypted only to make the request you asked for; access is limited to your own account, and the full key is never shown back to you. Prompts and replies pass through our server in order to be delivered; we do not use them to train models.</p>
 
             <h2>Who we share it with</h2>
             <p>We use Supabase for authentication, database and file storage, a static hosting provider to serve the site, an email provider to send account emails and messages, and — only when you use AI with your own key — the AI provider you selected. These providers process data under their own terms. We may disclose information if legally required.</p>
