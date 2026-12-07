@@ -8,6 +8,7 @@
 
   const status = $('status');
   let boardRows = [];
+  let shareCanvas = null;
   let hostName = '';
   const list = $('reviewList');
 
@@ -301,22 +302,13 @@
       ctx.font = '400 24px ui-monospace, Menlo, monospace';
       ctx.fillText(`code ${CODE}`, W / 2, 1290);
 
-      // 直接下载：blob URL + download 属性，不打开浏览器的图片查看器
-      await new Promise((resolve) => {
-        canvas.toBlob((blob) => {
-          if (!blob) { resolve(); return; }
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `IYS-tree-${CODE}.png`;
-          link.style.display = 'none';
-          document.body.append(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          resolve();
-        }, 'image/png');
-      });
+      // 先在站内预览，用户点 Download PNG 再保存
+      shareCanvas = canvas;
+      const viewer = $('cardViewer');
+      const preview = $('cardViewerImage');
+
+      if (preview) preview.src = canvas.toDataURL('image/png');
+      if (viewer) viewer.hidden = false;
     } finally {
       button.disabled = false;
       button.textContent = 'Save share card';
@@ -324,6 +316,22 @@
   }
 
   $('shareCardBtn')?.addEventListener('click', saveShareCard);
+
+  $('cardDownload')?.addEventListener('click', () => {
+    if (!shareCanvas) return;
+    shareCanvas.toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `IYS-tree-${CODE}.png`;
+      link.style.display = 'none';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }, 'image/png');
+  });
 
   $('cardClose')?.addEventListener('click', () => {
     const viewer = $('cardViewer');
