@@ -299,10 +299,23 @@
       ctx.font = '400 24px ui-monospace, Menlo, monospace';
       ctx.fillText(`code ${CODE}`, W / 2, 1290);
 
-      const link = document.createElement('a');
-      link.download = `IYS-tree-${CODE}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const dataUrl = canvas.toDataURL('image/png');
+      const viewer = $('cardViewer');
+      const preview = $('cardViewerImage');
+      const download = $('cardDownload');
+
+      if (preview) preview.src = dataUrl;
+      if (download) {
+        download.href = dataUrl;
+        download.download = `IYS-tree-${CODE}.png`;
+      }
+      if (viewer) viewer.hidden = false;
+      else {
+        const link = document.createElement('a');
+        link.download = `IYS-tree-${CODE}.png`;
+        link.href = dataUrl;
+        link.click();
+      }
     } finally {
       button.disabled = false;
       button.textContent = 'Save share card';
@@ -310,6 +323,15 @@
   }
 
   $('shareCardBtn')?.addEventListener('click', saveShareCard);
+
+  $('cardClose')?.addEventListener('click', () => {
+    const viewer = $('cardViewer');
+    if (viewer) viewer.hidden = true;
+  });
+
+  $('cardViewer')?.addEventListener('click', (event) => {
+    if (event.target === $('cardViewer')) $('cardViewer').hidden = true;
+  });
 
   $('copyBtn').addEventListener('click', async () => {
     try {

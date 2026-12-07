@@ -587,3 +587,59 @@
 .review-detail[hidden] {
     display: none !important;
 }
+
+/* 分享卡查看器 */
+.card-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(12, 18, 24, .72);
+    backdrop-filter: blur(6px);
+}
+
+.card-viewer[hidden] { display: none; }
+
+.card-viewer-sheet {
+    width: min(420px, 100%);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 18px;
+    background: #fbf9f6;
+    box-shadow: 0 30px 70px rgba(0, 0, 0, .4);
+}
+
+.card-viewer-title {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #7a7368;
+}
+
+.card-viewer-frame {
+    flex: 1;
+    min-height: 0;
+    border-radius: 12px;
+    overflow: auto;
+    background: #f2eee6;
+}
+
+.card-viewer-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.card-viewer-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.card-viewer-actions .cta { flex: 1; text-align: center; }
