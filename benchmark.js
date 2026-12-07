@@ -1789,7 +1789,7 @@
   /** 把一条成绩写进共享表，供排行榜读取；表不存在时静默跳过 */
   async function saveScoreToBoard(test, value, extra = {}) {
     const client = window.iysSupabase;
-    if (!client || !cloud.ready) return '未登录，成绩没有写进排行榜';
+    if (!client || !cloud.ready) return 'Not signed in — the score was not sent to the leaderboard.';
     try {
       const { data } = await client.auth.getSession();
       const user = data?.session?.user;
