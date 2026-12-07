@@ -511,9 +511,10 @@
 
     let rank = 0;
     let lastScore = null;
-    const rows = data.map((row, i) => {
+    const rows = data.map((row) => {
+      // 密集排名：同分并列，下一个名次只加一（1, 1, 2, 3…）
       if (row.score !== lastScore) {
-        rank = i + 1;            // 分数不同才换名次，同分并列
+        rank += 1;
         lastScore = row.score;
       }
       return `
