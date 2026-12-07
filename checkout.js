@@ -151,7 +151,7 @@
       `Plan: ${days} days`,
       `Amount: $${price}`,
       `Payment method: ${method || '—'}`,
-      `Created: ${new Date().toLocaleString()}`,
+      `Created: ${new Date().toLocaleString('en-GB')}`,
       '',
       'Keep this file. The order number is needed to check your payment',
       'and to request a refund. It cannot be recovered for you.',

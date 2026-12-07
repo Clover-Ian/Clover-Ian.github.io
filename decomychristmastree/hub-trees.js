@@ -112,7 +112,7 @@
   const when = (stamp) => {
     if (!stamp) return '';
     const date = new Date(stamp);
-    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
   };
 
   list.innerHTML = fresh.map((item) => `

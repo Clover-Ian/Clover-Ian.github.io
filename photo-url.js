@@ -188,7 +188,7 @@
       result.hidden = false;
 
       expiresText.textContent = days
-        ? `Expires ${new Date(expiresAt).toLocaleString()} — the file is deleted after that.`
+        ? `Expires ${new Date(expiresAt).toLocaleString('en-GB')} — the file is deleted after that.`
         : 'No expiry — this link stays until you delete it.';
 
       say('Uploaded.');
