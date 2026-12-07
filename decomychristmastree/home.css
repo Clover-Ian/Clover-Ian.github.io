@@ -448,3 +448,15 @@ body.is-gated #snow {
     outline: 2px solid rgba(255, 209, 102, .65);
     outline-offset: 2px;
 }
+
+/* 玩过的树：分数与日期 */
+.my-tree-score {
+    font-family: var(--mono, ui-monospace);
+    font-size: 11.5px;
+    color: #ffd166;
+}
+
+.my-tree-when {
+    font-size: 11px;
+    color: rgba(255, 246, 230, .55);
+}

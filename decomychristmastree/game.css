@@ -855,6 +855,16 @@ body.is-gated .invite-stage { filter: blur(3px); pointer-events: none; user-sele
     opacity: 0;
 }
 
+/* 树还没加载完：整张邀请卡先不画，避免 "Someone / 1 on Ian's tree" 闪一下 */
+.tree-booting [data-screen="intro"] .count-line,
+.tree-booting [data-screen="intro"] h1,
+.tree-booting [data-screen="intro"] .offer,
+.tree-booting [data-screen="intro"] .envelope,
+.tree-booting [data-screen="intro"] .name-field,
+.tree-booting [data-screen="intro"] #startBtn {
+    visibility: hidden;
+}
+
 .invite-card,
 .stage-back {
     transition: opacity 220ms ease;

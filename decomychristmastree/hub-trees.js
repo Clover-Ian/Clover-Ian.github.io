@@ -93,3 +93,39 @@
 
   run();
 })();
+
+/* ---------- 我玩过的树（本机记录，链接可再次打开） ---------- */
+(() => {
+  const box = document.getElementById('playedTrees');
+  const list = document.getElementById('playedTreeList');
+  if (!box || !list) return;
+
+  let rows = [];
+  try {
+    const raw = JSON.parse(localStorage.getItem('iys.trees.history') || '[]');
+    rows = Array.isArray(raw) ? raw : [];
+  } catch { rows = []; }
+
+  const fresh = rows.filter((item) => item && item.code).slice(0, 8);
+  if (!fresh.length) return;
+
+  const when = (stamp) => {
+    if (!stamp) return '';
+    const date = new Date(stamp);
+    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+
+  list.innerHTML = fresh.map((item) => `
+    <div class="my-tree-row">
+      <div class="my-tree-main">
+        <span class="my-tree-host">${String(item.host || 'Tree')}</span>
+        <span class="my-tree-score">${item.score ?? '—'} / ${item.total ?? 10}</span>
+        <span class="my-tree-when">${when(item.at)}</span>
+      </div>
+      <div class="my-tree-actions">
+        <a class="mini-link" href="play.html?code=${encodeURIComponent(item.code)}">Open</a>
+      </div>
+    </div>`).join('');
+
+  box.hidden = false;
+})();

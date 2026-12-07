@@ -338,6 +338,17 @@
     } catch { return null; }
   }
 
+  const HISTORY_KEY = 'iys.trees.history';
+
+  function rememberTree(entry) {
+    try {
+      const all = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      const list = Array.isArray(all) ? all : [];
+      const next = [entry, ...list.filter((item) => item.code !== entry.code)].slice(0, 40);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    } catch { /* 忽略 */ }
+  }
+
   function savePlayed(row) {
     try {
       const all = JSON.parse(localStorage.getItem('iys.tree.played') || '{}');
@@ -416,6 +427,13 @@
     bumpFriendCount(total);
 
     savePlayed({ name: state.name, score, total: QUESTIONS.length });
+    rememberTree({
+      code: CODE,
+      host: HOST,
+      score,
+      total: QUESTIONS.length,
+      at: Date.now(),
+    });
 
     show('result');
     syncURL();
