@@ -3,12 +3,20 @@
  * 避免一长排链接被裁掉或需要横向滑动才能看到。
  */
 (() => {
-  const navLinks = document.querySelector('.site-header .nav-links');
-  if (!navLinks) return;
+  function boot(tries = 0) {
+    const navLinks = document.querySelector('.site-header .nav-links');
+    const main = navLinks?.querySelector('.nav-main');
 
-  const main = navLinks.querySelector('.nav-main');
-  if (!main) return;
+    // account-nav.js 会把栏目链接包进 .nav-main，晚于本脚本执行
+    if (!navLinks || !main) {
+      if (tries < 40) setTimeout(() => boot(tries + 1), 50);
+      return;
+    }
 
+    mount(navLinks, main);
+  }
+
+  function mount(navLinks, main) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'nav-toggle';
@@ -38,4 +46,7 @@
   window.addEventListener('resize', () => {
     if (window.innerWidth > 700) setOpen(false);
   });
+  }
+
+  boot();
 })();
