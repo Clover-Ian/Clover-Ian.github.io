@@ -105,6 +105,7 @@
 
     loadAiSettings();
     loadLicense();
+    loadFollowSetting();
 
     // 定时检查：管理员刚发的 key 会自动出现，不用手动刷新
     setInterval(async () => {
@@ -825,6 +826,33 @@
     const days = Math.round(totalMs / 86400000);
     return days >= 1 ? `${days} days` : `${Math.max(1, Math.round(totalMs / 3600000))} hours`;
   }
+
+  /* ---------- 是否允许被关注 ---------- */
+  const followToggle = document.querySelector('[data-allow-follow]');
+
+  async function loadFollowSetting() {
+    if (!followToggle || !user) return;
+    try {
+      const { data } = await client()
+        .from('profiles')
+        .select('allow_follow')
+        .eq('id', user.id)
+        .maybeSingle();
+      followToggle.checked = data?.allow_follow !== false;
+    } catch { /* 忽略 */ }
+  }
+
+  followToggle?.addEventListener('change', async () => {
+    const allow = followToggle.checked;
+    try {
+      const { data, error } = await client().rpc('set_allow_follow', { p_allow: allow });
+      if (error || data !== true) throw error || new Error('failed');
+      status('follow', allow ? 'People can follow you again.' : 'Followers are turned off.');
+    } catch {
+      followToggle.checked = !allow;
+      status('follow', 'Could not save that setting.', false);
+    }
+  });
 
   function paintAccountPro() {
     const badge = document.querySelector('[data-profile-pro]');

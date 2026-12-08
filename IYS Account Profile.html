@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <script src="search.js?v=1" defer></script>
+    <script src="search.js?v=2" defer></script>
     <script src="mobile-nav.js?v=2" defer></script>
     <script src="season.js?v=2"></script>
     <script src="account-boot.js?v=1"></script>
@@ -17,7 +17,7 @@
     <script src="license.js?v=20261208h" defer></script>
     <script src="account-nav.js?v=20261208j" defer></script>
     <script src="messages.js?v=20261116e" defer></script>
-    <script src="profile.js?v=20261208e" defer></script>
+    <script src="profile.js?v=20261208f" defer></script>
     <script src="ai-assistant.js?v=20261206b" defer></script>
 </head>
 <body class="corner-background profile-page">
@@ -91,6 +91,15 @@
                         <input id="username-input" type="text" maxlength="20" data-username-input autocomplete="off">
                         <button type="button" class="profile-button" data-username-save>Save username</button>
                         <p class="profile-status" data-status="username"></p>
+
+                        <label class="profile-toggle" style="margin-top:18px">
+                            <input type="checkbox" data-allow-follow checked>
+                            <span>
+                                Allow people to follow me
+                                <small>Turn this off and you only appear on leaderboards — nobody can follow you.</small>
+                            </span>
+                        </label>
+                        <p class="profile-status" data-status="follow"></p>
                     </div>
 
                     <div class="profile-block">

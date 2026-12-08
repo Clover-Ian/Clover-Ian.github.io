@@ -7982,3 +7982,23 @@ html.is-searching { overflow: hidden; }
 @media (max-width: 640px) {
     .public-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 设置项：开关 */
+.profile-toggle {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.profile-toggle input { margin-top: 3px; }
+
+.profile-toggle small {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+}
