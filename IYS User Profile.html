@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="search.js?v=1" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your IYS account — profile, photo, username, email and password.">
+    <title>Profile | IYS</title>
+    <link rel="icon" type="image/png" href="IYS.png">
+    <link rel="apple-touch-icon" href="IYS.png">
+    <link rel="stylesheet" href="style.css?v=20261208j">
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261208h" defer></script>
+    <script src="account-nav.js?v=20261208j" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="public-profile.js?v=1" defer></script>
+    <script src="ai-assistant.js?v=20261206b" defer></script>
+</head>
+<body class="corner-background profile-page">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a href="IYS Software.html">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a href="IYS Website.html">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Pro</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    
+    <main class="profile-wrap content-width">
+        <section class="profile-shell">
+            <article class="profile-panel" id="publicPanel">
+                <div class="profile-hero">
+                    <div class="profile-avatar" data-public-avatar></div>
+                    <div>
+                        <h1 class="profile-name">
+                            <span data-public-name>—</span>
+                            <span class="profile-pro" data-public-pro hidden>PRO</span>
+                        </h1>
+                        <p class="profile-email" data-public-handle>—</p>
+                    </div>
+                </div>
+
+                <div class="public-actions">
+                    <button type="button" class="button-link" data-follow hidden>Follow</button>
+                    <a class="text-link" data-owner-link hidden href="IYS Account Profile.html">Edit my profile</a>
+                </div>
+
+                <p class="profile-note" data-public-note hidden></p>
+
+                <div class="public-stats" data-public-stats hidden>
+                    <div class="public-stat"><span data-stat-followers>0</span><small>followers</small></div>
+                    <div class="public-stat"><span data-stat-following>0</span><small>following</small></div>
+                    <div class="public-stat"><span data-stat-trees>0</span><small>trees made</small></div>
+                    <div class="public-stat"><span data-stat-played>0</span><small>trees climbed</small></div>
+                </div>
+
+                <div class="profile-block" data-public-arcade hidden>
+                    <h3>Arcade</h3>
+                    <div class="public-arcade" data-arcade-list></div>
+                </div>
+
+                <div class="profile-block" data-public-apps hidden>
+                    <h3>Apps</h3>
+                    <div class="public-apps" data-app-list></div>
+                </div>
+            </article>
+        </section>
+    </main>
+</main>
+
+
+    <dialog class="account-settings-dialog" id="delete-dialog" aria-labelledby="account-delete-title">
+        <form class="account-settings-form" method="dialog" id="delete-form">
+            <h2 id="account-delete-title">Delete your account?</h2>
+            <p class="account-delete-warning">
+                This permanently deletes your account and signs you out on all devices. This cannot be undone.
+            </p>
+            <label>
+                Current password
+                <input name="currentPassword" type="password" autocomplete="current-password" maxlength="128" required>
+            </label>
+            <label class="account-delete-confirm">
+                <input name="confirmation" type="checkbox" required>
+                I understand and want to permanently delete my account.
+            </label>
+            <p class="account-feedback" role="status" hidden></p>
+            <div class="account-email-actions">
+                <button class="account-email-cancel" type="button" data-delete-cancel>Cancel</button>
+                <button class="account-delete-submit" type="submit" data-delete-submit>Delete account</button>
+            </div>
+        </form>
+    </dialog>
+
+
+    <dialog class="account-settings-dialog site-confirm" data-confirm-dialog>
+        <form class="account-settings-form" method="dialog">
+            <h2 data-confirm-title>Delete this key?</h2>
+            <p class="account-delete-warning" data-confirm-text></p>
+            <div class="account-email-actions">
+                <button class="account-email-cancel" type="button" data-confirm-cancel>Cancel</button>
+                <button class="account-delete-submit" type="button" data-confirm-ok>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Have an idea or feedback? <a href="mailto:iys-ian@outlook.com">Get in touch</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
