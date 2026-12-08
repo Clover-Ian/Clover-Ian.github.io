@@ -97,6 +97,7 @@
 
     renderAvatar();
     nameEl.textContent = meta.display_name || meta.username || (user.email || '').split('@')[0];
+    paintAccountPro();
     emailEl.textContent = user.email || '';
 
     usernameInput.value = meta.display_name || meta.username || '';
@@ -825,6 +826,13 @@
     return days >= 1 ? `${days} days` : `${Math.max(1, Math.round(totalMs / 3600000))} hours`;
   }
 
+  function paintAccountPro() {
+    const badge = document.querySelector('[data-profile-pro]');
+    if (!badge) return;
+    const pro = Boolean(window.IYS?.license?.isPro());
+    badge.hidden = !pro;
+  }
+
   function paintLicense() {
     const rows = window.IYS?.license?.rows?.() ?? [];
     const pro = Boolean(window.IYS?.license?.isPro());
@@ -838,6 +846,8 @@
     if (licenseTable) licenseTable.hidden = false;
     if (licenseEmpty) licenseEmpty.hidden = true;
     if (licenseRows) licenseRows.innerHTML = '';
+
+    paintAccountPro();
 
     rows.forEach((row) => {
       const line = document.createElement('div');

@@ -244,7 +244,12 @@
     // 新设备 / 清过缓存时没有任何授权状态：主动去服务端拉一次，
     // 否则这个页面永远不会知道该不该点亮 PRO。
     if (!window.IYS?.license?.state()) {
-      window.IYS?.license?.loadAll?.().catch(() => {});
+      const pull = () => window.IYS?.license?.loadAll?.().catch(() => {});
+      pull();
+      // 会话刚恢复时 RLS 可能还没生效，隔一会儿再试一次
+      setTimeout(() => {
+        if (!window.IYS?.license?.state()) pull();
+      }, 1500);
     }
 
     // license 验证完成时刷新角标；再轮询几次兜底
