@@ -8005,8 +8005,8 @@ html.is-searching { overflow: hidden; }
 
 /* 顶栏：栏目居中，品牌在左，搜索/邮箱/账号贴右 */
 .site-header .navigation {
-    width: calc(100% - 64px);
-    max-width: 1560px;
+    width: calc(100% - 96px);
+    max-width: 1180px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -8017,7 +8017,15 @@ html.is-searching { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
+    gap: 10px;
+}
+
+.site-header .nav-links .account-nav-link {
+    margin-left: 6px;
+}
+
+.site-header .nav-links .account-signup-link {
+    margin-left: 4px;
 }
 
 .site-header .nav-links .nav-main {
