@@ -407,7 +407,8 @@
         }
 
         if (error) throw error;
-        saveProfile(signIn?.user);
+        // 不要等这张表写完，否则网络慢时会卡住跳转
+        saveProfile(signIn?.user).catch(() => {});
       }
 
       showMessage(
