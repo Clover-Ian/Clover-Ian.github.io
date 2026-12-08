@@ -7834,6 +7834,8 @@ body.checkout-page .site-footer {
 
 .nav-search:hover { background: #d9ebff; border-color: rgb(0 102 204 / 55%); }
 
+.nav-search { margin-right: 4px; }
+
 .search-overlay {
     position: fixed;
     inset: 0;
