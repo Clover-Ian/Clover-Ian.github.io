@@ -235,11 +235,13 @@
       const rows = window.IYS?.license?.rows?.() ?? [];
       const hasActiveRow = rows.some((row) => row.active);
       const state = window.IYS?.license?.state();
-      // definitive=false 表示"没查到有效数据"，这时不能据此取消 PRO
-      const verified = Boolean(state?.definitive);
-      const pro = verified
-        ? Boolean(window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow))
-        : cachedPro;
+      const hasActive = window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow);
+
+      // definitive 只有服务端确认过才有；
+      // 旧缓存没有这个字段，不能当成"确认不是 Pro"
+      const confirmedPro = state?.definitive === true && hasActive;
+      const confirmedNotPro = state?.definitive === true && !hasActive;
+      const pro = confirmedPro || (!confirmedNotPro && (cachedPro || hasActive || state?.pro === true));
       pill.classList.toggle('is-pro', pro);
       proBadge.hidden = !pro;
     };
@@ -258,8 +260,13 @@
       }, 1500);
     }
 
-    if (cachedPro && !window.IYS?.license?.isPro()) {
-      setTimeout(() => window.IYS?.license?.loadAll?.().catch(() => {}), 800);
+    // 状态不确定时主动确认一次（旧缓存、失败的上一次查询都算）
+    if (window.IYS?.license?.state()?.definitive !== true) {
+      setTimeout(() => {
+        if (window.IYS?.license?.state()?.definitive !== true) {
+          window.IYS?.license?.loadAll?.().catch(() => {});
+        }
+      }, 600);
     }
 
     // license 验证完成时刷新角标；再轮询几次兜底
