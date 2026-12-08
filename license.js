@@ -6,6 +6,7 @@
   const APP = 'clover-ian.github.io';
   const STORE = { key: 'iys.site.license', state: 'iys.site.license.state' };
   const TTL = 10 * 60 * 1000;
+  const PRO_CACHE = 'iys.account.pro';
 
   function readKey() {
     try { return localStorage.getItem(STORE.key) || ''; } catch { return ''; }
@@ -24,6 +25,11 @@
   function writeState(payload) {
     try {
       localStorage.setItem(STORE.state, JSON.stringify({ ...payload, at: Date.now() }));
+    } catch { /* 忽略 */ }
+
+    // 记住 Pro 状态：下次打开页面第一帧就能直接显示 PRO
+    try {
+      localStorage.setItem(PRO_CACHE, payload.pro ? '1' : '0');
     } catch { /* 忽略 */ }
 
     // 通知页面其它部分（比如导航栏的 PRO 角标）

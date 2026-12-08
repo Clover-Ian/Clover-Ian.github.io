@@ -89,6 +89,9 @@
 
   /* ---------- 先用缓存把账号显示出来，避免刷新时闪成 Sign in ---------- */
   const CACHE_KEY = 'iys.account.cache';
+  const cachedPro = (() => {
+    try { return localStorage.getItem('iys.account.pro') === '1'; } catch { return false; }
+  })();
   const cachedUser = (() => {
     try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; }
   })();
@@ -110,6 +113,15 @@
     cachedLabel.className = 'account-nav-name';
     cachedLabel.textContent = cachedUser.name;
     provisional.append(cachedLabel);
+
+    if (cachedPro) {
+      provisional.classList.add('is-pro');
+      const cachedProBadge = document.createElement('span');
+      cachedProBadge.className = 'account-nav-pro';
+      cachedProBadge.textContent = 'PRO';
+      provisional.append(cachedProBadge);
+    }
+
     navLinks.append(provisional);
   }
 
@@ -195,7 +207,10 @@
       // 有本地 key，或者账号里有生效中的授权行（在别的设备上激活的也算）
       const rows = window.IYS?.license?.rows?.() ?? [];
       const hasActiveRow = rows.some((row) => row.active);
-      const pro = Boolean(window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow));
+      const verified = Boolean(window.IYS?.license?.state());
+      const pro = verified
+        ? Boolean(window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow))
+        : cachedPro;
       pill.classList.toggle('is-pro', pro);
       proBadge.hidden = !pro;
     };
