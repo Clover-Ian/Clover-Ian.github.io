@@ -98,14 +98,31 @@
     }).slice(0, query ? 8 : 6);
 
     let users = [];
-    if (query) {
-      const client = window.iysSupabase;
-      if (client) {
+    const client = window.iysSupabase;
+
+    if (client) {
+      try {
+        const { data } = query
+          ? await client.rpc('search_users', { p_query: query })
+          : { data: [] };
+        users = Array.isArray(data) ? data : [];
+      } catch { users = []; }
+
+      // IYS 与 Clover 永远置顶
+      for (const pinned of ['IYS', 'Clover']) {
         try {
-          const { data } = await client.rpc('search_users', { p_query: query });
-          users = Array.isArray(data) ? data : [];
-        } catch { users = []; }
+          const { data } = await client.rpc('search_users', { p_query: pinned });
+          const hit = (data || []).find((row) => String(row.username || '').toLowerCase() === pinned.toLowerCase());
+          if (hit) users.unshift(hit);
+        } catch { /* 忽略 */ }
       }
+
+      const seen = new Set();
+      users = users.filter((row) => {
+        if (!row?.user_id || seen.has(row.user_id)) return false;
+        seen.add(row.user_id);
+        return true;
+      }).slice(0, 12);
     }
 
     if (mine !== seq) return;

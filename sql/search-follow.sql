@@ -42,7 +42,8 @@ begin
     return query
     select p.id,
            coalesce(nullif(p.username, ''), 'unnamed')::text,
-           p.avatar_url,
+           coalesce(u.raw_user_meta_data->>'avatar_url',
+                    u.raw_user_meta_data->>'picture'),
            exists (
                select 1 from public.site_license_activations s
                 where s.user_id = p.id
@@ -51,6 +52,7 @@ begin
            ),
            p.allow_follow
       from public.profiles p
+      join auth.users u on u.id = p.id
      where lower(coalesce(p.username, '')) like needle || '%'
        and p.id <> auth.uid()
      order by username
@@ -147,9 +149,13 @@ declare
     pro     boolean;
     payload jsonb;
 begin
-    select p.id, coalesce(nullif(p.username, ''), 'unnamed'), p.avatar_url, p.allow_follow
+    select p.id,
+           coalesce(nullif(p.username, ''), 'unnamed'),
+           coalesce(u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture'),
+           p.allow_follow
       into target, name, avatar, allow
       from public.profiles p
+      join auth.users u on u.id = p.id
      where lower(coalesce(p.username, '')) = lower(trim(coalesce(p_username, '')))
      limit 1;
 
@@ -198,9 +204,12 @@ language sql
 security definer
 set search_path = public, auth
 as $$
-    select p.id, coalesce(nullif(p.username, ''), 'unnamed'), p.avatar_url
+    select p.id,
+           coalesce(nullif(p.username, ''), 'unnamed'),
+           coalesce(u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture')
       from public.follows f
       join public.profiles p on p.id = f.followee
+      join auth.users u on u.id = p.id
      where f.follower = auth.uid()
      order by f.created_at desc
      limit 100;
