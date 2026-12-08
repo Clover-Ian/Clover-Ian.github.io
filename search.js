@@ -127,6 +127,16 @@
 
     if (mine !== seq) return;
 
+    let signedIn = false;
+    try {
+      const { data: session } = await (client?.auth?.getSession?.() ?? Promise.resolve({ data: null }));
+      signedIn = Boolean(session?.session);
+    } catch { signedIn = false; }
+
+    const peopleHint = (query && !users.length && !signedIn)
+      ? '<p class="search-empty">Sign in to search people by username.</p>'
+      : '';
+
     const userBlock = users.length
       ? `<p class="search-group">People</p>` + users.map((row) => `
           <a class="search-row" href="IYS User Profile.html?u=${encodeURIComponent(row.username)}">
@@ -143,6 +153,11 @@
             <span class="search-name">${esc(title)}</span>
           </a>`).join('')
       : '';
+
+    if (peopleHint) {
+      listBox.innerHTML = (pageBlock ? pageBlock : '') + peopleHint;
+      return;
+    }
 
     if (!userBlock && !pageBlock) {
       listBox.innerHTML = `<p class="search-empty">${query

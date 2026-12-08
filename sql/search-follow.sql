@@ -41,7 +41,7 @@ begin
 
     return query
     select p.id,
-           coalesce(nullif(p.username, ''), 'unnamed')::text,
+           coalesce(nullif(p.username, ''), nullif(u.raw_user_meta_data->>'display_name', ''), 'unnamed')::text,
            coalesce(u.raw_user_meta_data->>'avatar_url',
                     u.raw_user_meta_data->>'picture'),
            exists (
@@ -53,7 +53,7 @@ begin
            p.allow_follow
       from public.profiles p
       join auth.users u on u.id = p.id
-     where lower(coalesce(p.username, '')) like needle || '%'
+     where lower(coalesce(nullif(p.username, ''), u.raw_user_meta_data->>'display_name', '')) like needle || '%'
        and p.id <> auth.uid()
      order by username
      limit 12;
@@ -150,13 +150,14 @@ declare
     payload jsonb;
 begin
     select p.id,
-           coalesce(nullif(p.username, ''), 'unnamed'),
+           coalesce(nullif(p.username, ''), nullif(u.raw_user_meta_data->>'display_name', ''), 'unnamed'),
            coalesce(u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture'),
            p.allow_follow
       into target, name, avatar, allow
       from public.profiles p
       join auth.users u on u.id = p.id
-     where lower(coalesce(p.username, '')) = lower(trim(coalesce(p_username, '')))
+     where lower(coalesce(nullif(p.username, ''), u.raw_user_meta_data->>'display_name', ''))
+           = lower(trim(coalesce(p_username, '')))
      limit 1;
 
     if target is null then
@@ -205,7 +206,7 @@ security definer
 set search_path = public, auth
 as $$
     select p.id,
-           coalesce(nullif(p.username, ''), 'unnamed'),
+           coalesce(nullif(p.username, ''), nullif(u.raw_user_meta_data->>'display_name', ''), 'unnamed'),
            coalesce(u.raw_user_meta_data->>'avatar_url', u.raw_user_meta_data->>'picture')
       from public.follows f
       join public.profiles p on p.id = f.followee
@@ -216,3 +217,14 @@ as $$
 $$;
 
 grant execute on function public.my_following() to authenticated;
+
+
+-- 把已有账号的 display_name 补进 profiles，这样搜索立刻有结果
+insert into public.profiles (id, username)
+select u.id, nullif(u.raw_user_meta_data->>'display_name', '')
+  from auth.users u
+ where coalesce(u.raw_user_meta_data->>'display_name', '') <> ''
+on conflict (id) do update
+    set username = excluded.username
+  where public.profiles.username is null
+     or public.profiles.username = '';
