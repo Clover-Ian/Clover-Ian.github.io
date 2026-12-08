@@ -29,11 +29,17 @@
 
     // 记住 Pro 状态：下次打开页面第一帧就能直接显示 PRO
     try {
-      localStorage.setItem(PRO_CACHE, JSON.stringify({
-        pro: Boolean(payload.pro),
-        exp: payload.expires_at || null,   // 到期时间；null = 永久
-        at: Date.now(),
-      }));
+      const previous = localStorage.getItem(PRO_CACHE);
+      const confirmed = payload.definitive !== false;
+
+      // 没查到数据时保留旧的 Pro 缓存，避免一次网络抖动就把角标抹掉
+      if (confirmed || !previous) {
+        localStorage.setItem(PRO_CACHE, JSON.stringify({
+          pro: Boolean(payload.pro),
+          exp: payload.expires_at || null,   // 到期时间；null = 永久
+          at: Date.now(),
+        }));
+      }
     } catch { /* 忽略 */ }
 
     // 通知页面其它部分（比如导航栏的 PRO 角标）
@@ -210,6 +216,7 @@
 
       writeState({
         pro: activeRows.length > 0,
+        definitive: rows.length > 0,
         status: activeRows.length ? 'active' : (rows.length ? 'expired' : 'missing'),
         key: best?.key ?? null,
         expires_at: best?.expires_at ?? null,

@@ -234,7 +234,9 @@
       // 有本地 key，或者账号里有生效中的授权行（在别的设备上激活的也算）
       const rows = window.IYS?.license?.rows?.() ?? [];
       const hasActiveRow = rows.some((row) => row.active);
-      const verified = Boolean(window.IYS?.license?.state());
+      const state = window.IYS?.license?.state();
+      // definitive=false 表示"没查到有效数据"，这时不能据此取消 PRO
+      const verified = Boolean(state?.definitive);
       const pro = verified
         ? Boolean(window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow))
         : cachedPro;
@@ -254,6 +256,10 @@
       setTimeout(() => {
         if (!window.IYS?.license?.state()) pull();
       }, 1500);
+    }
+
+    if (cachedPro && !window.IYS?.license?.isPro()) {
+      setTimeout(() => window.IYS?.license?.loadAll?.().catch(() => {}), 800);
     }
 
     // license 验证完成时刷新角标；再轮询几次兜底
