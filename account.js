@@ -417,11 +417,26 @@
         'success',
       );
       const target = destination();
-      window.setTimeout(() => window.location.assign(target), 250);
-      // 兜底：万一主流程被网络卡住，最多 5 秒后也跳走
+      const stillHere = () => window.location.pathname === herePath;
+
+      const go = (replace) => {
+        if (!stillHere()) return;
+        try {
+          if (replace) window.location.replace(target);
+          else window.location.assign(target);
+        } catch {
+          window.location.href = target;
+        }
+      };
+
+      // 正常情况：稍等一下，让会话写进本地存储
+      window.setTimeout(() => go(false), 250);
+      // 兜底 1：有些浏览器会吞掉第一次跳转，1.5 秒后强制替换
+      window.setTimeout(() => go(true), 1500);
+      // 兜底 2：还在原页面就直接刷新（会话已存在，刷新后会进入登录态）
       window.setTimeout(() => {
-        if (window.location.pathname === herePath) window.location.assign(target);
-      }, 5000);
+        if (stillHere()) window.location.reload();
+      }, 4000);
     } catch (error) {
       showMessage(messageForError(error));
       setBusy(false);
