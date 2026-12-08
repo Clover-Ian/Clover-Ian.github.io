@@ -29,7 +29,11 @@
 
     // 记住 Pro 状态：下次打开页面第一帧就能直接显示 PRO
     try {
-      localStorage.setItem(PRO_CACHE, payload.pro ? '1' : '0');
+      localStorage.setItem(PRO_CACHE, JSON.stringify({
+        pro: Boolean(payload.pro),
+        exp: payload.expires_at || null,   // 到期时间；null = 永久
+        at: Date.now(),
+      }));
     } catch { /* 忽略 */ }
 
     // 通知页面其它部分（比如导航栏的 PRO 角标）

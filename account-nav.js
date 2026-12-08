@@ -90,7 +90,21 @@
   /* ---------- 先用缓存把账号显示出来，避免刷新时闪成 Sign in ---------- */
   const CACHE_KEY = 'iys.account.cache';
   const cachedPro = (() => {
-    try { return localStorage.getItem('iys.account.pro') === '1'; } catch { return false; }
+    try {
+      const raw = localStorage.getItem('iys.account.pro');
+      if (!raw) return false;
+      if (raw === '0') return false;
+
+      const data = raw === '1' ? { pro: true, exp: null } : JSON.parse(raw);
+      if (!data?.pro) return false;
+
+      // 有到期时间就按时间判断：过期后即使没联网也不会再显示 PRO
+      if (data.exp) {
+        const left = new Date(data.exp).getTime() - Date.now();
+        if (!Number.isFinite(left) || left <= 0) return false;
+      }
+      return true;
+    } catch { return false; }
   })();
   const cachedUser = (() => {
     try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch { return null; }
