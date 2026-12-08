@@ -241,6 +241,12 @@
     setTimeout(paintPro, 1200);
     setTimeout(paintPro, 3000);
 
+    // 新设备 / 清过缓存时没有任何授权状态：主动去服务端拉一次，
+    // 否则这个页面永远不会知道该不该点亮 PRO。
+    if (!window.IYS?.license?.state()) {
+      window.IYS?.license?.loadAll?.().catch(() => {});
+    }
+
     // license 验证完成时刷新角标；再轮询几次兜底
     window.addEventListener('iys:license', paintPro);
     let tries = 0;
