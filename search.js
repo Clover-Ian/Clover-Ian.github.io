@@ -181,8 +181,12 @@
     button.innerHTML = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>`;
     button.addEventListener('click', open);
 
-    const inbox = navLinks.querySelector('.nav-inbox');
-    if (inbox) inbox.before(button);
+    // 放在邮箱左边；没有邮箱时放在登录按钮左边，永远保持在账号区左侧
+    const anchor = navLinks.querySelector('.nav-inbox')
+      || navLinks.querySelector('.account-nav-link')
+      || navLinks.querySelector('.account-menu-container');
+
+    if (anchor) anchor.before(button);
     else navLinks.append(button);
   }
 

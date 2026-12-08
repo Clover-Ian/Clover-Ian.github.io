@@ -64,7 +64,9 @@
     const main = document.createElement('span');
     main.className = 'nav-main';
     Array.from(navLinks.children).forEach((el) => {
+      // 账号相关的、以及搜索按钮留在右侧，不要塞进居中的栏目组
       if (el.classList.contains('account-nav-link')) return;
+      if (el.classList.contains('nav-search')) return;
       main.append(el);
     });
     navLinks.prepend(main);
