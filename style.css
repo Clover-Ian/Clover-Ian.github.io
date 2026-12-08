@@ -7153,12 +7153,12 @@ button.button-link:disabled {
 
 /* ---------- 导航右侧账号区：更紧凑、更靠右、胶囊重做 ---------- */
 .navigation .nav-links > .nav-inbox {
-    margin-right: -22px;
+    margin-right: 0;
 }
 
 .navigation .nav-links .account-menu-container {
-    margin-left: 0;
-    margin-right: -8px;
+    margin-left: 8px;
+    margin-right: 0;
 }
 
 .navigation .nav-links .account-nav-user:not(.is-pro) {
@@ -8017,7 +8017,7 @@ html.is-searching { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 10px;
+    gap: 16px;
 }
 
 .site-header .nav-links .account-nav-link {
