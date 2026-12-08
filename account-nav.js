@@ -92,7 +92,16 @@
   const cachedPro = (() => {
     try {
       const raw = localStorage.getItem('iys.account.pro');
-      if (!raw) return false;
+
+      // 没有 Pro 缓存（新设备、清过站点数据）：只要本机还留着授权 key，
+      // 就先按 Pro 显示，等验证回来再纠正。
+      if (!raw) {
+        try {
+          if (localStorage.getItem('iys.site.license')) return true;
+        } catch { /* 忽略 */ }
+        return false;
+      }
+
       if (raw === '0') return false;
 
       const data = raw === '1' ? { pro: true, exp: null } : JSON.parse(raw);
