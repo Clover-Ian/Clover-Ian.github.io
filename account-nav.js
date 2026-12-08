@@ -102,7 +102,12 @@
         return false;
       }
 
-      if (raw === '0') return false;
+      if (raw === '0') {
+        try {
+          if (localStorage.getItem('iys.site.license')) return true;
+        } catch { /* 忽略 */ }
+        return false;
+      }
 
       const data = raw === '1' ? { pro: true, exp: null } : JSON.parse(raw);
       if (!data?.pro) return false;
@@ -244,6 +249,16 @@
       const pro = confirmedPro || (!confirmedNotPro && (cachedPro || hasActive || state?.pro === true));
       pill.classList.toggle('is-pro', pro);
       proBadge.hidden = !pro;
+
+      if (pro) {
+        try {
+          localStorage.setItem('iys.account.pro', JSON.stringify({
+            pro: true,
+            exp: state?.expires_at || null,
+            at: Date.now(),
+          }));
+        } catch { /* 忽略 */ }
+      }
     };
     paintPro();
     setTimeout(paintPro, 1200);
