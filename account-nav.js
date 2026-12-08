@@ -183,8 +183,12 @@
     } catch { /* 忽略 */ }
   }
 
+  let initialised = false;
+
   async function init() {
+    if (initialised) return;
     const session = await currentSession();
+    if (session?.user) initialised = true;
 
     navLinks.classList.remove('is-account-pending');
     clearTimeout(pendingTimer);
@@ -383,4 +387,11 @@
   } catch { /* 忽略 */ }
 
   init().catch((error) => console.error('Unable to update IYS account navigation.', error));
+
+  // 会话比脚本晚就绪时（冷启动、慢网络），等它恢复后再跑一次
+  try {
+    client.auth.onAuthStateChange((event, session) => {
+      if (session?.user && !initialised) init().catch(() => {});
+    });
+  } catch { /* 忽略 */ }
 })();
