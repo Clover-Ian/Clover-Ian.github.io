@@ -955,6 +955,7 @@
           .from('site_license_activations')
           .delete()
           .eq('license_key', row.key)
+          .then(() => client().rpc('resync_site_queue'))
           .then(() => window.IYS.license.loadAll())
           .then(() => paintLicense())
           .catch(() => paintLicense());
