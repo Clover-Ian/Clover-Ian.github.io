@@ -870,8 +870,10 @@
   function paintAccountPro() {
     const badge = document.querySelector('[data-profile-pro]');
     if (!badge) return;
-    const pro = Boolean(window.IYS?.license?.isPro());
-    const tier = (window.IYS?.license?.tier?.() || 'vip').toLowerCase();
+    const state = window.IYS?.license?.state();
+    const confirmed = state?.definitive === true;
+    const pro = confirmed && Boolean(window.IYS?.license?.isPro());
+    const tier = pro ? (window.IYS?.license?.tier?.() || '').toLowerCase() : '';
     badge.hidden = !pro;
     if (pro) badge.textContent = tier.toUpperCase();
     badge.classList.toggle('tier-svip', tier === 'svip');

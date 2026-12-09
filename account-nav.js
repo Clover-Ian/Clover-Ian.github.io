@@ -144,7 +144,7 @@
     cachedLabel.textContent = cachedUser.name;
     provisional.append(cachedLabel);
 
-    if (cachedPro) {
+    if (false) {
       let cachedTier = 'vip';
       try {
         const raw = JSON.parse(localStorage.getItem('iys.account.pro') || 'null');
@@ -250,11 +250,10 @@
       const state = window.IYS?.license?.state();
       const hasActive = window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow);
 
-      // definitive 只有服务端确认过才有；
-      // 旧缓存没有这个字段，不能当成"确认不是 Pro"
-      const confirmedPro = state?.definitive === true && hasActive;
-      const confirmedNotPro = state?.definitive === true && !hasActive;
-      const pro = confirmedPro || (!confirmedNotPro && (cachedPro || hasActive || state?.pro === true));
+      // 只有服务端确认过的状态才给胶囊上色，避免"先闪 VIP 再变蓝"
+      const confirmed = state?.definitive === true;
+      const pro = confirmed && hasActive;
+      const confirmedNotPro = confirmed && !hasActive;
       const tierName = pro ? window.IYS?.license?.tier?.() : null;
       pill.classList.toggle('is-pro', pro);
       pill.classList.toggle('tier-vip', tierName === 'vip');
