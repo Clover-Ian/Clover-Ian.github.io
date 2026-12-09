@@ -896,7 +896,14 @@
 
     paintAccountPro();
 
-    rows.filter((row) => !row.revoked && !row.removedAt).forEach((row) => {
+    const locallyRemoved = (() => {
+      try { return JSON.parse(localStorage.getItem('iys.removed.keys') || '[]'); } catch { return []; }
+    })();
+
+    rows
+      .filter((row) => !row.revoked && !row.removedAt)
+      .filter((row) => !locallyRemoved.includes(String(row.key || '').toUpperCase()))
+      .forEach((row) => {
       const line = document.createElement('div');
       line.className = 'ai-key-row';
 
@@ -963,6 +970,14 @@
         // 先让这一行立刻消失，再在后台删 + 刷新
         remove.disabled = true;
         const wasActive = row.active;
+
+        // 立刻记下来，即使服务端还返回这把 key，也不再显示
+        try {
+          const list = JSON.parse(localStorage.getItem('iys.removed.keys') || '[]');
+          const key = String(row.key || '').toUpperCase();
+          if (key && !list.includes(key)) list.push(key);
+          localStorage.setItem('iys.removed.keys', JSON.stringify(list.slice(-50)));
+        } catch { /* 忽略 */ }
         const shortKey = maskKey(row.key).slice(0, 12);
         line.remove();
 
