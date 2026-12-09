@@ -237,6 +237,8 @@
     pill.append(buildAvatar(user, 24), label);
 
     // Pro 用户：名字后面加一个小 PRO 角标
+    let menuTier = null;
+
     const proBadge = document.createElement('span');
     proBadge.className = 'account-nav-pro';
     proBadge.textContent = 'PRO';
@@ -335,7 +337,7 @@
     const strong = document.createElement('strong');
     strong.textContent = displayNameOf(user);
 
-    const menuTier = document.createElement('span');
+    menuTier = document.createElement('span');
     menuTier.className = 'account-menu-tier';
     menuTier.hidden = true;
 
