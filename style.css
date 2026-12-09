@@ -8015,6 +8015,8 @@ html.is-searching { overflow: hidden; }
 }
 
 .site-header .nav-links {
+    flex: 1 1 auto;
+    min-width: 0;
     margin-left: auto;
     display: flex;
     align-items: center;
