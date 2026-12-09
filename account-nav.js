@@ -452,7 +452,12 @@
     });
   } catch { /* 忽略 */ }
 
-  init().catch((error) => console.error('Unable to update IYS account navigation.', error));
+  init().catch((error) => {
+    console.error('Unable to update IYS account navigation.', error);
+    // 出错也不要让导航一直处于"隐藏登录按钮"的状态
+    navLinks.classList.remove('is-account-pending');
+    provisional?.remove();
+  });
 
   // 会话比脚本晚就绪时（冷启动、慢网络），等它恢复后再跑一次
   try {
