@@ -7225,17 +7225,17 @@ button.button-link:disabled {
     margin-left: 2px;
     padding: 2px 7px 1px;
     border-radius: 6px;
-    border: 1px solid rgba(214, 167, 116, .6);
-    background: linear-gradient(150deg, #2b2320 0%, #17110f 60%, #241a15 100%);
-    color: #edc3a4;
+    border: 1px solid rgba(199, 154, 74, .7);
+    background: linear-gradient(150deg, #fdf1d6 0%, #f3dca6 55%, #e8c87a 100%);
+    color: #6b4a12;
     font-family: ui-monospace, Menlo, monospace;
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: .16em;
     line-height: 1.5;
     box-shadow:
-        inset 0 1px 0 rgba(255, 214, 170, .28),
-        0 1px 3px rgba(0, 0, 0, .25);
+        inset 0 1px 0 rgba(255, 255, 255, .8),
+        0 1px 2px rgba(120, 86, 24, .25);
 }
 
 .account-nav-pro[hidden] { display: none; }
@@ -7667,9 +7667,9 @@ body.checkout-page .site-footer {
 .profile-pro {
     padding: 2px 7px 1px;
     border-radius: 6px;
-    border: 1px solid rgba(214, 167, 116, .6);
-    background: linear-gradient(150deg, #2b2320 0%, #17110f 60%, #241a15 100%);
-    color: #edc3a4;
+    border: 1px solid rgba(199, 154, 74, .7);
+    background: linear-gradient(150deg, #fdf1d6 0%, #f3dca6 55%, #e8c87a 100%);
+    color: #6b4a12;
     font-family: var(--mono);
     font-size: 9px;
     font-weight: 700;
@@ -8057,8 +8057,12 @@ html.is-searching { overflow: hidden; }
 
 /* SVIP：黑金底 + 玫瑰金边 */
 .tier-svip .account-nav-pro {
+    background: linear-gradient(150deg, #2b2320 0%, #17110f 60%, #241a15 100%) !important;
     border-color: rgba(224, 180, 164, .85) !important;
     color: #f0c9a0 !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 214, 170, .28),
+        0 1px 3px rgba(0, 0, 0, .25) !important;
 }
 
 /* IYSVIP：品牌色，左粉右蓝 */
@@ -8070,7 +8074,4 @@ html.is-searching { overflow: hidden; }
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7) !important;
 }
 
-/* VIP 也加一层淡金边，避免和普通文字混淆 */
-.account-nav-pro {
-    border-color: rgba(214, 167, 116, .6);
-}
+
