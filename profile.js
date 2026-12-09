@@ -106,6 +106,7 @@
     loadAiSettings();
     loadLicense();
     loadFollowSetting();
+    loadProfileUsername();
 
     // 定时检查：管理员刚发的 key 会自动出现，不用手动刷新
     setInterval(async () => {
@@ -830,6 +831,18 @@
   /* ---------- 是否允许被关注 ---------- */
   const followToggle = document.querySelector('[data-allow-follow]');
 
+  async function loadProfileUsername() {
+    if (!usernameInput || !user) return;
+    try {
+      const { data } = await client()
+        .from('profiles')
+        .select('username')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (data?.username) usernameInput.value = data.username;
+    } catch { /* 忽略 */ }
+  }
+
   async function loadFollowSetting() {
     if (!followToggle || !user) return;
     try {
@@ -859,6 +872,7 @@
     if (!badge) return;
     const pro = Boolean(window.IYS?.license?.isPro());
     badge.hidden = !pro;
+    if (pro) badge.textContent = (window.IYS?.license?.tier?.() || 'vip').toUpperCase();
   }
 
   function paintLicense() {
