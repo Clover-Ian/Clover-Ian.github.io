@@ -974,7 +974,10 @@
           .from('site_license_activations')
           .delete()
           .eq('license_key', row.key)
-          .then(() => client().rpc('resync_site_queue'))
+          .then(({ error }) => {
+            if (error) throw error;
+            return client().rpc('resync_site_queue');
+          })
           .then(() => window.IYS.license.loadAll())
           .then(() => {
             paintLicense();
@@ -987,7 +990,10 @@
               window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
             }
           })
-          .catch(() => paintLicense());
+          .catch((error) => {
+            status('license', `Could not remove the key: ${error.message || error}`, false);
+            window.IYS.license.loadAll().then(() => paintLicense());
+          });
       });
 
       actions.append(copy, remove);
