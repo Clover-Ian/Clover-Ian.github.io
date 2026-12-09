@@ -322,12 +322,6 @@
       paintPro();
       if (window.IYS?.license?.state()?.definitive === true || tries >= 12) clearInterval(poll);
     }, 700);
-    let tries = 0;
-    const poll = setInterval(() => {
-      tries += 1;
-      paintPro();
-      if (window.IYS?.license?.isPro() || tries >= 12) clearInterval(poll);
-    }, 1000);
 
     // 菜单：Settings / Sign out
     const menu = document.createElement('div');
