@@ -8172,3 +8172,36 @@ html.is-searching { overflow: hidden; }
         margin-bottom: 2px;
     }
 }
+
+/* 账号菜单里的用户名 + 档位标 */
+.account-menu-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.account-menu-tier {
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(198, 162, 101, .7);
+    background: linear-gradient(150deg, #fffaf0, #f4e6c6 60%, #e9d3a3);
+    color: #6a4c1c;
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.account-menu-tier[hidden] { display: none; }
+
+.account-menu-tier.tier-svip {
+    background: linear-gradient(150deg, #2b2320, #17110f);
+    border-color: rgba(224, 180, 164, .85);
+    color: #f0c9a0;
+}
+
+.account-menu-tier.tier-iysvip {
+    background: linear-gradient(90deg, #FFE7FF, #DCF1FF);
+    border-color: rgba(29, 29, 31, .18);
+    color: #1d1d1f;
+}

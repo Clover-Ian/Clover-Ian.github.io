@@ -261,6 +261,15 @@
       pill.classList.toggle('tier-iysvip', tierName === 'iysvip');
       proBadge.hidden = true;   // 颜色已经代表档位，不再单独显示角标
 
+      if (menuTier) {
+        menuTier.hidden = !tierName;
+        menuTier.textContent = tierName ? tierName.toUpperCase() : '';
+        menuTier.className = 'account-menu-tier'
+          + (tierName === 'svip' ? ' tier-svip' : '')
+          + (tierName === 'iysvip' ? ' tier-iysvip' : '')
+          + (tierName === 'vip' ? ' tier-vip' : '');
+      }
+
       if (confirmedNotPro) {
         try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
       }
@@ -325,9 +334,18 @@
     identity.className = 'account-menu-user-name';
     const strong = document.createElement('strong');
     strong.textContent = displayNameOf(user);
+
+    const menuTier = document.createElement('span');
+    menuTier.className = 'account-menu-tier';
+    menuTier.hidden = true;
+
+    const nameRow = document.createElement('span');
+    nameRow.className = 'account-menu-name-row';
+    nameRow.append(strong, menuTier);
+
     const mail = document.createElement('span');
     mail.textContent = user.email || '';
-    identity.append(strong, mail);
+    identity.append(nameRow, mail);
     menuUser.append(avatarSlot, identity);
 
     try {
