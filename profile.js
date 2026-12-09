@@ -888,7 +888,12 @@
 
       const badge = document.createElement('span');
       badge.className = 'ai-key-badge ' + (row.active ? 'is-on' : (row.queued ? 'is-queued' : 'is-off'));
-      badge.textContent = row.revoked ? 'Disabled' : (row.active ? 'Pro' : (row.queued ? 'Queued' : 'Expired'));
+      const tierLabel = (row.tier || 'vip').toUpperCase();
+      badge.textContent = row.revoked
+        ? 'Disabled'
+        : row.active
+          ? tierLabel
+          : (row.queued ? 'Queued' : 'Expired');
 
       const orderCell = document.createElement('span');
       orderCell.className = 'ai-key-note ai-key-order';
