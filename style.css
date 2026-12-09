@@ -8117,3 +8117,31 @@ html.is-searching { overflow: hidden; }
 .navigation .nav-links .account-nav-user.is-pro.tier-iysvip .account-nav-name {
     color: #1d1d1f !important;
 }
+
+/* 中等宽度：栏目回到正常流，避免和右侧账号区重叠 */
+@media (max-width: 1320px) {
+    .site-header .nav-links {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+
+    .site-header .nav-links .nav-main {
+        position: static;
+        transform: none;
+        order: -1;
+        flex: 1 0 100%;
+        justify-content: center;
+        gap: 18px;
+        margin-bottom: 2px;
+    }
+}
+
+@media (max-width: 760px) {
+    .site-header .nav-links .nav-main {
+        display: none;
+    }
+
+    .site-header .nav-links .nav-main.is-open {
+        display: flex;
+    }
+}
