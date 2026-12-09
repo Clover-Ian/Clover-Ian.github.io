@@ -115,6 +115,32 @@
     }
   }
 
+  /** 只问一次档位：服务端判定，比拉全部 key 快 */
+  async function syncTier() {
+    const c = client();
+    if (!c) return null;
+
+    try {
+      const session = await ensureSession(c);
+      if (!session) return null;
+
+      const { data, error } = await c.rpc('my_tier');
+      if (error) return null;
+
+      const tier = typeof data === 'string' && data ? data : null;
+      writeState({
+        pro: Boolean(tier),
+        tier,
+        definitive: true,
+        status: tier ? 'active' : 'missing',
+        key: readKey() || null,
+      });
+      return tier;
+    } catch {
+      return null;
+    }
+  }
+
   /** 读这个账号所有已激活的 key（可能有好几把） */
   async function loadAll() {
     const c = client();
@@ -239,6 +265,7 @@
     rows: () => readState()?.rows ?? [],
     loadAll,
     state: () => readState(),
+    syncTier,
     isPro: () => Boolean(readState()?.pro),
     tier: () => readState()?.tier ?? null,
     status: () => readState()?.status ?? (readKey() ? 'checking' : 'missing'),
