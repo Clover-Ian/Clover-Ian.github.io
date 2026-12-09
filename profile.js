@@ -1005,14 +1005,17 @@
   async function loadLicense() {
     if (licenseInput) licenseInput.value = '';
 
-    const saved = window.IYS?.license?.key?.() || '';
-    if (!saved && !(window.IYS?.license?.rows?.()?.length)) {
-      paintLicense();
-      return;
-    }
-
+    // 以前：本机没有 key 就直接显示"没有授权"，但在别的设备激活的账号会被误判
     await window.IYS.license.loadAll();
     paintLicense();
+
+    if (!(window.IYS?.license?.rows?.()?.length)) {
+      // 会话可能刚恢复，再试一次
+      setTimeout(async () => {
+        await window.IYS.license.loadAll();
+        paintLicense();
+      }, 1200);
+    }
   }
 
   document.querySelector('[data-license-save]')?.addEventListener('click', async () => {
