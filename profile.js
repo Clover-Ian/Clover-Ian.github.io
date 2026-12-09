@@ -974,7 +974,15 @@
           .eq('license_key', row.key)
           .then(() => client().rpc('resync_site_queue'))
           .then(() => window.IYS.license.loadAll())
-          .then(() => paintLicense())
+          .then(() => {
+            paintLicense();
+
+            // 全部移除后，页面上的 VIP/SVIP/IYSVIP 颜色要立刻消失
+            if (!window.IYS?.license?.isPro()) {
+              try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
+              window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
+            }
+          })
           .catch(() => paintLicense());
       });
 
