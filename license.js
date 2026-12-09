@@ -32,6 +32,11 @@
       const previous = localStorage.getItem(PRO_CACHE);
       const confirmed = payload.definitive !== false;
 
+      // 服务端明确说"没有生效中的授权"时，把缓存一起清掉
+      if (payload.definitive === true && !payload.pro) {
+        localStorage.removeItem(PRO_CACHE);
+      }
+
       // 没查到数据时保留旧的 Pro 缓存，避免一次网络抖动就把角标抹掉
       if (confirmed || !previous) {
         localStorage.setItem(PRO_CACHE, JSON.stringify({

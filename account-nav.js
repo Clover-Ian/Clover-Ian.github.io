@@ -267,6 +267,10 @@
         proBadge.textContent = tierName === 'iysvip' ? 'IYSVIP' : tierName === 'svip' ? 'SVIP' : 'VIP';
       }
 
+      if (confirmedNotPro) {
+        try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
+      }
+
       if (pro) {
         try {
           localStorage.setItem('iys.account.pro', JSON.stringify({
