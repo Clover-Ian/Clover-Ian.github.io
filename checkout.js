@@ -16,6 +16,13 @@
   const labels = { wechat: 'WeChat', alipay: 'Alipay' };
 
   let plan = null;
+
+  // ?plan=iysvip-5 / iysvip-3 直接进入 IYSVIP 的付款流程
+  const PRESETS = {
+    'iysvip-5': { plan: 'iysvip-5m', price: '15', label: 'IYSVIP · 5 months' },
+    'iysvip-3': { plan: 'iysvip-3y', price: '48', label: 'IYSVIP · 3 years' }
+  };
+  const chosenPreset = PRESETS[new URLSearchParams(location.search).get('plan') || ''] || null;
   let method = '';
   // 订单号在本地生成，先给用户看；点「我已付款」才写进数据库
   function makeRef() {
@@ -218,4 +225,11 @@
 
   paintPlans();
   paintMethods();
+
+  if (chosenPreset) {
+    plan = { dataset: { plan: chosenPreset.plan, price: chosenPreset.price } };
+    paintPlans();
+    paintPay();
+    say(`${chosenPreset.label} — $${chosenPreset.price}`);
+  }
 })();

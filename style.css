@@ -8229,3 +8229,12 @@ html.is-searching { overflow: hidden; }
     background: #fbf8f3;
     color: #6b5c4a;
 }
+
+.pro-plan-cta {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: .08em;
+    color: var(--blue);
+    text-decoration: none;
+}
