@@ -51,33 +51,18 @@
   function client() { return window.iysSupabase; }
 
   /** 等 auth 恢复会话：太早发请求会以匿名身份被 RLS 挡掉，返回空数组 */
-  async function ensureSession(c, timeoutMs = 4000) {
+  async function ensureSession(c) {
     const first = await c.auth.getSession();
     if (first?.data?.session) return first.data.session;
 
-    return new Promise((resolve) => {
-      let done = false;
+    // 再等一会儿，最多重试 6 次（约 3 秒）
+    for (let i = 0; i < 6; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const again = await c.auth.getSession();
+      if (again?.data?.session) return again.data.session;
+    }
 
-      const finish = (session) => {
-        if (done) return;
-        done = true;
-        try { c.auth.onAuthStateChange(() => {}); } catch { /* 忽略 */ }
-        resolve(session ?? null);
-      };
-
-      try {
-        const { data } = c.auth.onAuthStateChange((event, session) => {
-          if (session) finish(session);
-        });
-        void data;
-      } catch { /* 忽略 */ }
-
-      setTimeout(async () => {
-        if (done) return;
-        const again = await c.auth.getSession();
-        finish(again?.data?.session ?? null);
-      }, timeoutMs);
-    });
+    return null;
   }
 
   async function verify(key = readKey()) {
