@@ -8205,3 +8205,17 @@ html.is-searching { overflow: hidden; }
     border-color: rgba(29, 29, 31, .18);
     color: #1d1d1f;
 }
+
+/* 账号菜单里的档位标：再小一档 */
+.account-menu-tier {
+    font-size: 7px !important;
+    letter-spacing: .08em !important;
+    padding: 0 4px !important;
+    line-height: 1.4 !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+}
+
+.account-menu-tier.tier-svip {
+    border-width: .5px !important;
+}
