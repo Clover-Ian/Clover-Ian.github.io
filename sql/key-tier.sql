@@ -9,6 +9,9 @@ alter table public.issued_keys
     add constraint issued_keys_tier_check
     check (tier in ('vip', 'svip', 'iysvip'));
 
+-- 旧的五参数版本要先删，否则会变成两个重载
+drop function if exists public.register_key(text, text, text[], integer, text);
+
 create or replace function public.register_key(
     p_passcode text,
     p_key text,
@@ -45,7 +48,9 @@ $$;
 
 grant execute on function public.register_key(text, text, text[], int, text, text) to anon, authenticated;
 
--- 给前端读的等级
+-- 给前端读的等级（返回列变了，必须先删）
+drop function if exists public.my_key_meta();
+
 create or replace function public.my_key_meta()
 returns table (
     license_key text,
@@ -69,7 +74,9 @@ $$;
 
 grant execute on function public.my_key_meta() to authenticated;
 
--- 后台列表也带等级
+-- 后台列表也带等级（返回列变了，必须先删）
+drop function if exists public.admin_issued_keys(text);
+
 create or replace function public.admin_issued_keys(p_passcode text)
 returns table (
     license_key text,
