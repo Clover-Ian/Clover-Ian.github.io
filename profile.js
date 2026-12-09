@@ -896,7 +896,7 @@
 
     paintAccountPro();
 
-    rows.forEach((row) => {
+    rows.filter((row) => !row.revoked && !row.removedAt).forEach((row) => {
       const line = document.createElement('div');
       line.className = 'ai-key-row';
 

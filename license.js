@@ -155,6 +155,7 @@
       const { data, error } = await c
         .from('site_license_activations')
         .select('*')
+        .is('removed_at', null)
         .order('activated_at', { ascending: false });
 
       if (error) {
