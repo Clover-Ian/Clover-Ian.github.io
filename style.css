@@ -8160,3 +8160,15 @@ html.is-searching { overflow: hidden; }
     border-color: rgba(29, 29, 31, .18);
     color: #1d1d1f;
 }
+
+/* 栏目换行后，两行之间留足空间，避免和搜索/账号区重叠 */
+@media (max-width: 1320px) {
+    .site-header .nav-links {
+        row-gap: 12px;
+        padding-bottom: 8px;
+    }
+
+    .site-header .nav-links .nav-main {
+        margin-bottom: 2px;
+    }
+}
