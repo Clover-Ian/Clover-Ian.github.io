@@ -8079,7 +8079,7 @@ html.is-searching { overflow: hidden; }
 
 
 /* 账号胶囊本身也按档位换色 */
-.navigation .nav-links .account-nav-user.is-pro {
+.navigation .nav-links .account-nav-user.is-pro.tier-vip {
     border: 1px solid rgba(198, 162, 101, .45) !important;
     background: linear-gradient(180deg, #fffefb 0%, #fbf3e2 55%, #f4e8cd 100%) !important;
     color: #4a3612 !important;
@@ -8090,11 +8090,11 @@ html.is-searching { overflow: hidden; }
         0 6px 16px rgba(120, 86, 24, .07) !important;
 }
 
-.navigation .nav-links .account-nav-user.is-pro .avatar {
+.navigation .nav-links .account-nav-user.is-pro.tier-vip .avatar {
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .85), 0 0 0 1px rgba(198, 162, 101, .55) !important;
 }
 
-.navigation .nav-links .account-nav-user.is-pro .account-nav-name {
+.navigation .nav-links .account-nav-user.is-pro.tier-vip .account-nav-name {
     color: #4a3410 !important;
 }
 

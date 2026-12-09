@@ -255,8 +255,9 @@
       const confirmedPro = state?.definitive === true && hasActive;
       const confirmedNotPro = state?.definitive === true && !hasActive;
       const pro = confirmedPro || (!confirmedNotPro && (cachedPro || hasActive || state?.pro === true));
-      const tierName = pro ? (window.IYS?.license?.tier?.() || 'vip') : null;
+      const tierName = pro ? window.IYS?.license?.tier?.() : null;
       pill.classList.toggle('is-pro', pro);
+      pill.classList.toggle('tier-vip', tierName === 'vip');
       pill.classList.toggle('tier-svip', tierName === 'svip');
       pill.classList.toggle('tier-iysvip', tierName === 'iysvip');
       proBadge.hidden = true;   // 颜色已经代表档位，不再单独显示角标

@@ -240,7 +240,7 @@
     loadAll,
     state: () => readState(),
     isPro: () => Boolean(readState()?.pro),
-    tier: () => readState()?.tier ?? (readState()?.pro ? 'vip' : null),
+    tier: () => readState()?.tier ?? null,
     status: () => readState()?.status ?? (readKey() ? 'checking' : 'missing'),
     async setKey(value) {
       const key = String(value || '').trim().toUpperCase();
