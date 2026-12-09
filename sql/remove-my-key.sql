@@ -1,4 +1,4 @@
--- 用户移除自己的会员 key：用 security definer 函数，绕过 RLS 的策略差异
+-- 用户移除自己的 key：移除即作废，不能被任何人再次激活
 create or replace function public.remove_my_site_key(p_key text)
 returns boolean
 language plpgsql
@@ -9,21 +9,32 @@ declare
     canonical text := upper(trim(coalesce(p_key, '')));
     did       int := 0;
 begin
-    if auth.uid() is null then
+    if auth.uid() is null or canonical = '' then
         return false;
     end if;
-    if canonical = '' then
+
+    -- 必须是自己的 key 才允许作废
+    if not exists (
+        select 1 from public.site_license_activations s
+         where upper(s.license_key) = canonical and s.user_id = auth.uid()
+    ) then
         return false;
     end if;
 
     delete from public.site_license_activations
-     where upper(license_key) = canonical
-       and user_id = auth.uid();
+     where upper(license_key) = canonical and user_id = auth.uid();
     get diagnostics did = row_count;
 
     delete from public.user_site_license
-     where upper(license_key) = canonical
-       and user_id = auth.uid();
+     where upper(license_key) = canonical and user_id = auth.uid();
+
+    delete from public.license_activations
+     where upper(license_key) = canonical and user_id = auth.uid();
+
+    -- 永久作废
+    update public.issued_keys
+       set revoked = true
+     where upper(license_key) = canonical;
 
     return did > 0;
 end;
@@ -31,7 +42,7 @@ $$;
 
 grant execute on function public.remove_my_site_key(text) to authenticated;
 
--- 删除后重排剩余 key
+-- 删除后把后面排队的 key 往前顶
 create or replace function public.resync_site_queue()
 returns void
 language plpgsql

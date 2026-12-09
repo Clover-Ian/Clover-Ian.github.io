@@ -313,8 +313,15 @@
       }, 600);
     }
 
-    // license 验证完成时刷新角标；再轮询几次兜底
+    // license 验证完成时刷新；再轮询几次，保证颜色最终一定跟上
     window.addEventListener('iys:license', paintPro);
+
+    let tries = 0;
+    const poll = setInterval(() => {
+      tries += 1;
+      paintPro();
+      if (window.IYS?.license?.state()?.definitive === true || tries >= 12) clearInterval(poll);
+    }, 700);
     let tries = 0;
     const poll = setInterval(() => {
       tries += 1;
