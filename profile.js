@@ -970,34 +970,24 @@
           licenseState.textContent = 'Updating…';
         }
 
-        client()
-          .from('site_license_activations')
-          .delete()
-          .eq('license_key', row.key)
-          .select('license_key')
-          .then(({ data, error }) => {
-            if (error) throw error;
-            if (!Array.isArray(data) || data.length === 0) {
-              throw new Error('the server did not allow it');
-            }
-            return client().rpc('resync_site_queue');
-          })
-          .then(() => window.IYS.license.loadAll())
-          .then(() => {
-            paintLicense();
+        (async () => {
+          const { data, error } = await client().rpc('remove_my_site_key', { p_key: row.key });
+          if (error) throw error;
+          if (data !== true) throw new Error('the server did not allow it');
 
-            // 全部移除后，页面上的 VIP/SVIP/IYSVIP 颜色要立刻消失
-            if (!window.IYS?.license?.isPro()) {
-              try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
-              // 本机还留着已被删除的 key，会让导航继续按 VIP 上色
-              window.IYS?.license?.setKey?.('').catch(() => {});
-              window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
-            }
-          })
-          .catch((error) => {
-            status('license', `Could not remove the key: ${error.message || error}`, false);
-            window.IYS.license.loadAll().then(() => paintLicense());
-          });
+          await client().rpc('resync_site_queue');
+          await window.IYS.license.loadAll();
+          paintLicense();
+
+          if (!window.IYS?.license?.isPro()) {
+            try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
+            window.IYS?.license?.setKey?.('').catch(() => {});
+            window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
+          }
+        })().catch((error) => {
+          status('license', `Could not remove the key: ${error.message || error}`, false);
+          window.IYS.license.loadAll().then(() => paintLicense());
+        });
       });
 
       actions.append(copy, remove);
