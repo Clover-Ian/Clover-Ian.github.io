@@ -145,10 +145,19 @@
     provisional.append(cachedLabel);
 
     if (cachedPro) {
+      let cachedTier = 'vip';
+      try {
+        const raw = JSON.parse(localStorage.getItem('iys.account.pro') || 'null');
+        cachedTier = raw?.tier || 'vip';
+      } catch { /* 忽略 */ }
+
       provisional.classList.add('is-pro');
+      provisional.classList.toggle('tier-svip', cachedTier === 'svip');
+      provisional.classList.toggle('tier-iysvip', cachedTier === 'iysvip');
+
       const cachedProBadge = document.createElement('span');
       cachedProBadge.className = 'account-nav-pro';
-      cachedProBadge.textContent = 'PRO';
+      cachedProBadge.textContent = cachedTier === 'iysvip' ? 'IYSVIP' : cachedTier === 'svip' ? 'SVIP' : 'VIP';
       provisional.append(cachedProBadge);
     }
 
