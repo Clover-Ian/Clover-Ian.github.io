@@ -160,9 +160,14 @@
 
       // 备注 / 订单号：只有服务端知道，能拿到就附在行上
       const notes = new Map();
+      const tiers = new Map();
       try {
         const { data: meta } = await c.rpc('my_key_meta');
-        (meta || []).forEach((item) => notes.set(String(item.license_key).toUpperCase(), item.note || ''));
+        (meta || []).forEach((item) => {
+          const key = String(item.license_key).toUpperCase();
+          notes.set(key, item.note || '');
+          tiers.set(key, String(item.tier || 'vip').toLowerCase());
+        });
       } catch { /* 没这个函数就跳过 */ }
 
       const now = Date.now();
@@ -196,6 +201,7 @@
           key: row.license_key,
           note,
           order,
+          tier: tiers.get(String(row.license_key).toUpperCase()) || 'vip',
           starts_at: row.starts_at,
           activated_at: row.activated_at,
           expires_at: row.expires_at,
@@ -208,6 +214,10 @@
       });
 
       const activeRows = rows.filter((row) => row.active);
+      const rank = { vip: 1, svip: 2, iysvip: 3 };
+      const topTier = activeRows.reduce((best, row) => (
+        (rank[row.tier] || 0) > (rank[best] || 0) ? row.tier : best
+      ), 'vip');
       const best = activeRows.sort((a, b) => {
         const av = a.expires_at ? new Date(a.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
         const bv = b.expires_at ? new Date(b.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
@@ -217,6 +227,7 @@
       writeState({
         pro: activeRows.length > 0,
         definitive: rows.length > 0,
+        tier: activeRows.length ? topTier : null,
         status: activeRows.length ? 'active' : (rows.length ? 'expired' : 'missing'),
         key: best?.key ?? null,
         expires_at: best?.expires_at ?? null,
@@ -239,6 +250,7 @@
     loadAll,
     state: () => readState(),
     isPro: () => Boolean(readState()?.pro),
+    tier: () => readState()?.tier ?? (readState()?.pro ? 'vip' : null),
     status: () => readState()?.status ?? (readKey() ? 'checking' : 'missing'),
     async setKey(value) {
       const key = String(value || '').trim().toUpperCase();

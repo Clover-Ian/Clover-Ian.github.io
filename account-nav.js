@@ -249,13 +249,20 @@
       const confirmedPro = state?.definitive === true && hasActive;
       const confirmedNotPro = state?.definitive === true && !hasActive;
       const pro = confirmedPro || (!confirmedNotPro && (cachedPro || hasActive || state?.pro === true));
+      const tierName = pro ? (window.IYS?.license?.tier?.() || 'vip') : null;
       pill.classList.toggle('is-pro', pro);
+      pill.classList.toggle('tier-svip', tierName === 'svip');
+      pill.classList.toggle('tier-iysvip', tierName === 'iysvip');
       proBadge.hidden = !pro;
+      if (pro) {
+        proBadge.textContent = tierName === 'iysvip' ? 'IYSVIP' : tierName === 'svip' ? 'SVIP' : 'VIP';
+      }
 
       if (pro) {
         try {
           localStorage.setItem('iys.account.pro', JSON.stringify({
             pro: true,
+            tier: tierName,
             exp: state?.expires_at || null,
             at: Date.now(),
           }));
