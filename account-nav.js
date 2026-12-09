@@ -155,10 +155,7 @@
       provisional.classList.toggle('tier-svip', cachedTier === 'svip');
       provisional.classList.toggle('tier-iysvip', cachedTier === 'iysvip');
 
-      const cachedProBadge = document.createElement('span');
-      cachedProBadge.className = 'account-nav-pro';
-      cachedProBadge.textContent = cachedTier === 'iysvip' ? 'IYSVIP' : cachedTier === 'svip' ? 'SVIP' : 'VIP';
-      provisional.append(cachedProBadge);
+      // 首帧也不显示角标，靠胶囊颜色区分
     }
 
     navLinks.append(provisional);
@@ -262,10 +259,7 @@
       pill.classList.toggle('is-pro', pro);
       pill.classList.toggle('tier-svip', tierName === 'svip');
       pill.classList.toggle('tier-iysvip', tierName === 'iysvip');
-      proBadge.hidden = !pro;
-      if (pro) {
-        proBadge.textContent = tierName === 'iysvip' ? 'IYSVIP' : tierName === 'svip' ? 'SVIP' : 'VIP';
-      }
+      proBadge.hidden = true;   // 颜色已经代表档位，不再单独显示角标
 
       if (confirmedNotPro) {
         try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }

@@ -871,8 +871,11 @@
     const badge = document.querySelector('[data-profile-pro]');
     if (!badge) return;
     const pro = Boolean(window.IYS?.license?.isPro());
+    const tier = (window.IYS?.license?.tier?.() || 'vip').toLowerCase();
     badge.hidden = !pro;
-    if (pro) badge.textContent = (window.IYS?.license?.tier?.() || 'vip').toUpperCase();
+    if (pro) badge.textContent = tier.toUpperCase();
+    badge.classList.toggle('tier-svip', tier === 'svip');
+    badge.classList.toggle('tier-iysvip', tier === 'iysvip');
   }
 
   function paintLicense() {

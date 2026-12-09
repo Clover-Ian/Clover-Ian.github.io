@@ -8147,3 +8147,16 @@ html.is-searching { overflow: hidden; }
         display: flex;
     }
 }
+
+/* Settings 名字旁：按档位配色 */
+.profile-pro.tier-svip {
+    background: linear-gradient(150deg, #2b2320 0%, #17110f 60%, #241a15 100%);
+    border-color: rgba(224, 180, 164, .85);
+    color: #f0c9a0;
+}
+
+.profile-pro.tier-iysvip {
+    background: linear-gradient(90deg, #FFE7FF 0%, #DCF1FF 100%);
+    border-color: rgba(29, 29, 31, .18);
+    color: #1d1d1f;
+}
