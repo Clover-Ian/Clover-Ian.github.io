@@ -980,6 +980,8 @@
             // 全部移除后，页面上的 VIP/SVIP/IYSVIP 颜色要立刻消失
             if (!window.IYS?.license?.isPro()) {
               try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
+              // 本机还留着已被删除的 key，会让导航继续按 VIP 上色
+              window.IYS?.license?.setKey?.('').catch(() => {});
               window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
             }
           })
