@@ -974,8 +974,12 @@
           .from('site_license_activations')
           .delete()
           .eq('license_key', row.key)
-          .then(({ error }) => {
+          .select('license_key')
+          .then(({ data, error }) => {
             if (error) throw error;
+            if (!Array.isArray(data) || data.length === 0) {
+              throw new Error('the server did not allow it');
+            }
             return client().rpc('resync_site_queue');
           })
           .then(() => window.IYS.license.loadAll())
