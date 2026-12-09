@@ -963,11 +963,19 @@
         // 先让这一行立刻消失，再在后台删 + 刷新
         remove.disabled = true;
         const wasActive = row.active;
+        const shortKey = maskKey(row.key).slice(0, 12);
         line.remove();
-        status('license', 'Key removed and cancelled.');
 
-        if (wasActive && licenseState) {
-          licenseState.textContent = 'Updating…';
+        if (wasActive && licenseState) licenseState.textContent = '';
+
+        // 删除过程中给对方一个明确的进度提示
+        status('license', '');
+        const busy = document.querySelector('[data-status="license"]');
+        if (busy) {
+          busy.hidden = false;
+          busy.textContent = `Deleting ${shortKey}…`;
+          busy.classList.add('is-busy');
+          busy.classList.remove('is-error');
         }
 
         (async () => {
@@ -979,12 +987,18 @@
           await window.IYS.license.loadAll();
           paintLicense();
 
+          const done = document.querySelector('[data-status="license"]');
+          if (done) done.classList.remove('is-busy');
+          status('license', 'Key removed and cancelled.');
+
           if (!window.IYS?.license?.isPro()) {
             try { localStorage.removeItem('iys.account.pro'); } catch { /* 忽略 */ }
             window.IYS?.license?.setKey?.('').catch(() => {});
             window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
           }
         })().catch((error) => {
+          const failed = document.querySelector('[data-status="license"]');
+          if (failed) failed.classList.remove('is-busy');
           status('license', `Could not remove the key: ${error.message || error}`, false);
           window.IYS.license.loadAll().then(() => paintLicense());
         });

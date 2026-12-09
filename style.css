@@ -8219,3 +8219,13 @@ html.is-searching { overflow: hidden; }
 .account-menu-tier.tier-svip {
     border-width: .5px !important;
 }
+
+/* 删除中的提示框 */
+.profile-status.is-busy {
+    display: inline-block;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fbf8f3;
+    color: #6b5c4a;
+}
