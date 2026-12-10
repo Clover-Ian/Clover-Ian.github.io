@@ -218,7 +218,9 @@
           key: row.license_key,
           note,
           order,
-          tier: tiers.get(String(row.license_key).toUpperCase()) || 'vip',
+          tier: tiers.has(String(row.license_key).toUpperCase())
+            ? tiers.get(String(row.license_key).toUpperCase())
+            : null,
           starts_at: row.starts_at,
           activated_at: row.activated_at,
           expires_at: row.expires_at,
@@ -232,9 +234,10 @@
 
       const activeRows = rows.filter((row) => row.active);
       const rank = { vip: 1, svip: 2, iysvip: 3 };
-      const topTier = activeRows.reduce((best, row) => (
-        (rank[row.tier] || 0) > (rank[best] || 0) ? row.tier : best
-      ), 'vip');
+      const topTier = activeRows.reduce((best, row) => {
+        if (!row.tier) return best;
+        return (rank[row.tier] || 0) > (rank[best] || 0) ? row.tier : best;
+      }, null);
       const best = activeRows.sort((a, b) => {
         const av = a.expires_at ? new Date(a.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
         const bv = b.expires_at ? new Date(b.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
@@ -244,7 +247,7 @@
       writeState({
         pro: activeRows.length > 0,
         definitive: rows.length > 0,
-        tier: activeRows.length ? topTier : null,
+        tier: topTier,
         status: activeRows.length ? 'active' : (rows.length ? 'expired' : 'missing'),
         key: best?.key ?? null,
         expires_at: best?.expires_at ?? null,

@@ -52,8 +52,9 @@
       heading: 'Pick a duration',
       sub: 'One key, all products. Buying again queues it after the current key.',
       plans: [
-        { id: 'iysvip-5m', days: '5 months', price: '15', note: 'About $3 a month' },
-        { id: 'iysvip-3y', days: '3 years', price: '48', note: 'Best value' }
+        { id: 'iysvip-1y', days: '1 year', price: '30', note: '¥216 · about $2.50 a month' },
+        { id: 'iysvip-2y', days: '2 years', price: '48', note: '¥346 · about $2 a month' },
+        { id: 'iysvip-5y', days: '5 years', price: '88', note: '¥634 · best value' }
       ]
     },
     apps: {
@@ -327,7 +328,12 @@
 
   const params = new URLSearchParams(location.search);
   const presetTier = params.get('tier');
-  const legacy = { 'iysvip-5': 'iysvip-5m', 'iysvip-3': 'iysvip-3y' }[params.get('plan') || ''];
+  const legacy = {
+    'iysvip-5': 'iysvip-1y',
+    'iysvip-3': 'iysvip-5y',
+    'iysvip-5m': 'iysvip-1y',
+    'iysvip-3y': 'iysvip-5y'
+  }[params.get('plan') || ''];
 
   const tierKey = legacy ? 'iysvip' : (TIERS[presetTier] ? presetTier : 'vip');
   setTier(tierKey);
