@@ -90,7 +90,8 @@
     iysList = iysList.filter((id) => NICE[id]);
 
     const pro = Boolean(window.IYS?.license?.isPro());
-    const freeModel = iysList.includes('minimax-m4') ? 'minimax-m4' : iysList[0];
+    const preferred = ['minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
+    const freeModel = preferred.find((id) => iysList.includes(id)) || iysList[0];
     const visible = pro ? iysList : [freeModel];
     const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
 
@@ -182,8 +183,10 @@
 
       let data = {};
       try { data = JSON.parse(raw); } catch { data = { raw }; }
-      // 服务端只返回部分模型；以实测可用的完整列表为准
-      iysList = Object.keys(NICE);
+      // 以服务端实际提供的模型为准（其余虽然 key 支持，但函数没接）
+      if (Array.isArray(data?.models) && data.models.length) {
+        iysList = data.models.filter((id) => NICE[id]);
+      }
       if (Array.isArray(data?.keys)) groups = data.keys;
     } catch { /* 用内置列表 */ }
 

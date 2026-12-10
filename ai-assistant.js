@@ -267,10 +267,11 @@
     modelSource.clear();
 
     // 免费用户只能用一个 Qwen 模型；其余模型是 Pro 功能
-    iysList = Object.keys(NICE);
+    iysList = iysList.filter((id) => NICE[id]);
 
     const pro = Boolean(window.IYS?.license?.isPro());
-    const freeModel = iysList.includes('minimax-m4') ? 'minimax-m4' : iysList[0];
+    const preferred = ['minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
+    const freeModel = preferred.find((id) => iysList.includes(id)) || iysList[0];
     const visible = pro ? iysList : [freeModel];
     const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
 
