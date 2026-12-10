@@ -27,19 +27,17 @@
   ].join(' ');
 
   const NICE = {
-    'deepseek-v4.1-flash': 'DeepSeek 4.1 Flash',
-    'glm-5.3-flash': 'GLM 5.3 Flash',
-    'qwen-3.8-flash': 'Qwen 3.8 Flash',
-    'relay-rlx/glm-5.3-flash': 'GLM 5.3 Flash (relay)',
+    'deepseek-v4-flash': 'DeepSeek V4 Flash',
+    'deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
+    'deepseek-v4-pro': 'DeepSeek V4 Pro',
+    'glm-5.2': 'GLM 5.2',
     'glm-5.3': 'GLM 5.3',
-    'GLM-5.4': 'GLM 5.4',
-    'deepseek-v4-pro': 'DeepSeek 4 Pro',
+    'glm-5.3-flash': 'GLM 5.3 Flash',
+    'glm-5.4': 'GLM 5.4',
+    'kimi-k2.8-preview': 'Kimi K2.8',
+    'kimi-k3': 'Kimi K3',
     'kimi-k3.1-pro': 'Kimi K3.1 Pro',
-    'kimi-k3.1-pro-high': 'Kimi K3.1 Pro High',
-    'mimo-v2.6-pro': 'MiMo 2.6 Pro',
-    'grok-composer-2.5-fast': 'Grok Fast',
-    'grok-4.7': 'Grok 4.7',
-    'qwen4_max': 'Qwen4 Max',
+    'minimax-m4': 'MiniMax M4',
   };
 
   const log = document.querySelector('[data-ai-log]');
@@ -89,8 +87,10 @@
     select.innerHTML = '';
     source.clear();
 
+    iysList = iysList.filter((id) => NICE[id]);
+
     const pro = Boolean(window.IYS?.license?.isPro());
-    const freeModel = iysList.includes('qwen-3.8-flash') ? 'qwen-3.8-flash' : iysList[0];
+    const freeModel = iysList.includes('deepseek-v4-flash') ? 'deepseek-v4-flash' : iysList[0];
     const visible = pro ? iysList : [freeModel];
     const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
 
@@ -182,7 +182,10 @@
 
       let data = {};
       try { data = JSON.parse(raw); } catch { data = { raw }; }
-      if (Array.isArray(data?.models) && data.models.length) iysList = data.models;
+      if (Array.isArray(data?.models) && data.models.length) {
+        // 只保留实测可用的模型
+        iysList = data.models.filter((id) => NICE[id]);
+      }
       if (Array.isArray(data?.keys)) groups = data.keys;
     } catch { /* 用内置列表 */ }
 
