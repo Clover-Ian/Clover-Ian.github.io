@@ -253,6 +253,7 @@
 
       // 有些模型在当前 key 的分组里没有可用通道，自动换成默认模型再试一次
       if (!response.ok && /no available channel/i.test(raw)) {
+        const requested = (select.value || '').split('|').pop();
         const fallback = ['deepseek-v4-flash', 'deepseek-v4-pro'].find(
           (name) => name !== (select.value || '').split('|').pop());
         if (fallback) {
@@ -273,7 +274,7 @@
           if (second.ok) {
             raw = await second.text();
             try { data = JSON.parse(raw); } catch { data = { raw }; }
-            line(`（${fallback} 在当前分组不可用，已自动改用 ${fallback}）`);
+            line(`${requested} is not available on this key — switched to ${fallback}.`);
           }
         }
       }
