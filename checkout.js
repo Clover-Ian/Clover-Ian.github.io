@@ -58,7 +58,7 @@
     },
     apps: {
       title: 'Buy App Pro.',
-      lead: 'Standalone upgrades for the macOS apps. Each is a separate one-time key.',
+      lead: 'Standalone upgrade for IYS Archiver. IYM AutoClicker is sold separately, not here.',
       heading: 'Choose an app',
       sub: 'App keys are sold on their own pages.',
       plans: []
@@ -66,8 +66,7 @@
   };
 
   const APP_LINKS = [
-    { label: 'IYS Archiver Pro', note: 'From $1 · 30 days', href: 'IYS Archiver Pro - buy.html' },
-    { label: 'IYM AutoClicker Pro', note: 'Pro features for IYM', href: 'IYM AutoClicker Pro.html' }
+    { label: 'IYS Archiver Pro', note: 'From $1 · 30 days', href: 'IYS Archiver Pro - buy.html' }
   ];
 
   function renderPlans(tierKey) {
