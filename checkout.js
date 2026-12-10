@@ -3,7 +3,7 @@
  * 订单写进 site_orders，你在 IYS Pro 里发号。
  */
 (() => {
-  const plans = Array.from(document.querySelectorAll('[data-plan]'));
+  let plans = Array.from(document.querySelectorAll('[data-plan]'));
   const methods = Array.from(document.querySelectorAll('[data-method]'));
   const payStep = document.querySelector('[data-step="pay"]');
   const payBox = document.querySelector('[data-pay]');
@@ -16,14 +16,128 @@
   const labels = { wechat: 'WeChat', alipay: 'Alipay' };
 
   let plan = null;
-
-  // ?plan=iysvip-5 / iysvip-3 直接进入 IYSVIP 的付款流程
-  const PRESETS = {
-    'iysvip-5': { plan: 'iysvip-5m', price: '15', label: 'IYSVIP · 5 months' },
-    'iysvip-3': { plan: 'iysvip-3y', price: '48', label: 'IYSVIP · 3 years' }
-  };
-  const chosenPreset = PRESETS[new URLSearchParams(location.search).get('plan') || ''] || null;
   let method = '';
+
+  const tiersNode = document.querySelector('[data-tiers]');
+  const titleNode = document.querySelector('[data-checkout-title]');
+  const leadNode = document.querySelector('[data-checkout-lead]');
+  const planHeading = document.querySelector('[data-plan-heading]');
+  const planSub = document.querySelector('[data-plan-sub]');
+  const plansNode = document.querySelector('[data-plans]');
+
+  const TIERS = {
+    vip: {
+      title: 'Buy VIP — the site.',
+      lead: 'VIP covers one product: this site, including IYS AI and every developer tool.',
+      heading: 'Pick a duration',
+      sub: 'Any length works. Buying again queues the new key after the current one.',
+      plans: [
+        { id: 'vip-30', days: '30 days', price: '2', note: 'About $0.07 a day' },
+        { id: 'vip-90', days: '90 days', price: '4', note: 'About $0.04 a day' },
+        { id: 'vip-365', days: '365 days', price: '8', note: 'Under $0.03 a day' }
+      ]
+    },
+    svip: {
+      title: 'Buy SVIP — any two.',
+      lead: 'Two products, one year minimum. Price is each product\'s yearly price minus $2.',
+      heading: 'One year',
+      sub: 'Tell us which two products after paying — the key covers both.',
+      plans: [
+        { id: 'svip-1y', days: '1 year · 2 products', price: '12', note: 'From $12; more products cost more' }
+      ]
+    },
+    iysvip: {
+      title: 'Buy IYSVIP — everything.',
+      lead: 'Every IYS product except IYM AutoClicker, Christmas included.',
+      heading: 'Pick a duration',
+      sub: 'One key, all products. Buying again queues it after the current key.',
+      plans: [
+        { id: 'iysvip-5m', days: '5 months', price: '15', note: 'About $3 a month' },
+        { id: 'iysvip-3y', days: '3 years', price: '48', note: 'Best value' }
+      ]
+    },
+    apps: {
+      title: 'Buy App Pro.',
+      lead: 'Standalone upgrades for the macOS apps. Each is a separate one-time key.',
+      heading: 'Choose an app',
+      sub: 'App keys are sold on their own pages.',
+      plans: []
+    }
+  };
+
+  const APP_LINKS = [
+    { label: 'IYS Archiver Pro', note: 'From $1 · 30 days', href: 'IYS Archiver Pro - buy.html' },
+    { label: 'IYM AutoClicker Pro', note: 'Pro features for IYM', href: 'IYM AutoClicker Pro.html' }
+  ];
+
+  function renderPlans(tierKey) {
+    const tier = TIERS[tierKey];
+    if (!tier || !plansNode) return;
+
+    plansNode.innerHTML = '';
+    plans = [];
+
+    if (tierKey === 'apps') {
+      APP_LINKS.forEach((item) => {
+        const link = document.createElement('a');
+        link.className = 'checkout-plan';
+        link.href = item.href;
+        link.innerHTML = `<span class="checkout-plan-days">${item.label}</span>
+          <span class="checkout-plan-note">${item.note}</span>
+          <span class="checkout-plan-note">Open →</span>`;
+        plansNode.append(link);
+      });
+      return;
+    }
+
+    tier.plans.forEach((item, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'checkout-plan';
+      button.dataset.plan = item.id;
+      button.dataset.price = item.price;
+      button.dataset.label = item.days;
+      button.innerHTML = `<span class="checkout-plan-days">${item.days}</span>
+        <span class="checkout-plan-price">$${item.price}</span>
+        <span class="checkout-plan-note">${item.note}</span>`;
+      button.addEventListener('click', () => {
+        plan = button;
+        paintPlans();
+        paintPay();
+        if (payStep) payStep.hidden = false;
+        if (note) note.hidden = true;
+        payStep?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (index === 0) paintPlans();
+      });
+      plansNode.append(button);
+      plans.push(button);
+    });
+  }
+
+  function setTier(tierKey) {
+    const tier = TIERS[tierKey];
+    if (!tier) return;
+
+    document.querySelectorAll('[data-tier]').forEach((item) => {
+      const on = item.dataset.tier === tierKey;
+      item.classList.toggle('is-selected', on);
+      item.setAttribute('aria-pressed', String(on));
+    });
+
+    if (titleNode) titleNode.textContent = tier.title;
+    if (leadNode) leadNode.textContent = tier.lead;
+    if (planHeading) planHeading.textContent = tier.heading;
+    if (planSub) planSub.textContent = tier.sub;
+
+    plan = null;
+    method = '';
+    paintMethods();
+    if (payStep) payStep.hidden = true;
+    if (payBox) payBox.hidden = true;
+    renderPlans(tierKey);
+    paintPlans();
+    paintPay();
+  }
   // 订单号在本地生成，先给用户看；点「我已付款」才写进数据库
   function makeRef() {
     const alphabet = '0123456789ABCDEF';
@@ -122,17 +236,6 @@
     paintPay();
   }
 
-  plans.forEach((item) => {
-    item.addEventListener('click', () => {
-      plan = item;
-      paintPlans();
-      paintPay();
-      if (payStep) payStep.hidden = false;
-      if (note) note.hidden = true;
-      payStep?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-
   methods.forEach((item) => {
     item.addEventListener('click', () => {
       method = item.dataset.method;
@@ -150,7 +253,7 @@
 
   function orderFileText() {
     const price = plan?.dataset.price || '';
-    const days = plan?.dataset.plan || '';
+    const days = plan?.dataset.label || plan?.dataset.plan || '';
     const lines = [
       'IYS Site Pro — order confirmation',
       '',
@@ -223,13 +326,19 @@
     if (payStep) payStep.hidden = false;
   }
 
-  paintPlans();
-  paintMethods();
+  const params = new URLSearchParams(location.search);
+  const presetTier = params.get('tier');
+  const legacy = { 'iysvip-5': 'iysvip-5m', 'iysvip-3': 'iysvip-3y' }[params.get('plan') || ''];
 
-  if (chosenPreset) {
-    plan = { dataset: { plan: chosenPreset.plan, price: chosenPreset.price } };
-    paintPlans();
-    paintPay();
-    say(`${chosenPreset.label} — $${chosenPreset.price}`);
+  setTier(TIERS[presetTier] ? presetTier : 'vip');
+
+  if (legacy) {
+    setTier('iysvip');
+    const match = Array.from(plansNode?.children || []).find((el) => el.dataset.plan === legacy);
+    if (match) match.click();
   }
+
+  document.querySelectorAll('[data-tier]').forEach((item) => {
+    item.addEventListener('click', () => setTier(item.dataset.tier));
+  });
 })();

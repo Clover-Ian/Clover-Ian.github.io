@@ -8265,3 +8265,44 @@ html.is-searching { overflow: hidden; }
 .nav-links .account-signup-link {
     margin-left: -30px;
 }
+
+/* 结账页：购买类型选择 */
+.checkout-tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.checkout-tier {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+
+.checkout-tier strong {
+    font-size: 15px;
+    letter-spacing: -0.01em;
+}
+
+.checkout-tier span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.checkout-tier:hover {
+    border-color: rgba(0, 122, 255, .45);
+}
+
+.checkout-tier.is-selected {
+    border-color: #007aff;
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, .12);
+}
