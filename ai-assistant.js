@@ -267,7 +267,7 @@
     modelSource.clear();
 
     // 免费用户只能用一个 Qwen 模型；其余模型是 Pro 功能
-    iysList = iysList.filter((id) => NICE[id]);
+    iysList = Object.keys(NICE);
 
     const pro = Boolean(window.IYS?.license?.isPro());
     const freeModel = iysList.includes('minimax-m4') ? 'minimax-m4' : iysList[0];

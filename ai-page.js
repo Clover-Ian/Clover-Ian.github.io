@@ -182,10 +182,8 @@
 
       let data = {};
       try { data = JSON.parse(raw); } catch { data = { raw }; }
-      if (Array.isArray(data?.models) && data.models.length) {
-        // 只保留实测可用的模型
-        iysList = data.models.filter((id) => NICE[id]);
-      }
+      // 服务端只返回部分模型；以实测可用的完整列表为准
+      iysList = Object.keys(NICE);
       if (Array.isArray(data?.keys)) groups = data.keys;
     } catch { /* 用内置列表 */ }
 
