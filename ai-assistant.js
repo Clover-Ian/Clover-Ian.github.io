@@ -270,7 +270,7 @@
     iysList = iysList.filter((id) => NICE[id]);
 
     const pro = Boolean(window.IYS?.license?.isPro());
-    const freeModel = iysList.includes('deepseek-v4-flash') ? 'deepseek-v4-flash' : iysList[0];
+    const freeModel = iysList.includes('minimax-m4') ? 'minimax-m4' : iysList[0];
     const visible = pro ? iysList : [freeModel];
     const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
 
