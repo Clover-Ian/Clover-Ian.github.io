@@ -1030,7 +1030,7 @@
     if (licenseState) {
       licenseState.textContent = pro
         ? `${rows.filter((row) => row.active).length} active key(s) — Pro is on.`
-        : 'No active key — Pro features are locked.';
+        : 'No active key — membership features are locked.';
     }
 
     // 被禁用时，像账号被封一样给一条明显的提示
