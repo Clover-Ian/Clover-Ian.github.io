@@ -330,13 +330,13 @@
   const presetTier = params.get('tier');
   const legacy = { 'iysvip-5': 'iysvip-5m', 'iysvip-3': 'iysvip-3y' }[params.get('plan') || ''];
 
-  setTier(TIERS[presetTier] ? presetTier : 'vip');
+  const tierKey = legacy ? 'iysvip' : (TIERS[presetTier] ? presetTier : 'vip');
+  setTier(tierKey);
 
-  if (legacy) {
-    setTier('iysvip');
-    const match = Array.from(plansNode?.children || []).find((el) => el.dataset.plan === legacy);
-    if (match) match.click();
-  }
+  // ?tier=iysvip&plan=5m → 直接选中 iysvip-5m；旧参数 ?plan=iysvip-5 也兼容
+  const wantedPlan = legacy || `${tierKey}-${params.get('plan') || ''}`;
+  const match = Array.from(plansNode?.children || []).find((el) => el.dataset.plan === wantedPlan);
+  if (match) match.click();
 
   document.querySelectorAll('[data-tier]').forEach((item) => {
     item.addEventListener('click', () => setTier(item.dataset.tier));
