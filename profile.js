@@ -576,11 +576,14 @@
         : '••••';
 
       const model = document.createElement('td');
+      model.className = 'ai-key-model';
       model.textContent = row.model || '—';
+      model.title = row.model || '';
 
       const base = document.createElement('td');
       base.className = 'ai-key-base';
       base.textContent = row.base_url || '—';
+      base.title = row.base_url || '';
 
       const action = document.createElement('td');
       action.className = 'ai-key-actions';

@@ -8238,3 +8238,30 @@ html.is-searching { overflow: hidden; }
     color: var(--blue);
     text-decoration: none;
 }
+
+/* AI 密钥表：固定布局，长 URL / 模型名省略而不是撑破卡片 */
+.ai-key-table {
+    table-layout: fixed;
+    width: 100%;
+    max-width: 100%;
+}
+
+.ai-key-table th:nth-child(1) { width: 20%; }
+.ai-key-table th:nth-child(2) { width: 16%; }
+.ai-key-table th:nth-child(3) { width: 22%; }
+.ai-key-table th:nth-child(4) { width: 30%; }
+.ai-key-table th:nth-child(5) { width: 12%; }
+
+.ai-key-table .ai-key-base,
+.ai-key-table .ai-key-model {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 登录 / 注册按钮靠紧一点 */
+.nav-links .account-signup-link {
+    margin-left: -30px;
+}

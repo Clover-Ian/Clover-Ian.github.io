@@ -256,7 +256,10 @@
       if (!reply) {
         const detail = data?.error?.message || data?.error || data?.raw || '';
         const status = response.status;
-        line(detail
+        const timedOut = status >= 500 && /timeout/i.test(String(detail));
+        line(timedOut
+          ? `This model timed out (HTTP ${status}). Try another model or send again — long answers on slow relays hit the server timeout.`
+          : detail
           ? `HTTP ${status}: ${String(detail).slice(0, 240)}`
           : `HTTP ${status}: the model returned an empty reply.`);
         return;
