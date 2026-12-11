@@ -86,7 +86,16 @@
 
     $('[data-public-name]').textContent = data.username;
     $('[data-public-handle]').textContent = '@' + data.username;
-    $('[data-public-pro]').hidden = !data.pro;
+    const proBadge = $('[data-public-pro]');
+    if (proBadge) {
+      proBadge.hidden = !data.pro;
+      proBadge.className = 'profile-pro';
+      if (data.pro) {
+        const tier = String(data.tier || 'vip').toLowerCase();
+        proBadge.textContent = tier.toUpperCase();
+        proBadge.classList.add(`tier-${tier}`);
+      }
+    }
 
     const avatar = $('[data-public-avatar]');
     if (data.avatar) {
