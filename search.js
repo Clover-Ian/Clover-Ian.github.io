@@ -142,7 +142,9 @@
           <a class="search-row" href="IYS User Profile.html?u=${encodeURIComponent(row.username)}">
             <span class="search-avatar">${esc((row.username || '?').slice(0, 1).toUpperCase())}</span>
             <span class="search-name">${esc(row.username)}</span>
-            ${row.is_pro ? '<span class="hb-board-pro">PRO</span>' : ''}
+            ${row.tier
+              ? `<span class="hb-board-pro tier-${esc(row.tier)}">${esc(String(row.tier).toUpperCase())}</span>`
+              : ''}
           </a>`).join('')
       : '';
 

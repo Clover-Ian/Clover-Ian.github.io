@@ -8306,3 +8306,16 @@ html.is-searching { overflow: hidden; }
     border-color: #007aff;
     box-shadow: 0 0 0 3px rgba(0, 122, 255, .12);
 }
+
+/* 搜索结果里的会员标 */
+.hb-board-pro.tier-vip {
+    background: linear-gradient(150deg, #fffaf0, #f4e6c6 60%, #e9d3a3);
+    border-color: rgba(198, 162, 101, .7);
+    color: #6a4c1c;
+}
+
+.hb-board-pro.tier-iysvip {
+    background: linear-gradient(90deg, #FFE7FF, #DCF1FF);
+    border-color: rgba(29, 29, 31, .18);
+    color: #1d1d1f;
+}
