@@ -8319,3 +8319,8 @@ html.is-searching { overflow: hidden; }
     border-color: rgba(29, 29, 31, .18);
     color: #1d1d1f;
 }
+
+/* 公开资料页只有一个面板，铺满整行 */
+#publicPanel {
+    grid-column: 1 / -1;
+}
