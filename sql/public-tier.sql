@@ -38,6 +38,7 @@ begin
     );
 
     select case
+               when count(*) = 0 then null
                when bool_or(coalesce(k.tier, 'vip') = 'iysvip') then 'iysvip'
                when bool_or(coalesce(k.tier, 'vip') = 'svip') then 'svip'
                else 'vip'

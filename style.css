@@ -8324,3 +8324,34 @@ html.is-searching { overflow: hidden; }
 #publicPanel {
     grid-column: 1 / -1;
 }
+
+/* Christmas 深色导航：会员胶囊也要能看出档位 */
+.tree-nav .account-nav-user.is-pro.tier-vip {
+    background: linear-gradient(180deg, #fffefb, #f4e8cd) !important;
+    border: 1px solid rgba(198, 162, 101, .6) !important;
+    color: #4a3612 !important;
+}
+
+.tree-nav .account-nav-user.is-pro.tier-vip .account-nav-name {
+    color: #4a3612 !important;
+}
+
+.tree-nav .account-nav-user.is-pro.tier-svip {
+    background: linear-gradient(180deg, #2b2320, #17110f) !important;
+    border: 1px solid rgba(224, 180, 164, .7) !important;
+    color: #f0c9a0 !important;
+}
+
+.tree-nav .account-nav-user.is-pro.tier-svip .account-nav-name {
+    color: #f0c9a0 !important;
+}
+
+.tree-nav .account-nav-user.is-pro.tier-iysvip {
+    background: linear-gradient(90deg, #FFE7FF, #DCF1FF) !important;
+    border: 1px solid rgba(29, 29, 31, .2) !important;
+    color: #1d1d1f !important;
+}
+
+.tree-nav .account-nav-user.is-pro.tier-iysvip .account-nav-name {
+    color: #1d1d1f !important;
+}
