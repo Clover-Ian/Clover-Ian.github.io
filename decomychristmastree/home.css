@@ -460,3 +460,23 @@ body.is-gated #snow {
     font-size: 11px;
     color: rgba(255, 246, 230, .55);
 }
+
+/* 账号胶囊：与主站一致的尺寸与留白 */
+.tree-nav .account-nav-user {
+    gap: 10px;
+    max-width: 190px;
+    padding: 6px 18px 6px 6px;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+.tree-nav .account-nav-user img,
+.tree-nav .account-nav-user > span:first-child:not(.account-nav-name) {
+    width: 30px;
+    height: 30px;
+}
+
+.tree-nav .account-nav-name {
+    font-size: 14px;
+    letter-spacing: -0.01em;
+}
