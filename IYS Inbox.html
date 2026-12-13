@@ -34,6 +34,12 @@
             min-height: 0;
             max-height: none;
             overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        body.inbox-page .inbox-thread::-webkit-scrollbar {
+            width: 0;
+            height: 0;
         }
         body.inbox-page .inbox-form {
             flex: 0 0 auto;
@@ -44,7 +50,7 @@
         }
     </style>
 
-    <script src="version-check.js?v=20261212.1700"></script>
+    <script src="version-check.js?v=20261213.0937"></script>
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261212a" defer></script>
