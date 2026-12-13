@@ -8400,3 +8400,44 @@ html.is-searching { overflow: hidden; }
 .pro-plan.is-disabled .pro-plan-cta {
     color: var(--muted);
 }
+
+/* 低调的推荐广告 */
+.soft-ad {
+    margin: 8px auto 44px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.soft-ad p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+}
+
+.soft-ad-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(0 0 0 / 32%);
+}
+
+.soft-ad-link {
+    color: rgb(0 0 0 / 55%);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgb(0 0 0 / 18%);
+}
+
+.soft-ad-link:hover {
+    color: var(--ink);
+}
+
+.soft-ad-copy {
+    color: rgb(0 0 0 / 38%);
+}
