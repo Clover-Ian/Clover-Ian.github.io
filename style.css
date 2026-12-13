@@ -8368,3 +8368,23 @@ html.is-searching { overflow: hidden; }
         transform: none;
     }
 }
+
+/* 导航居中：以 header 行为定位基准，Firefox / Edge 也一致 */
+.site-header .navigation {
+    position: relative;
+}
+
+.site-header .navigation .nav-main {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static;
+        top: auto;
+        transform: none;
+    }
+}
