@@ -5613,8 +5613,8 @@ body.theme-dark .tool-field input[type="number"] {
 }
 
 .ai-key-table .ai-key-actions {
-    display: flex;
-    justify-content: flex-end;
+    text-align: right;
+    white-space: nowrap;
 }
 
 .ai-key-table [data-license-remaining] {
@@ -8254,7 +8254,6 @@ html.is-searching { overflow: hidden; }
 
 .ai-key-table .ai-key-base,
 .ai-key-table .ai-key-model {
-    display: block;
     max-width: 100%;
     white-space: nowrap;
     overflow: hidden;
