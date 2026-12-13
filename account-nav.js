@@ -252,8 +252,11 @@
       const state = window.IYS?.license?.state();
       const hasActive = window.IYS?.license?.isPro() && (window.IYS?.license?.key?.() || hasActiveRow);
 
+      // 状态可能来自上一个登录的账号；uid 不一致就不用它
+      const sameAccount = !state?.uid || !user?.id || state.uid === user.id;
+
       // 只有服务端确认过的状态才给胶囊上色，避免"先闪 VIP 再变蓝"
-      const confirmed = state?.definitive === true;
+      const confirmed = sameAccount && state?.definitive === true;
       const pro = confirmed && hasActive;
       const confirmedNotPro = confirmed && !hasActive;
       const tierName = pro ? window.IYS?.license?.tier?.() : null;

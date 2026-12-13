@@ -129,6 +129,7 @@
 
       const tier = typeof data === 'string' && data ? data : null;
       writeState({
+        uid: session?.user?.id ?? null,
         pro: Boolean(tier),
         tier,
         definitive: true,
@@ -183,7 +184,7 @@
         (meta || []).forEach((item) => {
           const key = String(item.license_key).toUpperCase();
           notes.set(key, item.note || '');
-          tiers.set(key, String(item.tier || 'vip').toLowerCase());
+          if (item.tier) tiers.set(key, String(item.tier).toLowerCase());
         });
       } catch { /* 没这个函数就跳过 */ }
 
@@ -245,6 +246,7 @@
       })[0] || null;
 
       writeState({
+        uid: (await c.auth.getSession())?.data?.session?.user?.id ?? null,
         pro: activeRows.length > 0,
         definitive: rows.length > 0,
         tier: topTier,

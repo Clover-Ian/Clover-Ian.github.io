@@ -8355,3 +8355,16 @@ html.is-searching { overflow: hidden; }
 .tree-nav .account-nav-user.is-pro.tier-iysvip .account-nav-name {
     color: #1d1d1f !important;
 }
+
+/* Firefox：绝对定位的导航没有 top，会顶到行首 */
+.navigation .nav-main {
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+@media (max-width: 1080px) {
+    .navigation .nav-main {
+        top: auto;
+        transform: none;
+    }
+}

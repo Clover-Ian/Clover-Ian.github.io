@@ -874,7 +874,8 @@
     const badge = document.querySelector('[data-profile-pro]');
     if (!badge) return;
     const state = window.IYS?.license?.state();
-    const confirmed = state?.definitive === true;
+    const sameAccount = !state?.uid || !user?.id || state.uid === user.id;
+    const confirmed = sameAccount && state?.definitive === true;
     const pro = confirmed && Boolean(window.IYS?.license?.isPro());
     const tier = pro ? (window.IYS?.license?.tier?.() || '').toLowerCase() : '';
     badge.hidden = !pro;
