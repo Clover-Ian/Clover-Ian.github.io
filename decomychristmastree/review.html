@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+/* 首帧就固定导航位置，避免样式表加载前的闪动 */
+.site-header .navigation { position: relative; }
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main { position: static; top: auto; transform: none; }
+}
+</style>
+    
     <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../favicon-192.png">
     <link rel="icon" href="../favicon.ico">
@@ -13,7 +24,7 @@
 <link rel="stylesheet" href="ai-fab.css?v=1">
 <link rel="stylesheet" href="home.css?v=20261212a">
 <link rel="stylesheet" href="page.css?v=20">
-<script src="../version-check.js?v=20261213.0940"></script>
+<script src="../version-check.js?v=20261213.0944"></script>
     <script src="../supabase.js?v=20261116d" defer></script>
     <script src="../supabase-config.js?v=20261116d" defer></script>
 <script src="../account-nav.js?v=20261213a" defer></script>

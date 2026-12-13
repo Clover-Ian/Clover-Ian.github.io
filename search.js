@@ -174,7 +174,13 @@
   // 导航栏放大镜（邮箱左边）
   function mountButton() {
     const navLinks = document.querySelector('.site-header .nav-links');
-    if (!navLinks || document.querySelector('.nav-search')) return;
+    const existing = document.querySelector('.nav-search');
+    if (existing) {
+      existing.addEventListener('click', open);
+      return;
+    }
+
+    if (!navLinks) return;
 
     const button = document.createElement('button');
     button.type = 'button';
