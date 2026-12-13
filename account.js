@@ -430,14 +430,21 @@
         }
       };
 
-      // 正常情况：稍等一下，让会话写进本地存储
-      window.setTimeout(() => go(false), 250);
-      // 兜底 1：有些浏览器会吞掉第一次跳转，1.5 秒后强制替换
-      window.setTimeout(() => go(true), 1500);
-      // 兜底 2：还在原页面就直接刷新（会话已存在，刷新后会进入登录态）
+      // 立即跳转：延迟跳转在后台标签页里会被浏览器节流
+      go(true);
+      window.setTimeout(() => go(true), 400);
+      window.setTimeout(() => go(false), 1200);
+
+      // 兜底：仍在登录页就回首页 / 刷新（会话已写入，刷新后即为登录态）
+      window.setTimeout(() => {
+        if (!stillHere()) return;
+        try { window.location.href = new URL('index.html', window.location.href).href; }
+        catch { window.location.href = 'index.html'; }
+      }, 2500);
+
       window.setTimeout(() => {
         if (stillHere()) window.location.reload();
-      }, 4000);
+      }, 5000);
     } catch (error) {
       showMessage(messageForError(error));
       setBusy(false);
