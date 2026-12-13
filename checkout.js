@@ -262,7 +262,7 @@
     const price = plan?.dataset.price || '';
     const days = plan?.dataset.label || plan?.dataset.plan || '';
     const lines = [
-      'IYS Site Pro — order confirmation',
+      'IYS Membership — order confirmation',
       '',
       `Order number: ${reference}`,
       `Plan: ${days} days`,
@@ -274,7 +274,7 @@
       'and to request a refund. It cannot be recovered for you.',
       '',
       'Next step: send the amount with the order number in the transfer note.',
-      'Your key appears in Settings → Pro once the payment is checked.',
+      'Your key appears in Settings → Membership once the payment is checked.',
       '',
       'Questions: iys-ian@outlook.com',
     ];
@@ -321,7 +321,7 @@
     const ok = await submitOrder();
     if (!ok) { confirm.disabled = false; return; }
 
-    say(`Order ${reference} received. Once the payment is checked your key appears in Settings → Pro — usually within 7 working days.`);
+    say(`Order ${reference} received. Once the payment is checked your key appears in Settings → Membership — usually within 7 working days.`);
     openSaveSheet();
   });
 
