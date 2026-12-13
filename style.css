@@ -520,7 +520,7 @@ h3 {
 }
 
 .studio-card {
-    background: #f1f3f8;
+    background: var(--surface);
 }
 
 .studio-page-icon {
