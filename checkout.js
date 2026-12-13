@@ -118,6 +118,13 @@
     const tier = TIERS[tierKey];
     if (!tier) return;
 
+    const target = document.querySelector(`[data-tier="${tierKey}"]`);
+    if (target?.disabled) {
+      say('SVIP and IYSVIP are not open yet — VIP is available now.');
+      setTier('vip');
+      return;
+    }
+
     document.querySelectorAll('[data-tier]').forEach((item) => {
       const on = item.dataset.tier === tierKey;
       item.classList.toggle('is-selected', on);

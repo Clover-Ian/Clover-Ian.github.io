@@ -8388,3 +8388,16 @@ html.is-searching { overflow: hidden; }
         transform: none;
     }
 }
+
+/* 暂未开放的购买选项 */
+.pro-plan.is-disabled,
+.checkout-tier.is-disabled {
+    opacity: .55;
+    filter: grayscale(1);
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pro-plan.is-disabled .pro-plan-cta {
+    color: var(--muted);
+}
