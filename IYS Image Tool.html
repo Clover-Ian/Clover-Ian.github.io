@@ -3,12 +3,29 @@
 <head>
     <style>
 /* 首帧就固定导航位置，避免样式表加载前的闪动 */
-.site-header .navigation { position: relative; }
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
 .site-header .navigation .nav-main {
     position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
 }
 @media (max-width: 1080px) {
-    .site-header .navigation .nav-main { position: static; top: auto; transform: none; }
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
 }
 </style>
     
