@@ -8510,3 +8510,53 @@ html.is-searching { overflow: hidden; }
     background: #0a7cff;
     color: #fff;
 }
+
+/* MASS 推荐：比之前更明显，但仍不抢正文 */
+.soft-ad-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(180deg, #fff, #f7f6f3);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.soft-ad-card:hover {
+    border-color: rgb(0 122 255 / 35%);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 6%);
+    transform: translateY(-1px);
+}
+
+.soft-ad-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    flex: none;
+}
+
+.soft-ad-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.soft-ad-text .soft-ad-label {
+    color: var(--muted);
+}
+
+.soft-ad-text strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.soft-ad-arrow {
+    margin-left: auto;
+    color: var(--muted);
+    flex: none;
+}
