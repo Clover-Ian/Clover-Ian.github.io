@@ -6,7 +6,7 @@ language plpgsql
 volatile
 as $$
 declare
-    alphabet text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    alphabet text := '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
     out_key  text := 'IYS';
     i        int;
     j        int;

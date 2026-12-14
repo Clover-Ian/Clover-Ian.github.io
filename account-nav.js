@@ -72,6 +72,19 @@
     navLinks.prepend(main);
   }
 
+  // 兜底：旧版本/缓存可能把搜索按钮塞进了栏目组，挪回右侧
+  {
+    const main = navLinks.querySelector('.nav-main');
+    const search = navLinks.querySelector('.nav-search');
+    if (main && search && main.contains(search)) {
+      const anchor = navLinks.querySelector('.nav-inbox')
+        || signInLink
+        || navLinks.querySelector('.account-menu-container');
+      if (anchor) anchor.before(search);
+      else navLinks.append(search);
+    }
+  }
+
   // 登录/注册后回到当前页
   (() => {
     const here = location.pathname.split('/').pop() + location.search;
