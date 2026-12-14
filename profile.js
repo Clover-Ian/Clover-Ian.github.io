@@ -515,6 +515,61 @@
     });
   }
 
+  let keyAccess = false;
+
+  /// 输入账户密码，验证通过后本次会话可以复制完整 key
+  function askPassword() {
+    return new Promise((resolve) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'confirm-dialog key-dialog';
+      dialog.innerHTML = `
+        <form method="dialog" class="key-dialog-form">
+          <h3>Confirm your password</h3>
+          <p>Your membership key is stored on your account. Enter your password to copy it for use in an app.</p>
+          <input type="password" name="pw" autocomplete="current-password" placeholder="Account password" required>
+          <div class="key-dialog-actions">
+            <button type="button" value="cancel" data-key-cancel>Cancel</button>
+            <button type="submit" value="ok" class="primary">Confirm</button>
+          </div>
+        </form>`;
+      document.body.append(dialog);
+      const input = dialog.querySelector('input');
+      const finish = (value) => {
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      };
+      dialog.querySelector('[data-key-cancel]').addEventListener('click', () => finish(null));
+      dialog.addEventListener('cancel', (event) => { event.preventDefault(); finish(null); });
+      dialog.querySelector('form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const value = input.value;
+        finish(value ? value : null);
+      });
+      dialog.showModal();
+      setTimeout(() => input.focus(), 50);
+    });
+  }
+
+  async function ensureKeyAccess() {
+    if (keyAccess) return true;
+    const password = await askPassword();
+    if (!password) return false;
+
+    const c = client();
+    const email = user?.email || (await c.auth.getUser()).data?.user?.email;
+    if (!email) return false;
+
+    const { error } = await c.auth.signInWithPassword({ email, password });
+    if (error) {
+      status('license', 'Incorrect password.', false);
+      return false;
+    }
+
+    keyAccess = true;
+    return true;
+  }
+
   const aiEmpty = document.querySelector('[data-ai-empty]');
   const aiList = document.querySelector('[data-ai-list]');
   const aiRows = document.querySelector('[data-ai-rows]');
@@ -950,6 +1005,7 @@
       copy.className = 'ai-key-copy';
       copy.textContent = 'Copy';
       copy.addEventListener('click', async () => {
+        if (!(await ensureKeyAccess())) return;
         try {
           await navigator.clipboard.writeText(row.key);
           copy.textContent = 'Copied';
