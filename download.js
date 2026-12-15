@@ -235,6 +235,13 @@
     syncMainButton();
   }
 
+  /// GitHub API 被限流时的兜底：直接指向最新 release 里的已知文件名
+  const KNOWN_ASSET = {
+    'Clover-Ian/IYS-IYM-AutoClicker': 'IYM-AutoClicker_macOS_Universal.dmg',
+    'Clover-Ian/IYS-PDF': 'IYS-PDF_v0.1_macOS_Arm64.dmg',
+    'Clover-Ian/IYS-Archiver': 'IYS-Archiver_v0.2_macOS_Arm64.dmg',
+  };
+
   document.querySelectorAll('[data-download]').forEach(async (host) => {
     const app = host.dataset.download;
     const repo = host.dataset.github;
@@ -246,6 +253,18 @@
     } catch (error) {
       console.warn('[download] 读取版本失败：', error);
       const repo = host.dataset.github;
+
+      // API 限流（403）时仍给出可用的下载按钮
+      if (repo && KNOWN_ASSET[repo]) {
+        build(host, app, [{
+          file: KNOWN_ASSET[repo],
+          tag: 'latest',
+          size: 0,
+          github: `https://github.com/${repo}/releases/latest/download/${KNOWN_ASSET[repo]}`,
+        }], repo);
+        return;
+      }
+
       host.innerHTML = '';
       if (repo) {
         const fallback = document.createElement('a');
