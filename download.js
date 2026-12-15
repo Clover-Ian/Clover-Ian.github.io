@@ -239,7 +239,7 @@
   const KNOWN_ASSET = {
     'Clover-Ian/IYS-IYM-AutoClicker': { tag: 'v1.17', file: 'IYM-AutoClicker_v1.17_macOS_Universal.dmg' },
     'Clover-Ian/IYS-PDF': { tag: 'v1.0', file: 'IYS-PDF_v1.0_macOS_Arm64.dmg' },
-    'Clover-Ian/IYS-Archiver': { tag: 'v0.1', file: 'IYS-Archiver_v0.1_macOS_Arm64.dmg' },
+    'Clover-Ian/IYS-Archiver': { tag: 'v0.2', file: 'IYS-Archiver_v0.2_macOS_Arm64.dmg' },
   };
 
   document.querySelectorAll('[data-download]').forEach(async (host) => {
