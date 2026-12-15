@@ -235,11 +235,11 @@
     syncMainButton();
   }
 
-  /// GitHub API 被限流时的兜底：直接指向最新 release 里的已知文件名
+  /// GitHub API 被限流时的兜底：使用真实版本号和真实文件名，不再显示 "latest"
   const KNOWN_ASSET = {
-    'Clover-Ian/IYS-IYM-AutoClicker': 'IYM-AutoClicker_macOS_Universal.dmg',
-    'Clover-Ian/IYS-PDF': 'IYS-PDF_v0.1_macOS_Arm64.dmg',
-    'Clover-Ian/IYS-Archiver': 'IYS-Archiver_v0.2_macOS_Arm64.dmg',
+    'Clover-Ian/IYS-IYM-AutoClicker': { tag: 'v1.17', file: 'IYM-AutoClicker_v1.17_macOS_Universal.dmg' },
+    'Clover-Ian/IYS-PDF': { tag: 'v1.0', file: 'IYS-PDF_v1.0_macOS_Arm64.dmg' },
+    'Clover-Ian/IYS-Archiver': { tag: 'v0.1', file: 'IYS-Archiver_v0.1_macOS_Arm64.dmg' },
   };
 
   document.querySelectorAll('[data-download]').forEach(async (host) => {
@@ -256,11 +256,12 @@
 
       // API 限流（403）时仍给出可用的下载按钮
       if (repo && KNOWN_ASSET[repo]) {
+        const known = KNOWN_ASSET[repo];
         build(host, app, [{
-          file: KNOWN_ASSET[repo],
-          tag: 'latest',
+          file: known.file,
+          tag: known.tag,
           size: 0,
-          github: `https://github.com/${repo}/releases/latest/download/${KNOWN_ASSET[repo]}`,
+          github: `https://github.com/${repo}/releases/download/${known.tag}/${known.file}`,
         }], repo);
         return;
       }
