@@ -3,33 +3,34 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>2.1</title>
+            <title>2.2</title>
             <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>10</sparkle:version>
-            <sparkle:shortVersionString>2.1</sparkle:shortVersionString>
+            <sparkle:version>12</sparkle:version>
+            <sparkle:shortVersionString>2.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 2.1</h2>
+<h2>IYS PDF 2.2</h2>
 <ul>
 <li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
 <li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
 <li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
+<li>Pages can now be deleted with Backspace or Command-Backspace. If a mark is selected, deletion removes the mark; otherwise it deletes the current page. The last remaining page is protected.</li>
+<li>The Text tool now uses a T icon and the label Text (文本框 in Chinese) instead of Format.</li>
 <li>Settings now uses a left-hand tab sidebar: General, Account and IYS Key.</li>
 <li>Account information and sign-in are available in Settings. The toolbar Account button opens the Account tab; profile, email and password changes are made on the IYS website.</li>
 <li>IYS Key activation is now available in Settings, alongside the account it belongs to.</li>
 <li>New Appearance setting: Follow System, Light, or Dark. The whole app — toolbar, background, status bar, sidebar and Settings — adapts immediately.</li>
 <li>All editor settings — colour, stroke width, text size, aspect lock, eraser mode, eraser size, last drawing tool and language — are now saved and restored across restarts and app updates.</li>
-<li>Version numbering now uses 2.0.x patch releases (2.0.1, 2.0.2, and so on).</li>
 <li>The status bar now follows the selected tool, including eraser size.</li>
 <li>Two-finger trackpad scrolling now always scrolls the PDF, including while the eraser is selected. Resize the eraser with the toolbar slider.</li>
 <li>Opening or creating a PDF now always starts with the cursor (Select) tool.</li>
 <li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.1/downloads/pdf/IYS-PDF_v2.1_macOS_Arm64.zip"
-                       length="2101040"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.2/downloads/pdf/IYS-PDF_v2.2_macOS_Arm64.zip"
+                       length="2109117"
                        type="application/octet-stream"
-                       sparkle:edSignature="8k4A/iPCnwDKGyjWH6te2plDbERr8/5zUVJGOtmY6w68WOnQmPKMNBD7vGbO0XyMIqlrUKpEXmOBruzfrl6QBA==" />
+                       sparkle:edSignature="GQOBHHikPv6PmpKMtg6kNqSYG71AEW/XoWtZLPjeWrAi3v7S2WToekE3txA6ck3dBycOVBXGtRXh3wDNSGj0Dg==" />
         </item>
     </channel>
 </rss>
