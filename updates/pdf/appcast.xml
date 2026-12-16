@@ -3,17 +3,18 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>2.0.2</title>
+            <title>2.0.3</title>
             <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>8</sparkle:version>
-            <sparkle:shortVersionString>2.0.2</sparkle:shortVersionString>
+            <sparkle:version>9</sparkle:version>
+            <sparkle:shortVersionString>2.0.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 2.0.2</h2>
+<h2>IYS PDF 2.0.3</h2>
 <ul>
 <li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
 <li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
 <li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
+<li>New Appearance setting: Follow System, Light, or Dark. The whole app — toolbar, background, status bar, sidebar and Settings — adapts immediately.</li>
 <li>All editor settings — colour, stroke width, text size, aspect lock, eraser mode, eraser size, last drawing tool and language — are now saved and restored across restarts and app updates.</li>
 <li>Version numbering now uses 2.0.x patch releases (2.0.1, 2.0.2, and so on).</li>
 <li>The status bar now follows the selected tool, including eraser size.</li>
@@ -22,10 +23,10 @@
 <li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0.2/downloads/pdf/IYS-PDF_v2.0.2_macOS_Arm64.zip"
-                       length="2017377"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0.3/downloads/pdf/IYS-PDF_v2.0.3_macOS_Arm64.zip"
+                       length="2028225"
                        type="application/octet-stream"
-                       sparkle:edSignature="To4YndiJUzkeDdoKVe5+KpqEEfHJK2NAjWpX2WZQKIJ+x82gHKAyXF/nNKSB8bpcWuW2mPcliokA87g7Ej/6CQ==" />
+                       sparkle:edSignature="+iuWPEVIFSm84Su6v+HgkPOylrutylRhiHyjWShmrKz7J0HWcAr6FcmiBEoFsGYiMzdT02c3UiYazb6erKLzAg==" />
         </item>
     </channel>
 </rss>
