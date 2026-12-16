@@ -16,12 +16,13 @@
 <li>Page thumbnails: click to jump to a page, drag between pages to reorder, and add blank pages after the current page or at the end.</li>
 <li>Undo and redo now work with the standard ⌘Z / ⇧⌘Z shortcuts.</li>
 <li>Selection, focus and page operations are more reliable.</li>
+<li>Settings → Language: follow the system or pick a language (English, Chinese, Japanese, German, Spanish, French, Korean, Italian, Portuguese). A restart applies it.</li>
 </ul>
 ]]></description>
             <enclosure url="https://clover-ian.github.io/downloads/pdf/IYS-PDF_v1.1_macOS_Arm64.zip"
-                       length="2038141"
+                       length="2096534"
                        type="application/octet-stream"
-                       sparkle:edSignature="D14VrOfTz9vk37J4XxDls739cKXLXYxn8hZGj1UFPhwFtlFUXqhJifiP2Cu8kcvJbzzCO5tBYcCx1ndJlhs1CA==" />
+                       sparkle:edSignature="dotcedWpQJkCpE+hsHxkorTDY6SVu3sS23R4KPf3YEzrC1iRXY6l3Tr/O0s705tF4H99NWEsI9RdgARmAoicBA==" />
         </item>
     </channel>
 </rss>
