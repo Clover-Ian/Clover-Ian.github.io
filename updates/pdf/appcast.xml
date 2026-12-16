@@ -5,7 +5,7 @@
         <item>
             <title>2.0</title>
             <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>5</sparkle:version>
+            <sparkle:version>6</sparkle:version>
             <sparkle:shortVersionString>2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
@@ -14,15 +14,16 @@
 <li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
 <li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
 <li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
+<li>The status bar now follows the selected tool, including eraser size.</li>
 <li>Two-finger trackpad scrolling now always scrolls the PDF, including while the eraser is selected. Resize the eraser with the toolbar slider.</li>
 <li>Opening or creating a PDF now always starts with the cursor (Select) tool.</li>
 <li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0-b5/downloads/pdf/IYS-PDF_v2.0_macOS_Arm64.zip"
-                       length="2015631"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0-b6/downloads/pdf/IYS-PDF_v2.0_macOS_Arm64.zip"
+                       length="2015946"
                        type="application/octet-stream"
-                       sparkle:edSignature="DwrrFuW5T9qNG8bb7dHaT9G0aOPzSEwfFPJoCIZEpUa5EeysFwp04tC7j6eQQemLInkZdBJxGOQhsr2HU9rdBw==" />
+                       sparkle:edSignature="ghwk/XDwmqeZJHva76q1LlNmQmPFhl7B6IkTnvAAYHXgkR0xh3TbCsX/YrUYuyUitvI9fl1bss2W/QXEJH0JAg==" />
         </item>
     </channel>
 </rss>
