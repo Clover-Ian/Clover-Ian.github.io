@@ -3,26 +3,24 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>1.1</title>
-            <pubDate>Tue, 16 Dec 2026 12:00:00 +0800</pubDate>
-            <sparkle:version>2</sparkle:version>
-            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <title>2.0</title>
+            <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
+            <sparkle:version>3</sparkle:version>
+            <sparkle:shortVersionString>2.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 1.1</h2>
+<h2>IYS PDF 2.0</h2>
 <ul>
-<li>Browser-style document tabs. Open several PDFs side by side, switch between them, and keep each document's edits and undo history.</li>
-<li>Text improvements: per-selection font sizes and colours, and text boxes can be resized and rotated.</li>
-<li>Page thumbnails: click to jump to a page, drag between pages to reorder, and add blank pages after the current page or at the end.</li>
-<li>Undo and redo now work with the standard ⌘Z / ⇧⌘Z shortcuts.</li>
-<li>Selection, focus and page operations are more reliable.</li>
-<li>Settings → Language: follow the system or pick a language (English, Chinese, Japanese, German, Spanish, French, Korean, Italian, Portuguese). A restart applies it.</li>
+<li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
+<li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
+<li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
+<li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v1.1/downloads/pdf/IYS-PDF_v1.1_macOS_Arm64.zip"
-                       length="2016054"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0/downloads/pdf/IYS-PDF_v2.0_macOS_Arm64.zip"
+                       length="2016059"
                        type="application/octet-stream"
-                       sparkle:edSignature="SbBOP05M0xy8hiGiPezTHP7ZvxERvsmkbtpA0KopEKkauhaimdAkFlQLYNmFb5lvuapo9Y1M4Dqw21V97gx/CA==" />
+                       sparkle:edSignature="VDcazymjADMJpY1xXK6Ln2ff3D2hXZwamfDtHkXCLzbZG4+KiAvwOM83WzeVMeWI76wS/rioUh8neEvNHjzGCw==" />
         </item>
     </channel>
 </rss>
