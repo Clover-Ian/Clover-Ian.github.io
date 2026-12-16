@@ -3,27 +3,28 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>2.0</title>
+            <title>2.0.1</title>
             <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>6</sparkle:version>
-            <sparkle:shortVersionString>2.0</sparkle:shortVersionString>
+            <sparkle:version>7</sparkle:version>
+            <sparkle:shortVersionString>2.0.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 2.0</h2>
+<h2>IYS PDF 2.0.1</h2>
 <ul>
 <li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
 <li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
 <li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
+<li>Version numbering now uses 2.0.x patch releases (2.0.1, 2.0.2, and so on).</li>
 <li>The status bar now follows the selected tool, including eraser size.</li>
 <li>Two-finger trackpad scrolling now always scrolls the PDF, including while the eraser is selected. Resize the eraser with the toolbar slider.</li>
 <li>Opening or creating a PDF now always starts with the cursor (Select) tool.</li>
 <li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0-b6/downloads/pdf/IYS-PDF_v2.0_macOS_Arm64.zip"
-                       length="2015946"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.0.1/downloads/pdf/IYS-PDF_v2.0.1_macOS_Arm64.zip"
+                       length="2016066"
                        type="application/octet-stream"
-                       sparkle:edSignature="ghwk/XDwmqeZJHva76q1LlNmQmPFhl7B6IkTnvAAYHXgkR0xh3TbCsX/YrUYuyUitvI9fl1bss2W/QXEJH0JAg==" />
+                       sparkle:edSignature="+WOtS8ZeMUL7jUjXc9mJIxbeW+Ae9FPJJKuEtjgHVBBIn2kpabmxyvtQvYWtT7EwoJWXew3N6+SiJKq1rU2JBQ==" />
         </item>
     </channel>
 </rss>
