@@ -19,7 +19,7 @@
 <li>Settings → Language: follow the system or pick a language (English, Chinese, Japanese, German, Spanish, French, Korean, Italian, Portuguese). A restart applies it.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/downloads/pdf/IYS-PDF_v1.1_macOS_Arm64.zip"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@main/downloads/pdf/IYS-PDF_v1.1_macOS_Arm64.zip"
                        length="2083068"
                        type="application/octet-stream"
                        sparkle:edSignature="WGG7GY+HG6CmaIZcgzfTbQYXH03yPaqjVEWTpkWtNtGFlcxJ1bwUINzKK3KjmxXP88hsxKUPWFatRIPWzoGtCw==" />
