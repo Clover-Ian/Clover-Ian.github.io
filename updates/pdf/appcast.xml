@@ -1,0 +1,27 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>IYS PDF</title>
+        <item>
+            <title>1.1</title>
+            <pubDate>Tue, 16 Dec 2026 12:00:00 +0800</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>IYS PDF 1.1</h2>
+<ul>
+<li>Browser-style document tabs. Open several PDFs side by side, switch between them, and keep each document's edits and undo history.</li>
+<li>Text improvements: per-selection font sizes and colours, and text boxes can be resized and rotated.</li>
+<li>Page thumbnails: click to jump to a page, drag between pages to reorder, and add blank pages after the current page or at the end.</li>
+<li>Undo and redo now work with the standard ⌘Z / ⇧⌘Z shortcuts.</li>
+<li>Selection, focus and page operations are more reliable.</li>
+</ul>
+]]></description>
+            <enclosure url="https://clover-ian.github.io/downloads/pdf/IYS-PDF_v1.1_macOS_Arm64.zip"
+                       length="2021827"
+                       type="application/octet-stream"
+                       sparkle:edSignature="2/JGP0QU9KvsQ4RIHTbJzgCgwjCuKt4tpbz0Obn/T02ZAhaLQjgBBVOLwDTCRf/ICwcOrQXlBFh+RP++13GYBw==" />
+        </item>
+    </channel>
+</rss>
