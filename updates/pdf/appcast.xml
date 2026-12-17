@@ -3,17 +3,18 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>2.2.4</title>
+            <title>2.2.5</title>
             <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>16</sparkle:version>
-            <sparkle:shortVersionString>2.2.4</sparkle:shortVersionString>
+            <sparkle:version>17</sparkle:version>
+            <sparkle:shortVersionString>2.2.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 2.2.4</h2>
+<h2>IYS PDF 2.2.5</h2>
 <ul>
 <li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
 <li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
 <li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
+<li>The red close button now shows a dot when the document has unsaved changes. The dot disappears after saving.</li>
 <li>The Text tool stays active after finishing a text box; it no longer jumps back to the Select tool.</li>
 <li>The last drawing tool (Pen, Highlighter, shape, etc.) is now written immediately and synchronized across tabs, so the chosen drawing tool is retained across restarts and updates.</li>
 <li>The Account entry is now in the top tab bar on the right, next to the document tabs. Clicking it opens Account settings.</li>
@@ -32,10 +33,10 @@
 <li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.2.4/downloads/pdf/IYS-PDF_v2.2.4_macOS_Arm64.zip"
-                       length="2109487"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.2.5/downloads/pdf/IYS-PDF_v2.2.5_macOS_Arm64.zip"
+                       length="2113375"
                        type="application/octet-stream"
-                       sparkle:edSignature="B9bK7oH7QI6+3Pn+i7TqThYlOKOEWLdpEP+G6EYgqJmB0u7RVNnpQYoN1Ila8K3D5JS+YO9WJNgSenL2usmmAg==" />
+                       sparkle:edSignature="6Kt9nuySGonNJU3rBWXZV3s5vlXqPr8C5B1BqqyM53po+5QpmtcRDSlBHuuc1mFwZthSnYu/wQpupuiva1KoCA==" />
         </item>
     </channel>
 </rss>
