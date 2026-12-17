@@ -3,19 +3,19 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>2.2.2</title>
+            <title>2.2.3</title>
             <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>14</sparkle:version>
-            <sparkle:shortVersionString>2.2.2</sparkle:shortVersionString>
+            <sparkle:version>15</sparkle:version>
+            <sparkle:shortVersionString>2.2.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 2.2.2</h2>
+<h2>IYS PDF 2.2.3</h2>
 <ul>
 <li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
 <li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
 <li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
-<li>The Account button has been removed from the toolbar. Account options are now in a dedicated Account menu in the menu bar.</li>
-<li>The Account menu contains Account Settings, IYS Key, Manage Account on Website, and Sign In/Sign Out.</li>
+<li>The Account entry is now in the top tab bar on the right, next to the document tabs. Clicking it opens Account settings.</li>
+<li>The tab bar is taller and now shares the window background, removing the separate flat strip above the toolbar.</li>
 <li>Undo and redo now cover page deletions, page insertions and page reordering, in addition to annotations. Deleting a page with Backspace or Command-Backspace can now be restored with ⌘Z.</li>
 <li>Pages can now be deleted with Backspace or Command-Backspace. If a mark is selected, deletion removes the mark; otherwise it deletes the current page. The last remaining page is protected.</li>
 <li>The Text tool now uses a T icon and the label Text (文本框 in Chinese) instead of Format.</li>
@@ -30,10 +30,10 @@
 <li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.2.2/downloads/pdf/IYS-PDF_v2.2.2_macOS_Arm64.zip"
-                       length="2099539"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.2.3/downloads/pdf/IYS-PDF_v2.2.3_macOS_Arm64.zip"
+                       length="2107220"
                        type="application/octet-stream"
-                       sparkle:edSignature="tJFXGKkFJeajBSzZ7wNjFc4QCJEfHRRloeIrqcns1CcYfSgxUz6X5Hq/fnXXroVEmcaeEzI37zDWUODvVw45CQ==" />
+                       sparkle:edSignature="U2O4wwtSwtlE/Ljl6mO6wRFGAB2JDpNlz1D9vjIZFNZ+kM2MNQIxsPUm3VAXcz6oPsj4VzQFPpw8Js1YSCw7Aw==" />
         </item>
     </channel>
 </rss>
