@@ -18,6 +18,9 @@
         { heading: 'Pro', links: [
           ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html'],
         ] },
+        { heading: 'Creator', links: [
+          ["Max Qiu's website", 'https://happppy-mac.github.io/'],
+        ] },
       ],
     },
     pro: {
