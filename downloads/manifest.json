@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "apps": {
+    "pdf": {
+      "repo": "Clover-Ian/IYS-PDF",
+      "releases": [
+        {
+          "tag": "v2.2.8",
+          "file": "IYS-PDF_v2.2.8_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.2.8/IYS-PDF_v2.2.8_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v2.2.4",
+          "file": "IYS-PDF_v2.2.4_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.2.4/IYS-PDF_v2.2.4_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v2.2.3",
+          "file": "IYS-PDF_v2.2.3_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.2.3/IYS-PDF_v2.2.3_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v2.2.1",
+          "file": "IYS-PDF_v2.2.1_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.2.1/IYS-PDF_v2.2.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v2.2",
+          "file": "IYS-PDF_v2.2_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.2/IYS-PDF_v2.2_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v2.1",
+          "file": "IYS-PDF_v2.1_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.1/IYS-PDF_v2.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v2.0",
+          "file": "IYS-PDF_v2.0_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v2.0/IYS-PDF_v2.0_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v1.1",
+          "file": "IYS-PDF_v1.1_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v1.1/IYS-PDF_v1.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v1.0",
+          "file": "IYS-PDF_v1.0_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v1.0/IYS-PDF_v1.0_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v0.1",
+          "file": "IYS-PDF_v0.1_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v0.1/IYS-PDF_v0.1_macOS_Arm64.dmg"
+        }
+      ]
+    },
+    "autoclicker": {
+      "repo": "Clover-Ian/IYS-IYM-AutoClicker",
+      "releases": [
+        {
+          "tag": "v1.17",
+          "file": "IYM-AutoClicker_v1.17_macOS_Universal.dmg",
+          "size": 20000256,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.17/IYM-AutoClicker_v1.17_macOS_Universal.dmg"
+        },
+        {
+          "tag": "v1.12.14",
+          "file": "IYM-AutoClicker_v1.12.14_macOS_Universal.dmg",
+          "size": 20000256,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.12.14/IYM-AutoClicker_v1.12.14_macOS_Universal.dmg"
+        },
+        {
+          "tag": "v1.12.8",
+          "file": "IYS-AutoClicker_v1.12.8_macOS_Universal.dmg",
+          "size": 20000256,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.12.8/IYS-AutoClicker_v1.12.8_macOS_Universal.dmg"
+        },
+        {
+          "tag": "v1.11",
+          "file": "IYS-AutoClicker_v1.11_macOS_Universal.dmg",
+          "size": 20000256,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.11/IYS-AutoClicker_v1.11_macOS_Universal.dmg"
+        },
+        {
+          "tag": "v1.1",
+          "file": "IYS.AutoClicker_v1.1_macOS_Universal.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.1/IYS.AutoClicker_v1.1_macOS_Universal.dmg"
+        },
+        {
+          "tag": "v1.0.1",
+          "file": "IYS.AutoClicker_v1.0.1_macOS_Universal.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.0.1/IYS.AutoClicker_v1.0.1_macOS_Universal.dmg"
+        },
+        {
+          "tag": "v1.0",
+          "file": "IYS.AutoClicker_Universal_v1.0.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v1.0/IYS.AutoClicker_Universal_v1.0.dmg"
+        },
+        {
+          "tag": "v0.2",
+          "file": "IYS-AutoClicker-v0.2-macOS-universal.dmg",
+          "size": 2914926,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v0.2/IYS-AutoClicker-v0.2-macOS-universal.dmg"
+        },
+        {
+          "tag": "v0.1",
+          "file": "IYS-AutoClicker-v0.1-macOS-Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-IYM-AutoClicker/releases/download/v0.1/IYS-AutoClicker-v0.1-macOS-Arm64.dmg"
+        }
+      ]
+    },
+    "archiver": {
+      "repo": "Clover-Ian/IYS-Archiver",
+      "releases": [
+        {
+          "tag": "v0.1",
+          "file": "IYS-Archiver_v0.1_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-Archiver/releases/download/v0.1/IYS-Archiver_v0.1_macOS_Arm64.dmg"
+        }
+      ]
+    }
+  }
+}

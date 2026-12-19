@@ -1,6 +1,7 @@
 /**
  * 下载控件：主按钮下载最新版，箭头选历史版本。
- * 文件来自 Supabase Storage 的 downloads 桶，版本列表也直接读桶内容。
+ * 版本列表优先读取本站 downloads/manifest.json，不依赖 GitHub API 配额；
+ * 清单不可用时才回退到 Supabase Storage / GitHub Releases。
  * 文件夹约定：downloads/<app>/<版本>.dmg
  *   例：downloads/archiver/v0.2.dmg
  *
@@ -37,6 +38,33 @@
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  const manifestPromise = (async () => {
+    try {
+      const url = new URL('downloads/manifest.json', location.href);
+      url.searchParams.set('ts', String(Date.now()));
+      const res = await fetchWithTimeout(url.href, { cache: 'no-store' }, 3000);
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data && data.apps ? data : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  function itemsFromManifest(manifest, app) {
+    const releases = manifest?.apps?.[app]?.releases;
+    if (!Array.isArray(releases)) return null;
+    const items = releases
+      .filter((release) => release && release.tag && release.file && release.url)
+      .map((release) => ({
+        file: release.file,
+        tag: release.tag,
+        size: release.size ?? 0,
+        github: release.url,
+      }));
+    return items.length ? items : null;
   }
 
   const label = (bytes) => bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '';
@@ -89,7 +117,7 @@
       }));
   }
 
-  /// 版本列表来自 GitHub Releases：上传新 release 后网站自动出现
+  /// 备用版本列表：GitHub Releases（API 配额不足时由 manifest 兜底）
   async function listVersions(repo) {
     if (cache[repo]) return cache[repo];
 
@@ -116,6 +144,31 @@
       saveCache();
     }
     return files;
+  }
+
+  const apiPromises = new Map();
+
+  function listVersionsOnce(repo) {
+    if (!repo) return Promise.resolve([]);
+    if (!apiPromises.has(repo)) {
+      apiPromises.set(repo, listVersions(repo).catch(() => []));
+    }
+    return apiPromises.get(repo);
+  }
+
+  function mergeReleases(base, extra) {
+    const byTag = new Map(base.map((item) => [item.tag, item]));
+    const seen = new Set();
+    const merged = [];
+    for (const item of extra) {
+      if (!item || !item.tag) continue;
+      merged.push({ ...(byTag.get(item.tag) || {}), ...item });
+      seen.add(item.tag);
+    }
+    for (const item of base) {
+      if (!seen.has(item.tag)) merged.push(item);
+    }
+    return merged;
   }
 
   /// 三级取值：站点自托管 → Supabase → GitHub
@@ -248,7 +301,7 @@
   /// GitHub API 被限流时的兜底：使用真实版本号和真实文件名，不再显示 "latest"
   const KNOWN_ASSET = {
     'Clover-Ian/IYS-IYM-AutoClicker': { tag: 'v1.17', file: 'IYM-AutoClicker_v1.17_macOS_Universal.dmg' },
-    'Clover-Ian/IYS-PDF': { tag: 'v1.0', file: 'IYS-PDF_v1.0_macOS_Arm64.dmg' },
+    'Clover-Ian/IYS-PDF': { tag: 'v2.2.8', file: 'IYS-PDF_v2.2.8_macOS_Arm64.dmg' },
     'Clover-Ian/IYS-Archiver': { tag: 'v0.1', file: 'IYS-Archiver_v0.1_macOS_Arm64.dmg' },
   };
 
@@ -263,10 +316,27 @@
     };
   }
 
+  async function refreshFromGitHub(host, app, repo, base) {
+    const extra = await listVersionsOnce(repo);
+    if (!extra.length) return;
+    const baseTags = new Set(base.map((item) => item.tag));
+    if (!extra.some((item) => !baseTags.has(item.tag))) return;
+    build(host, app, mergeReleases(base, extra), repo);
+  }
+
   document.querySelectorAll('[data-download]').forEach(async (host) => {
     const app = host.dataset.download;
     const repo = host.dataset.github;
     host.innerHTML = '<span class="dl-loading">Loading versions…</span>';
+
+    const manifest = await manifestPromise;
+    const packaged = itemsFromManifest(manifest, app);
+    if (packaged) {
+      build(host, app, packaged, repo);
+      refreshFromGitHub(host, app, repo, packaged);
+      return;
+    }
+
     const known = knownItem(repo);
     let fallbackTimer = 0;
     if (known) {
