@@ -40,7 +40,7 @@
         // 保留完整相对路径（例如 decomychristmastree/index.html），
         // 只返回 file 会掉回站点根目录
         const relative = path.replace(/^\/+/, '');
-        return relative + url.search + url.hash;
+        return (relative || 'index.html') + url.search + url.hash;
       } catch { /* 忽略非法值 */ }
     }
     return 'index.html';
@@ -59,6 +59,14 @@
   const verifyButton = verifyForm ? verifyForm.querySelector('button[type="submit"]') : null;
   const resendButton = document.querySelector('[data-verify-resend]');
   let pendingEmail = '';
+
+  // 已经登录的人不需要停在登录页：直接回到原页面或首页
+  if (mode === 'signin' && client) {
+    client.auth.getSession().then(({ data }) => {
+      if (!data?.session?.user) return;
+      window.location.replace(destination() || 'index.html');
+    }).catch(() => {});
+  }
 
   const ERROR_MESSAGES = {
     invalid_credentials: 'Email or password is incorrect.',
@@ -417,7 +425,7 @@
           : 'Signed in. Taking you to the homepage…',
         'success',
       );
-      const target = destination();
+      const target = destination() || 'index.html';
       const stillHere = () => window.location.pathname === herePath;
 
       const go = (replace) => {
