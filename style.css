@@ -3439,6 +3439,20 @@ article.legal-policy h2 {
     align-items: flex-start;   /* 版本号和按钮左边缘对齐 */
 }
 
+.dl-loading {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13.5px;
+    white-space: nowrap;
+}
+
 /* 让 "View on GitHub" 这类链接和 Download 按钮视觉居中对齐 */
 .action-row > .text-link {
     display: inline-flex;

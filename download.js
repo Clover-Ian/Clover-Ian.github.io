@@ -29,6 +29,16 @@
     } catch { /* 忽略 */ }
   }
 
+  async function fetchWithTimeout(url, options = {}, ms = 3000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), ms);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   const label = (bytes) => bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '';
 
   /// 站点自己托管的位置：downloads/<app>/<文件名>
@@ -57,7 +67,7 @@
 
   /// 先读 Supabase Storage（国内快），没有文件时回退 GitHub Releases
   async function listFromStorage(app) {
-    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
+    const res = await fetchWithTimeout(`${SUPABASE_URL}/storage/v1/object/list/${BUCKET}`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_KEY,
@@ -65,7 +75,7 @@
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({ prefix: `${app}/`, limit: 100 }),
-    });
+    }, 2500);
     if (!res.ok) return [];
     const rows = await res.json();
     return rows
@@ -83,9 +93,9 @@
   async function listVersions(repo) {
     if (cache[repo]) return cache[repo];
 
-    const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=30`, {
+    const res = await fetchWithTimeout(`https://api.github.com/repos/${repo}/releases?per_page=30`, {
       headers: { Accept: 'application/vnd.github+json' },
-    });
+    }, 3000);
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
 
     const files = (await res.json())
@@ -128,7 +138,7 @@
     host.innerHTML = '';
     const latest = list[0];
     if (!latest) {
-      host.innerHTML = '<p class="dl-caption">No downloads yet.</p>';
+      host.innerHTML = '<span class="dl-loading">No downloads yet.</span>';
       return;
     }
 
@@ -242,27 +252,39 @@
     'Clover-Ian/IYS-Archiver': { tag: 'v0.1', file: 'IYS-Archiver_v0.1_macOS_Arm64.dmg' },
   };
 
+  function knownItem(repo) {
+    const known = repo && KNOWN_ASSET[repo];
+    if (!known) return null;
+    return {
+      file: known.file,
+      tag: known.tag,
+      size: 0,
+      github: `https://github.com/${repo}/releases/download/${known.tag}/${known.file}`,
+    };
+  }
+
   document.querySelectorAll('[data-download]').forEach(async (host) => {
     const app = host.dataset.download;
     const repo = host.dataset.github;
-    host.innerHTML = '<p class="dl-caption">Loading versions…</p>';
+    host.innerHTML = '<span class="dl-loading">Loading versions…</span>';
+    const known = knownItem(repo);
+    let fallbackTimer = 0;
+    if (known) {
+      // 网络慢或请求卡住时，先用已知版本把下载按钮显示出来
+      fallbackTimer = window.setTimeout(() => {
+        build(host, app, [known], repo);
+      }, 1200);
+    }
     try {
       const local = await listFromStorage(app).catch(() => []);
       const files = local.length ? local : await listVersions(repo);
       build(host, app, files, repo);
     } catch (error) {
       console.warn('[download] 读取版本失败：', error);
-      const repo = host.dataset.github;
 
       // API 限流（403）时仍给出可用的下载按钮
-      if (repo && KNOWN_ASSET[repo]) {
-        const known = KNOWN_ASSET[repo];
-        build(host, app, [{
-          file: known.file,
-          tag: known.tag,
-          size: 0,
-          github: `https://github.com/${repo}/releases/download/${known.tag}/${known.file}`,
-        }], repo);
+      if (known) {
+        build(host, app, [known], repo);
         return;
       }
 
@@ -277,6 +299,8 @@
         fallback.textContent = 'Download on GitHub';
         host.append(fallback);
       }
+    } finally {
+      window.clearTimeout(fallbackTimer);
     }
   });
 })();
