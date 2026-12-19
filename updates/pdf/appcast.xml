@@ -3,42 +3,36 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>2.2.8</title>
-            <pubDate>Wed, 16 Dec 2026 18:45:00 +0800</pubDate>
-            <sparkle:version>20</sparkle:version>
-            <sparkle:shortVersionString>2.2.8</sparkle:shortVersionString>
+            <title>3.0.1</title>
+            <pubDate>Sat, 19 Dec 2026 22:15:39 +0800</pubDate>
+            <sparkle:version>23</sparkle:version>
+            <sparkle:shortVersionString>3.0.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 2.2.8</h2>
+<h2>IYS PDF 3.0.1</h2>
+<p>IYS PDF 3.0.1 is a bug-fix update for the 3.0 original-text release. It includes the original-text editing features of 3.0.</p>
+<h3>Fixed in 3.0.1</h3>
 <ul>
-<li>New Settings window (⌘,), with a language picker: follow the system, or choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian or Portuguese.</li>
-<li>Changing the language applies after a restart; the Settings window now has a Restart IYS PDF button.</li>
-<li>Automatic and manual updates now use Sparkle, with release notes shown before installing.</li>
-<li>Opening a PDF from Finder now switches to the IYS PDF window even when the app is full screen, instead of leaving focus on Finder.</li>
-<li>Drawing and text tools now keep the system crosshair cursor on the page; the cursor no longer flickers between crosshair, arrow and I-beam. The inline text editor also uses the crosshair.</li>
-<li>The red close button now shows a dot when the document has unsaved changes. The dot disappears after saving.</li>
-<li>The Text tool stays active after finishing a text box; it no longer jumps back to the Select tool.</li>
-<li>The last drawing tool (Pen, Highlighter, shape, etc.) is now written immediately and synchronized across tabs, so the chosen drawing tool is retained across restarts and updates.</li>
-<li>The Account entry is now in the top tab bar on the right, next to the document tabs. Clicking it opens Account settings.</li>
-<li>The tab bar is taller and now shares the window background, removing the separate flat strip above the toolbar.</li>
-<li>Undo and redo now cover page deletions, page insertions and page reordering, in addition to annotations. Deleting a page with Backspace or Command-Backspace can now be restored with ⌘Z.</li>
-<li>Pages can now be deleted with Backspace or Command-Backspace. If a mark is selected, deletion removes the mark; otherwise it deletes the current page. The last remaining page is protected.</li>
-<li>The Text tool now uses a T icon and the label Text (文本框 in Chinese) instead of Format.</li>
-<li>Settings now uses a left-hand tab sidebar: General, Account and IYS Key.</li>
-<li>Account information and sign-in are available in Settings. The toolbar Account button opens the Account tab; profile, email and password changes are made on the IYS website.</li>
-<li>IYS Key activation is now available in Settings, alongside the account it belongs to.</li>
-<li>New Appearance setting: Follow System, Light, or Dark. The whole app — toolbar, background, status bar, sidebar and Settings — adapts immediately.</li>
-<li>All editor settings — colour, stroke width, text size, aspect lock, eraser mode, eraser size, last drawing tool and language — are now saved and restored across restarts and app updates.</li>
-<li>The status bar now follows the selected tool, including eraser size.</li>
-<li>Two-finger trackpad scrolling now always scrolls the PDF, including while the eraser is selected. Resize the eraser with the toolbar slider.</li>
-<li>Opening or creating a PDF now always starts with the cursor (Select) tool.</li>
-<li>Page thumbnails, tabbed documents, text editing, page insertion and reordering from 1.1 are included.</li>
+<li><strong>⌘O no longer closes the main window.</strong> It opens the PDF picker as expected. The window cleanup no longer mistakes the open panel for a second document window, and the duplicate ⌘O shortcut in the empty state has been removed.</li>
+<li><strong>Original-text clicks now edit the clicked segment.</strong> Clicking a list number, sentence or column edits that part, including PDFs whose text layer groups line numbers or two columns into one PDFKit line.</li>
+<li><strong>Missing characters no longer fail when the PDF font cannot supply them.</strong> The engine can add a minimal cmap to an embedded font that lacks one, and can use a reported Arial or Times New Roman fallback for a missing glyph. The status names the substitute font.</li>
+<li><strong>Clearer warnings and status.</strong> Original-text alerts and the success status no longer expose internal fidelity fields.</li>
 </ul>
+<h3>Included from IYS PDF 3.0</h3>
+<ul>
+<li>Real original-text editing with the T tool.</li>
+<li>Editable OCR text layers; pure scans without a text layer are refused.</li>
+<li>Font subset extension for missing characters, with reported fallback fonts.</li>
+<li>Undo and redo for original-text edits.</li>
+<li>Accurate click targeting, no leftover editing boxes, continuous underlines, and Return to commit.</li>
+<li>Self-contained PDF engine; no Python installation required.</li>
+</ul>
+<p><strong>Requirements:</strong> macOS 26 or later, Apple Silicon. The 3.0.1 app bundle is about 100 MB because it includes the original-text helper and its Python runtime.</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v2.2.8/downloads/pdf/IYS-PDF_v2.2.8_macOS_Arm64.zip"
-                       length="2114963"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.0.1_macOS_Arm64.zip"
+                       length="51102015"
                        type="application/octet-stream"
-                       sparkle:edSignature="Ujf/Qb0XaUtOmj4XktezQLRv4s49A5xDQonYZwX8DOexwPI/65JPK5YWMSZVk1oqn4eyCRlfr787TcfX1DPWDg==" />
+                       sparkle:edSignature="zmWNG5s9hDuxKkyf9g17PNlCC1j1x2WOsK+fDaoazWLrW8PcrXe/DxxXuHeau20fXWEkrxYf+/Ehze/RVgo9Bg==" />
         </item>
     </channel>
 </rss>
