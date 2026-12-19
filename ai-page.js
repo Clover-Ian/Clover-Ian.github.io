@@ -66,6 +66,95 @@
     localStorage.setItem(STORE.history, JSON.stringify(history.slice(-40)));
   }
 
+  /* ---------- 云端记录（每账号一份） ---------- */
+  function table() {
+    const c = client();
+    if (!c || !session?.user) return null;
+    return c.from('ai_messages');
+  }
+
+  async function pushRemote(role, content) {
+    const db = table();
+    if (!db) return;
+    try {
+      const { error } = await db.insert({
+        role,
+        content: String(content).slice(0, 4000),
+      });
+      if (error) console.warn('[ai] could not save message:', error.message);
+    } catch { /* keep the local copy */ }
+  }
+
+  async function uploadHistory(items) {
+    const db = table();
+    if (!db) return;
+    for (const item of items) {
+      if (!item || (item.role !== 'user' && item.role !== 'assistant')) continue;
+      try {
+        const { error } = await db.insert({
+          role: item.role,
+          content: String(item.content).slice(0, 4000),
+        });
+        if (error) return;
+      } catch {
+        return;
+      }
+    }
+  }
+
+  function isPrefix(a, b) {
+    if (a.length > b.length) return false;
+    return a.every((item, index) => (
+      b[index] && b[index].role === item.role && b[index].content === item.content
+    ));
+  }
+
+  function replaceHistory(items) {
+    history.length = 0;
+    items.slice(-40).forEach((item) => history.push(item));
+    save();
+    log.innerHTML = '';
+    history.forEach((item) => line(item.content, item.role === 'user'));
+  }
+
+  async function loadRemoteHistory() {
+    const db = table();
+    if (!db) return;
+
+    try {
+      const { data, error } = await db
+        .select('role, content, created_at')
+        .order('created_at', { ascending: false })
+        .limit(40);
+      if (error || !Array.isArray(data)) return;
+
+      const remote = data.reverse().map((row) => ({
+        role: row.role,
+        content: row.content,
+      }));
+
+      if (!remote.length) {
+        if (history.length) await uploadHistory(history);
+        return;
+      }
+      if (!history.length) {
+        replaceHistory(remote);
+        return;
+      }
+      if (isPrefix(history, remote)) {
+        replaceHistory(remote);
+        return;
+      }
+      if (isPrefix(remote, history)) {
+        await uploadHistory(history.slice(remote.length));
+        return;
+      }
+      // The two histories diverged. Do not throw away local-only messages;
+      // the account copy wins only when it is strictly longer.
+      if (remote.length > history.length) replaceHistory(remote);
+    } catch { /* keep the local copy */ }
+  }
+
   function restore() {
     if (log.children.length) return;
     if (!history.length) { line('I am IYS AI. Can I help you?'); return; }
@@ -205,6 +294,7 @@
     line(text, true);
     history.push({ role: 'user', content: text });
     save();
+    await pushRemote('user', text);
 
     const pending = line('…');
 
@@ -301,6 +391,7 @@
       line(reply);
       history.push({ role: 'assistant', content: reply });
       save();
+      await pushRemote('assistant', reply);
     } catch (error) {
       pending.remove();
       line('Could not reach the assistant. Check your connection and try again.');
@@ -311,6 +402,7 @@
     const signedIn = await auth();
     if (!signedIn) return;
     restore();
+    await loadRemoteHistory();
     await loadModels();
     select?.addEventListener('change', () => {});
     input?.focus();
