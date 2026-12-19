@@ -1,6 +1,7 @@
 /**
- * 网站在线状态：登录后定时上报"最后在线时间"。
- * 只记录网站上的活动，桌面 App 不算。
+ * 网站在线状态：登录且页面开着时定时上报。
+ * 切到别的标签页或别的 App 不会立刻离线；只有真正离开页面才标记离线，
+ * 服务器另有 90 秒无心跳兜底。
  */
 (() => {
   const client = window.iysSupabase;
@@ -13,7 +14,6 @@
 
   async function beat() {
     if (!userID) return;
-    if (document.visibilityState !== 'visible') return;
     try {
       const { error } = await client.rpc('touch_presence', { p_online: true });
       if (error) console.warn('[presence] 上报失败：', error.message);
@@ -69,15 +69,11 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         beat();
-      } else {
-        // 切走就当离线（标签页还开着，但人不在看）
-        markOffline();
       }
     });
 
-    // 关页面/刷新前标记离线
-    window.addEventListener('pagehide', () => setOnline(false));
-    window.addEventListener('beforeunload', () => setOnline(false));
+    // 真正关闭/离开页面才标记离线
+    window.addEventListener('pagehide', () => markOffline());
     window.addEventListener('beforeunload', () => {
       if (timer) window.clearInterval(timer);
     });
