@@ -7776,6 +7776,7 @@ body.checkout-page .site-footer {
 
 /* 手机端：Menu 按钮 + 下拉的栏目列表 */
 .nav-toggle { display: none; }
+.nav-mobile-only { display: none; }
 
 @media (max-width: 700px) {
     .site-header .nav-links {
@@ -7819,6 +7820,8 @@ body.checkout-page .site-footer {
     }
 
     .site-header .nav-links .nav-main.is-open { display: flex; }
+
+    .site-header .nav-links .nav-main > a.nav-mobile-only { display: block; }
 
     .site-header .nav-links .nav-main > a {
         padding: 10px 12px;
