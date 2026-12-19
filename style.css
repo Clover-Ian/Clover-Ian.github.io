@@ -3439,11 +3439,14 @@ article.legal-policy h2 {
     align-items: flex-start;   /* 版本号和按钮左边缘对齐 */
 }
 
-.dl-loading {
+.dl-loading,
+.dl > .dl-caption:only-child {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    position: static;
     min-height: 38px;
+    margin: 0;
     padding: 0 18px;
     border: 1px solid var(--line);
     border-radius: 999px;
