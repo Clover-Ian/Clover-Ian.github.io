@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* 首帧就固定导航位置，避免样式表加载前的闪动 */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+.community-note {
+    fill: #ffe7ff;
+    stroke: #1d1d1f;
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+.community-note--back { fill: #dcf1ff; }
+.community-heart {
+    fill: #ffb7d5;
+    stroke: #1d1d1f;
+    stroke-width: 2.8;
+    stroke-linejoin: round;
+}
+.community-dot {
+    fill: #fff;
+    stroke: #1d1d1f;
+    stroke-width: 2.4;
+}
+</style>
+    <script src="search.js?v=20261220a" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IYS Community — a small, card-shaped place to talk about the apps, the Mac and the things we are making. In development.">
+    <title>IYS Community | IYS</title>
+    <link rel="icon" type="image/png" href="IYS Website.png">
+    <link rel="apple-touch-icon" href="IYS Website.png">
+    <link rel="stylesheet" href="style.css?v=20261219c">
+    <script src="version-check.js?v=20261219.2033"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261213a" defer></script>
+    <script src="account-nav.js?v=20261214a" defer></script>
+    <script src="ai-assistant.js?v=20261219.2029" defer></script>
+    <script src="mega-menu.js?v=20261220a" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="announcements.js?v=20261126b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
+</head>
+<body class="corner-background">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links"><span class="nav-main">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a href="IYS Software.html">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a class="current" href="IYS Website.html" aria-current="page" data-mega="explore">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Membership</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-hero critter-hero">
+            <div class="critter-art" aria-hidden="true">
+                <svg viewBox="0 0 240 240" role="img" aria-label="Notes and a conversation">
+                    <rect class="community-note community-note--back" x="66" y="36" width="152" height="124" rx="28"/>
+                    <rect class="community-note" x="28" y="78" width="154" height="124" rx="28"/>
+                    <path class="community-heart" d="M105 158c-10-9-20-18-20-29a12 12 0 0 1 20-8 12 12 0 0 1 20 8c0 11-10 20-20 29Z"/>
+                    <circle class="community-dot" cx="66" cy="117" r="5"/>
+                    <circle class="community-dot" cx="86" cy="117" r="5"/>
+                    <circle class="community-dot" cx="106" cy="117" r="5"/>
+                </svg>
+            </div>
+
+            <p class="eyebrow">In development</p>
+            <h1>IYS Community</h1>
+            <p class="hero-copy">
+                A small, thoughtful place to talk about the apps, the Mac and the things we are making.
+                Short notes first; pictures and video next.
+            </p>
+            <p class="critter-status">
+                <span class="pill">Not open yet</span>
+                <button type="button" class="button-link is-disabled" disabled aria-disabled="true">Coming soon — not open yet</button>
+            </p>
+            <p class="critter-fine">You'll need an IYS account. Nothing to download.</p>
+        </section>
+
+        <section class="critter-grid content-width">
+            <article class="detail-card">
+                <h3>Talk in cards.</h3>
+                <p>Short notes and replies, arranged as a visual feed rather than a long forum list. Each note gets a cover, a few lines and room for the conversation under it.</p>
+            </article>
+            <article class="detail-card">
+                <h3>Show the work.</h3>
+                <p>Pictures and video will sit in the note, the way they do on a visual feed. The first build starts with text and comments; media comes after the basics feel right.</p>
+            </article>
+            <article class="detail-card">
+                <h3>Meet the IYS crowd.</h3>
+                <p>Talk about the IYS apps, macOS, design, music, code, or whatever you are building this week. One account keeps your name, notes and replies together.</p>
+            </article>
+            <article class="detail-card">
+                <h3>Find your corner.</h3>
+                <p>Topics will make it easy to find the conversations you care about, without a long list of unrelated threads.</p>
+            </article>
+            <article class="detail-card">
+                <h3>Keep it human.</h3>
+                <p>Real accounts, clear rules and a way to report anything that breaks them. A small community only works if the people in it look out for it.</p>
+            </article>
+            <article class="detail-card">
+                <h3>Still being built.</h3>
+                <p>The first version is being made now. When it is ready, this page will open the door.</p>
+            </article>
+        </section>
+
+        <section class="content-width" style="padding: 8px 0 18px;" aria-labelledby="community-details-title">
+            <p class="eyebrow" style="text-align: center;">The details</p>
+            <h2 id="community-details-title" style="text-align: center; margin-bottom: 18px;">What is it like?</h2>
+            <div class="buy-faq">
+                <details open>
+                    <summary>What will be in the first version?</summary>
+                    <p>Short text notes and comments. Images and video are planned for the next step, in the same card layout. The aim is a small, visual place that is pleasant to browse, not an endless timeline.</p>
+                </details>
+                <details>
+                    <summary>Is it inspired by Xiaohongshu?</summary>
+                    <p>The card feed takes a page from visual note apps such as Xiaohongshu: a cover, a short note and comments. IYS Community is its own place, built for conversations about IYS, the Mac and making things.</p>
+                </details>
+                <details>
+                    <summary>Do I need an IYS account?</summary>
+                    <p>Yes. One account will carry your name, notes and comments across IYS.</p>
+                </details>
+                <details>
+                    <summary>When can I try it?</summary>
+                    <p>The first build is being made now. Email IYS and we will let you know when it is ready to open.</p>
+                </details>
+            </div>
+        </section>
+
+        <section class="critter-cta content-width">
+            <p>Want to be there when it opens?</p>
+            <a class="text-link" href="mailto:iys-ian@outlook.com?subject=IYS%20Community">Email IYS <span aria-hidden="true">→</span></a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Questions? <a href="mailto:iys-ian@outlook.com">Email IYS</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
