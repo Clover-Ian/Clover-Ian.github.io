@@ -26,7 +26,7 @@
     <title>IYS Community | IYS</title>
     <link rel="icon" type="image/png" href="IYS Website.png">
     <link rel="stylesheet" href="style.css?v=20261219c">
-    <script src="version-check.js?v=20261220.2054"></script>
+    <script src="version-check.js?v=20261220.2059"></script>
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261213a" defer></script>
@@ -407,6 +407,20 @@
             padding-top: 12px;
             border-top: 1px solid var(--line);
         }
+
+        .note-delete {
+            margin-left: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .note-delete:hover { color: #b3382c; }
+        .note-delete:focus-visible { outline: 2px solid #8abfff; outline-offset: 3px; border-radius: 4px; }
 
         .like-button,
         .comment-count {
@@ -1035,6 +1049,7 @@
                         ? c.storage.from(MEDIA_BUCKET).getPublicUrl(row.media_path).data.publicUrl
                         : null,
                     mediaType: row.media_type || '',
+                    mediaPath: row.media_path || null,
                     cover: look.cover,
                     emoji: look.emoji
                 };
@@ -1145,6 +1160,9 @@
                                 <span class="heart" aria-hidden="true">${post.liked ? '♥' : '♡'}</span><span data-like-count>${Number(post.likes) || 0}</span>
                             </button>
                             <span class="comment-count" aria-hidden="true">💬 ${comments.length}</span>
+                            ${currentUser && post.user_id === currentUser.id
+                                ? `<button type="button" class="note-delete" data-delete="${escapeHTML(post.id)}" aria-label="Delete this note">Delete</button>`
+                                : ''}
                         </div>
                         <details class="note-comments"${open}>
                             <summary>${escapeHTML(summary)}</summary>
@@ -1350,6 +1368,46 @@
             }
         }
 
+        async function handleDelete(id) {
+            if (!currentUser) {
+                if (!(await ensureSignedIn())) {
+                    goToSignIn();
+                    return;
+                }
+            }
+            const post = postsById.get(id);
+            if (!post || post.user_id !== currentUser.id) return;
+            if (!window.confirm('Delete this note? Its comments, likes and any attached media will be removed. This cannot be undone.')) return;
+
+            const index = allPosts.findIndex((item) => item.id === id);
+            if (index < 0) return;
+            allPosts.splice(index, 1);
+            postsById.delete(id);
+            renderFeed();
+
+            try {
+                const c = await waitForClient();
+                if (!c) throw new Error('The community service could not be reached.');
+                const { data, error } = await c.from('community_posts')
+                    .delete()
+                    .eq('id', id)
+                    .eq('user_id', currentUser.id)
+                    .select('id');
+                if (error) throw error;
+                if (!Array.isArray(data) || !data.length) throw new Error('That note could not be deleted.');
+                clearFailure();
+                if (post.mediaPath) {
+                    const { error: mediaError } = await c.storage.from(MEDIA_BUCKET).remove([post.mediaPath]);
+                    if (mediaError) showFailure(mediaError, 'The note was deleted, but its media could not be removed: ');
+                }
+            } catch (error) {
+                allPosts.splice(Math.min(index, allPosts.length), 0, post);
+                postsById.set(id, post);
+                renderFeed();
+                showFailure(error, 'Could not delete the note: ');
+            }
+        }
+
         async function handleComment(form) {
             const id = form.dataset.post;
             const input = form.querySelector('input');
@@ -1395,6 +1453,11 @@
                 renderFeed();
             });
             grid.addEventListener('click', (event) => {
+                const remove = event.target.closest('[data-delete]');
+                if (remove) {
+                    handleDelete(remove.dataset.delete);
+                    return;
+                }
                 const like = event.target.closest('[data-like]');
                 if (like) handleLike(like.dataset.like);
             });
