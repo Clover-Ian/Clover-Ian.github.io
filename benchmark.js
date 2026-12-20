@@ -1786,6 +1786,30 @@
     return `${Math.round(value)}`;
   }
 
+  const BOARD_TIER_LABELS = { vip: 'VIP', svip: 'SVIP', iysvip: 'IYSVIP' };
+
+  function isBoardTier(value) {
+    return typeof value === 'string'
+      && Object.prototype.hasOwnProperty.call(BOARD_TIER_LABELS, value);
+  }
+
+  function setBoardTierBadge(node, tier) {
+    if (!node) return;
+    const name = node.querySelector('.hb-board-name');
+    if (!name) return;
+    let badge = name.querySelector('.hb-board-pro');
+    if (!isBoardTier(tier)) {
+      if (badge) badge.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement('span');
+      name.append(badge);
+    }
+    badge.className = `hb-board-pro tier-${tier}`;
+    badge.textContent = BOARD_TIER_LABELS[tier];
+  }
+
   /** 把一条成绩写进共享表，供排行榜读取；表不存在时静默跳过 */
   async function saveScoreToBoard(test, value, extra = {}) {
     const client = window.iysSupabase;
@@ -1797,11 +1821,18 @@
       // 只显示用户名（注册时填的 Name）；没填就显示 Player，绝不用邮箱
       const displayName = user.user_metadata?.display_name;
       const name = (typeof displayName === 'string' && displayName.trim()) || 'Player';
+      const tier = window.IYS?.license?.tier?.();
       const { error } = await client.from('benchmark_scores').insert({
         user_id: user.id,
         test,
         value,
-        detail: { name, avatar: user.user_metadata?.avatar_url || null, pro: Boolean(window.IYS?.license?.isPro()), ...extra },
+        detail: {
+          name,
+          avatar: user.user_metadata?.avatar_url || null,
+          pro: Boolean(window.IYS?.license?.isPro()),
+          tier: isBoardTier(tier) ? tier : null,
+          ...extra,
+        },
       });
       if (error) {
         console.warn('[benchmark] 排行榜写入失败：', error.message);
@@ -1923,11 +1954,11 @@
       nameText.textContent = display;
       name.append(nameText);
 
-      if (row.detail?.pro) {
-        const pro = document.createElement('span');
-        pro.className = 'hb-board-pro';
-        pro.textContent = 'PRO';
-        name.append(pro);
+      if (isBoardTier(row.detail?.tier)) {
+        const knownTier = document.createElement('span');
+        knownTier.className = `hb-board-pro tier-${row.detail.tier}`;
+        knownTier.textContent = BOARD_TIER_LABELS[row.detail.tier];
+        name.append(knownTier);
       }
 
       const score = document.createElement('span');
@@ -1947,20 +1978,53 @@
       ]);
 
       withTimeout(client.rpc('pro_users', { p_ids: ids }), 4000)
-        .then((result) => {
+        .then(async (result) => {
+          if (token !== leaderboardToken) return;
           const rows = result?.data;
           if (!Array.isArray(rows)) return;
           const proIds = new Set(rows.map((row) => row.user_id));
+
+          // A stored score may contain an old pro/tier flag. The RPC is the
+          // live source of truth for who still has an active membership.
           lbRows.querySelectorAll('[data-user-id]').forEach((node) => {
-            if (!proIds.has(node.dataset.userId)) return;
-            if (node.querySelector('.hb-board-pro')) return;
-            const nameEl = node.querySelector('.hb-board-name');
-            if (!nameEl) return;
-            const badge = document.createElement('span');
-            badge.className = 'hb-board-pro';
-            badge.textContent = 'PRO';
-            nameEl.append(badge);
+            if (!proIds.has(node.dataset.userId)) setBoardTierBadge(node, null);
           });
+
+          const proRows = top.filter((row) => row.user_id && proIds.has(row.user_id));
+          if (!proRows.length) return;
+
+          // pro_users returns ids only; public_profile is the existing public
+          // source for the actual tier. Fetch it only for current Pro users.
+          const work = proRows.slice();
+          const workers = Array.from({ length: Math.min(4, work.length) }, async () => {
+            while (work.length) {
+              const row = work.shift();
+              const node = lbRows.querySelector(`[data-user-id="${row.user_id}"]`);
+              if (!node) continue;
+              const display = liveNames.get(row.user_id) || row.detail?.name || 'Player';
+              let tier = isBoardTier(row.detail?.tier) ? row.detail.tier : null;
+              if (!tier && row.user_id === me) {
+                const ownTier = window.IYS?.license?.tier?.();
+                if (isBoardTier(ownTier)) tier = ownTier;
+              }
+              if (display && display !== 'Player') {
+                try {
+                  const profileResult = await withTimeout(
+                    client.rpc('public_profile', { p_username: display }),
+                    3000
+                  );
+                  if (token !== leaderboardToken) return;
+                  const profile = profileResult?.data;
+                  if (profile?.ok && profile.id === row.user_id && isBoardTier(profile.tier)) {
+                    tier = profile.tier;
+                  }
+                } catch { /* keep the fallback tier */ }
+              }
+              if (token !== leaderboardToken) return;
+              setBoardTierBadge(node, tier || 'vip');
+            }
+          });
+          await Promise.all(workers);
         })
         .catch(() => { /* 没有这个函数就不显示角标 */ });
     }
