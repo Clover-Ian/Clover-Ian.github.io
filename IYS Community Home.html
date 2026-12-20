@@ -26,7 +26,7 @@
     <title>IYS Community | IYS</title>
     <link rel="icon" type="image/png" href="IYS Website.png">
     <link rel="stylesheet" href="style.css?v=20261219c">
-    <script src="version-check.js?v=20261220.2059"></script>
+    <script src="version-check.js?v=20261220.2102"></script>
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261213a" defer></script>
@@ -826,6 +826,17 @@
         </div>
     </footer>
 
+    <dialog class="account-settings-dialog site-confirm" id="community-delete-dialog" aria-labelledby="community-delete-title" aria-describedby="community-delete-text">
+        <form class="account-settings-form" method="dialog">
+            <h2 id="community-delete-title">Delete this note?</h2>
+            <p class="account-delete-warning" id="community-delete-text">Its comments, likes and any attached media will be removed. This cannot be undone.</p>
+            <div class="account-email-actions">
+                <button class="account-email-cancel" type="button" data-community-delete-cancel>Cancel</button>
+                <button class="account-delete-submit" type="button" data-community-delete-confirm>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
     <script>
     (() => {
         'use strict';
@@ -877,6 +888,9 @@
         const grid = $('#community-grid');
         const empty = $('#community-empty');
         const errorBox = $('#community-error');
+        const deleteDialog = $('#community-delete-dialog');
+        const deleteDialogConfirm = deleteDialog?.querySelector('[data-community-delete-confirm]');
+        const deleteDialogCancel = deleteDialog?.querySelector('[data-community-delete-cancel]');
 
         let client = null;
         let currentUser = null;
@@ -1368,6 +1382,32 @@
             }
         }
 
+        function askDeleteConfirm() {
+            return new Promise((resolve) => {
+                if (!deleteDialog || !deleteDialogConfirm || !deleteDialogCancel || typeof deleteDialog.showModal !== 'function') {
+                    resolve(false);
+                    return;
+                }
+                const finish = (value) => {
+                    deleteDialogConfirm.removeEventListener('click', onConfirm);
+                    deleteDialogCancel.removeEventListener('click', onCancel);
+                    deleteDialog.removeEventListener('cancel', onDialogCancel);
+                    if (deleteDialog.open) deleteDialog.close();
+                    resolve(value);
+                };
+                const onConfirm = () => finish(true);
+                const onCancel = () => finish(false);
+                const onDialogCancel = (event) => {
+                    event.preventDefault();
+                    finish(false);
+                };
+                deleteDialogConfirm.addEventListener('click', onConfirm);
+                deleteDialogCancel.addEventListener('click', onCancel);
+                deleteDialog.addEventListener('cancel', onDialogCancel);
+                deleteDialog.showModal();
+            });
+        }
+
         async function handleDelete(id) {
             if (!currentUser) {
                 if (!(await ensureSignedIn())) {
@@ -1377,7 +1417,7 @@
             }
             const post = postsById.get(id);
             if (!post || post.user_id !== currentUser.id) return;
-            if (!window.confirm('Delete this note? Its comments, likes and any attached media will be removed. This cannot be undone.')) return;
+            if (!(await askDeleteConfirm())) return;
 
             const index = allPosts.findIndex((item) => item.id === id);
             if (index < 0) return;
