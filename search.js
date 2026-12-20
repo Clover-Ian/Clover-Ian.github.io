@@ -12,7 +12,7 @@
     ['Website', 'IYS Website.html', 'critters community guides'],
     ['IYS Critters', 'IYS Critters.html', 'pet'],
     ['IYS Community', 'IYS Community.html', 'community discussion forum notes images video'],
-    ['IYS macOS Guides', 'IYS macOS Guides.html', 'macos tutorials guides manuals handbooks download'],
+    ['IYS macOS Guides', 'IYS macOS Guides Home.html', 'macos tutorials guides manuals handbooks download icon edition mac user manual pdf'],
     ['Developer tools', 'IYS Developer.html', 'stl image codec qr photo url'],
     ['IYS STL Viewer', 'IYS STL Viewer.html', '3d model'],
     ['IYS Image Tool', 'IYS Image Tool.html', 'resize convert'],

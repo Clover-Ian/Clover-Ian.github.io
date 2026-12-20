@@ -94,7 +94,7 @@
           ['IYS Arcade', 'IYS Arcade.html'],
           ['IYS Critters', 'IYS Critters.html'],
           ['IYS Community', 'IYS Community.html'],
-          ['IYS macOS Guides', 'IYS macOS Guides.html'],
+          ['IYS macOS Guides', 'IYS macOS Guides Home.html'],
         ] },
       ],
     },
