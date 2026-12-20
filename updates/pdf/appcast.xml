@@ -3,36 +3,35 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.0.1</title>
-            <pubDate>Sat, 19 Dec 2026 22:15:39 +0800</pubDate>
-            <sparkle:version>23</sparkle:version>
-            <sparkle:shortVersionString>3.0.1</sparkle:shortVersionString>
+            <title>3.0.2</title>
+            <pubDate>Sun, 20 Dec 2026 15:53:29 +0800</pubDate>
+            <sparkle:version>24</sparkle:version>
+            <sparkle:shortVersionString>3.0.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.0.1</h2>
-<p>IYS PDF 3.0.1 is a bug-fix update for the 3.0 original-text release. It includes the original-text editing features of 3.0.</p>
-<h3>Fixed in 3.0.1</h3>
+<h2>IYS PDF 3.0.2</h2>
+<p>IYS PDF 3.0.2 adds images. You can insert a JPG/JPEG, PNG or WebP picture onto the current page and work with it like any other mark.</p>
+<h3>New in 3.0.2</h3>
 <ul>
-<li><strong>⌘O no longer closes the main window.</strong> It opens the PDF picker as expected. The window cleanup no longer mistakes the open panel for a second document window, and the duplicate ⌘O shortcut in the empty state has been removed.</li>
-<li><strong>Original-text clicks now edit the clicked segment.</strong> Clicking a list number, sentence or column edits that part, including PDFs whose text layer groups line numbers or two columns into one PDFKit line.</li>
-<li><strong>Missing characters no longer fail when the PDF font cannot supply them.</strong> The engine can add a minimal cmap to an embedded font that lacks one, and can use a reported Arial or Times New Roman fallback for a missing glyph. The status names the substitute font.</li>
-<li><strong>Clearer warnings and status.</strong> Original-text alerts and the success status no longer expose internal fidelity fields.</li>
+<li><strong>Insert Images.</strong> Use the new image button in the toolbar, or <strong>Tools → Insert Image…</strong> (⇧⌘I). The file picker accepts JPG/JPEG, PNG and WebP.</li>
+<li><strong>Centered on the current page.</strong> A new image appears at the center of the current page. Large pictures are scaled down to fit; small pictures keep their natural size.</li>
+<li><strong>Selected immediately.</strong> After inserting, the image is selected so it can be moved at once.</li>
+<li><strong>Edit like a mark.</strong> Drag to move, drag a corner to resize, use the link button to keep the image's proportions, and drag the knob above the frame to rotate. Click an empty part of the page or press Esc to deselect.</li>
+<li><strong>Delete, erase and undo.</strong> Delete an image with Backspace or the eraser. Inserting an image can be undone and redone like other marks.</li>
+<li><strong>Flattened on save.</strong> Images are written into the page content on save, so they appear the same in Preview, on iPhone or on Windows.</li>
+<li><strong>Translated.</strong> The new interface text is available in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian and Portuguese.</li>
 </ul>
-<h3>Included from IYS PDF 3.0</h3>
+<h3>Requirements</h3>
 <ul>
-<li>Real original-text editing with the T tool.</li>
-<li>Editable OCR text layers; pure scans without a text layer are refused.</li>
-<li>Font subset extension for missing characters, with reported fallback fonts.</li>
-<li>Undo and redo for original-text edits.</li>
-<li>Accurate click targeting, no leftover editing boxes, continuous underlines, and Return to commit.</li>
-<li>Self-contained PDF engine; no Python installation required.</li>
+<li>macOS 26 or later and Apple Silicon (arm64).</li>
+<li>The app bundle is about 100 MB because it includes the original-text helper and its Python runtime. Users do not need to install Python separately.</li>
 </ul>
-<p><strong>Requirements:</strong> macOS 26 or later, Apple Silicon. The 3.0.1 app bundle is about 100 MB because it includes the original-text helper and its Python runtime.</p>
+<p>All features from IYS PDF 3.0 and 3.0.1 remain available.</p>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.0.1_macOS_Arm64.zip"
-                       length="51102015"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.0.2_macOS_Arm64.zip"
+                       length="51119558"
                        type="application/octet-stream"
-                       sparkle:edSignature="zmWNG5s9hDuxKkyf9g17PNlCC1j1x2WOsK+fDaoazWLrW8PcrXe/DxxXuHeau20fXWEkrxYf+/Ehze/RVgo9Bg==" />
+                       sparkle:edSignature="MJhJDkl7tFyAZembcw58b8vjdTv1S7MFnb7N8xicAD2uuRAl6GpxWRxzojpvlEvNko9UI4lzlJOTdx55o8hpBA==" />
         </item>
     </channel>
 </rss>
