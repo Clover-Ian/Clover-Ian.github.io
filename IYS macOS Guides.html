@@ -46,6 +46,15 @@
     stroke-width: 2.6;
     stroke-linejoin: round;
 }
+body.guides-background {
+    background-color: #faf7f0;
+    background-image:
+        radial-gradient(circle at 1px 1px, rgb(72 58 37 / 6%) 1px, transparent 0),
+        radial-gradient(ellipse at 100% 0%, rgb(255 224 158 / 32%), transparent 48%),
+        radial-gradient(ellipse at 0% 100%, rgb(188 220 205 / 34%), transparent 48%);
+    background-size: 24px 24px, auto, auto;
+    background-attachment: fixed;
+}
 </style>
     <script src="search.js?v=20261220b" defer></script>
     <script src="mobile-nav.js?v=2" defer></script>
@@ -70,7 +79,7 @@
     <script src="messages.js?v=20261116e" defer></script>
     <script src="scroll-center.js?v=20261126a" defer></script>
 </head>
-<body class="corner-background">
+<body class="guides-background">
     <header class="site-header">
         <nav class="navigation" aria-label="Main navigation">
             <a class="brand" href="index.html" aria-label="IYS home">IYS</a>

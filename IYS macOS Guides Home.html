@@ -2,10 +2,36 @@
 <html lang="en">
 <head>
     <style>
-.site-header .navigation { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 54px; }
+/* 首帧就固定导航位置，避免样式表加载前的闪动 */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
 .site-header .brand { display: inline-flex; align-items: center; }
-.site-header .nav-links { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex: 1 1 auto; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
     </style>
+    <script src="search.js?v=20261220b" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Short macOS tutorials and downloadable handbooks by IYS. The IYS Mac User Manual — Icon Edition is ready to read and keep.">
@@ -13,7 +39,30 @@
     <link rel="icon" type="image/png" href="IYS Website.png">
     <link rel="apple-touch-icon" href="IYS Website.png">
     <link rel="stylesheet" href="style.css?v=20261219c">
+    <script src="version-check.js?v=20261219.2033"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261213a" defer></script>
+    <script src="account-nav.js?v=20261214a" defer></script>
+    <script src="ai-assistant.js?v=20261219.2029" defer></script>
+    <script src="mega-menu.js?v=20261220b" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="announcements.js?v=20261126b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
     <style>
+        /* The guides shelf is its own corner of IYS, so it gets a paper-like
+           background rather than the main site's pink/blue corner glows. */
+        body.guides-background {
+            background-color: #faf7f0;
+            background-image:
+                radial-gradient(circle at 1px 1px, rgb(72 58 37 / 6%) 1px, transparent 0),
+                radial-gradient(ellipse at 100% 0%, rgb(255 224 158 / 32%), transparent 48%),
+                radial-gradient(ellipse at 0% 100%, rgb(188 220 205 / 34%), transparent 48%);
+            background-size: 24px 24px, auto, auto;
+            background-attachment: fixed;
+        }
+
         .visually-hidden {
             position: absolute;
             width: 1px;
@@ -241,13 +290,23 @@
         }
     </style>
 </head>
-<body class="corner-background">
+<body class="guides-background">
     <header class="site-header">
         <nav class="navigation" aria-label="Main navigation">
             <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
-            <div class="nav-links">
-                <a class="text-link" href="IYS Website.html">All websites</a>
-                <a class="text-link" href="IYS macOS Guides.html">About IYS macOS Guides <span aria-hidden="true">→</span></a>
+            <div class="nav-links"><span class="nav-main">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a href="IYS Software.html">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a class="current" href="IYS Website.html" aria-current="page" data-mega="explore">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Membership</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
             </div>
         </nav>
     </header>
@@ -362,7 +421,7 @@
 
     <footer class="site-footer">
         <div class="footer-inner">
-            <p>Guides and handbooks written and illustrated by IYS. <a href="IYS macOS Guides.html">About the series</a>.</p>
+            <p>Guides and handbooks written and illustrated by IYS. <a href="IYS macOS Guides.html">About IYS macOS Guides</a>.</p>
             <nav class="footer-policy-links" aria-label="Policies">
                 <a href="terms.html">Terms of Service</a>
                 <a href="privacy.html">Privacy Policy</a>
