@@ -3,33 +3,29 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.2.0</title>
-            <pubDate>Sun, 20 Dec 2026 17:04:15 +0800</pubDate>
-            <sparkle:version>28</sparkle:version>
-            <sparkle:shortVersionString>3.2.0</sparkle:shortVersionString>
+            <title>3.2.1</title>
+            <pubDate>Sun, 20 Dec 2026 17:27:53 +0800</pubDate>
+            <sparkle:version>29</sparkle:version>
+            <sparkle:shortVersionString>3.2.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.2.0</h2>
-<p>IYS PDF 3.2.0 replaces the original-text helper with a native Swift PDF text-layer editor. The T (Edit Text) tool no longer needs a Python runtime, a bundled 99 MB helper, or a first-use download.</p>
-<h3>New in 3.2.0</h3>
+<h2>IYS PDF 3.2.1</h2>
+<p>IYS PDF 3.2.1 fixes multi-tab editing and file drops when a PDF is already open.</p>
+<h3>Fixes</h3>
 <ul>
-<li><strong>Native T tool.</strong> The Edit Text tool reads and rewrites PDF text-show operations directly in Swift, then saves the result with a self-contained incremental PDF update.</li>
-<li><strong>Much smaller app.</strong> The app bundle is now about 7 MB instead of about 100 MB.</li>
-<li><strong>No helper download.</strong> There is no Python engine to download or install.</li>
-<li><strong>Original-text edits where safe.</strong> Upright PDFs with uniform font and size runs, using fonts that already contain the replacement characters, are written back into the original text layer.</li>
-<li><strong>Honest fallback.</strong> If a glyph is missing from an embedded subset, a line mixes fonts or sizes, a page is rotated, or the run has another structure the writer cannot safely change, the typed text stays as an editable overlay and the app says so.</li>
-<li><strong>Pure scans still refused.</strong> A PDF page with no text layer still cannot be edited with T.</li>
+<li><strong>Drop images into an open PDF.</strong> Finder image drops now reach IYS PDF even when a document is already open. PDFKit was registering itself as a Finder file-drop target and taking the drop before the window's own handler.</li>
+<li><strong>Drop PDFs onto an open window.</strong> Dropping a PDF now opens it in a new tab even when another PDF is already open.</li>
+<li><strong>Delete in the second and later tabs.</strong> Backspace/Delete and the single-key tool shortcuts now act on the selected tab instead of the first tab's model.</li>
+<li><strong>Multi-tab state cleanup.</strong> Page-change notifications update the selected tab, closing the window checks every tab for unsaved changes, and the drawing/text colour is shared across tabs.</li>
+<li><strong>Colour default and inheritance.</strong> The drawing/text colour starts black and inherits the last chosen colour across tabs and launches.</li>
+<li><strong>T inspector text.</strong> Removed the old fallback-font wording and described the editable-overlay behaviour instead.</li>
 </ul>
-<p>All features from IYS PDF 3.1.2 remain available.</p>
-<h3>Requirements</h3>
-<ul>
-<li>macOS 26 or later and Apple Silicon (arm64).</li>
-</ul>
+<p>Requirements: macOS 26 or later and Apple Silicon (arm64). The app remains about 7 MB with no Python runtime or helper download.</p>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.0_macOS_Arm64.zip"
-                       length="2471141"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.1_macOS_Arm64.zip"
+                       length="2481753"
                        type="application/octet-stream"
-                       sparkle:edSignature="1yksABDIVmThfTCEfO5NADpZosElnJbYSuvqsxLpRQ0dqxCnaV3nmJVIMSExGwpRfG2Rt2cjHiVeQlzmh/IlBg==" />
+                       sparkle:edSignature="Qmn+3QwbnKhPs7oM06RuO346z0DavBcSGU6OZgC1/r30euq8DNsNj0LkVhjt5wJRAMrWiUmLAb5c3GJVo9BwDw==" />
         </item>
     </channel>
 </rss>
