@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* Keep the header from flickering before the stylesheet loads. */
+.site-header .navigation { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 54px; }
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex: 1 1 auto; }
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+    </style>
+    <script src="search.js?v=20261220b" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>IYS Community — Preview</title>
+    <link rel="icon" type="image/png" href="IYS Website.png">
+    <link rel="stylesheet" href="style.css?v=20261219c">
+    <script src="version-check.js?v=20261219.2033"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261213a" defer></script>
+    <script src="account-nav.js?v=20261214a" defer></script>
+    <script src="ai-assistant.js?v=20261219.2029" defer></script>
+    <script src="mega-menu.js?v=20261220b" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
+    <style>
+        body.community-background {
+            background-color: #fbf9fd;
+            background-image:
+                radial-gradient(circle at 1px 1px, rgb(92 72 120 / 6%) 1px, transparent 0),
+                radial-gradient(ellipse at 100% 0%, rgb(255 224 248 / 30%), transparent 46%),
+                radial-gradient(ellipse at 0% 100%, rgb(210 231 255 / 34%), transparent 46%);
+            background-size: 24px 24px, auto, auto;
+            background-attachment: fixed;
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .compose-preview[hidden] { display: none; }
+
+        .community-page {
+            width: min(1180px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 34px 0 72px;
+        }
+
+        .community-head {
+            padding: 42px 0 34px;
+            text-align: center;
+        }
+
+        .community-head h1 {
+            margin-bottom: 10px;
+            font-size: clamp(38px, 6vw, 62px);
+        }
+
+        .community-head p:not(.eyebrow) {
+            max-width: 650px;
+            margin: 0 auto 10px;
+            color: var(--muted);
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .community-head .local-fine {
+            max-width: 610px;
+            margin-top: 16px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .local-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 18px;
+            padding: 6px 13px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 12px;
+            letter-spacing: .03em;
+        }
+
+        .compose-card {
+            margin: 0 0 24px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--surface);
+        }
+
+        .compose-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .compose-head h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .compose-head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .compose-card input[type="text"],
+        .compose-card textarea,
+        .compose-card select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .compose-card input[type="text"]:focus,
+        .compose-card textarea:focus,
+        .compose-card select:focus,
+        .local-search:focus {
+            border-color: #8abfff;
+            box-shadow: 0 0 0 3px rgb(138 191 255 / 25%);
+        }
+
+        .compose-card input[type="text"] { margin-bottom: 10px; }
+        .compose-card textarea { min-height: 104px; resize: vertical; line-height: 1.55; }
+
+        .compose-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .compose-tools {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .media-pick {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--ink);
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .media-pick:hover { border-color: #b9b9c2; }
+        .media-pick input { display: none; }
+
+        .post-button {
+            min-height: 38px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--blue);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .post-button:hover { background: #0077ed; }
+        .post-button:disabled { opacity: .55; cursor: wait; }
+
+        .compose-preview {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-top: 14px;
+            padding: 12px;
+            border: 1px dashed #c8c8d0;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        .compose-preview img,
+        .compose-preview video {
+            display: block;
+            max-width: min(260px, 48vw);
+            max-height: 170px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .compose-preview-info { min-width: 0; font-size: 13px; color: var(--muted); }
+        .compose-preview-info strong { display: block; color: var(--ink); overflow-wrap: anywhere; }
+        .compose-preview button {
+            margin-top: 8px;
+            padding: 4px 9px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .compose-message { min-height: 20px; margin: 10px 0 0; color: var(--muted); font-size: 13px; }
+        .compose-message.is-error { color: #b3261e; }
+        .compose-message.is-ok { color: #247a3b; }
+
+        .feed-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 30px 0 16px;
+        }
+
+        .local-search {
+            width: min(330px, 100%);
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .tag-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            flex: 1 1 auto;
+            justify-content: flex-end;
+        }
+
+        .tag-chip {
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .tag-chip.is-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: #fff;
+        }
+
+        .note-cover {
+            display: grid;
+            min-height: 0;
+            aspect-ratio: 4 / 3;
+            overflow: hidden;
+            background: #f4f4f7;
+            place-items: center;
+        }
+
+        .note-cover span { font-size: clamp(50px, 7vw, 76px); line-height: 1; }
+
+        .note-cover img,
+        .note-cover video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .note-cover--talk { background: linear-gradient(135deg, #ffe7dc, #ffddea); }
+        .note-cover--finder { background: linear-gradient(135deg, #dcefff, #e9e4ff); }
+        .note-cover--icons { background: linear-gradient(135deg, #ffe1ea, #fff2cd); }
+        .note-cover--music { background: linear-gradient(135deg, #dff8ef, #e4efff); }
+        .note-cover--making { background: linear-gradient(135deg, #f0e7ff, #ffeae0); }
+        .note-cover--question { background: linear-gradient(135deg, #fff0bd, #ffe5d2); }
+
+        .note-content {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: 16px 17px 14px;
+        }
+
+        .note-tag {
+            align-self: flex-start;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .note-title {
+            margin: 0 0 7px;
+            font-size: 20px;
+            line-height: 1.25;
+        }
+
+        .note-body {
+            margin: 0 0 14px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .note-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: auto;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .author-badge {
+            display: grid;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #ececf2;
+            color: var(--ink);
+            font-size: 10px;
+            font-weight: 700;
+            place-items: center;
+        }
+
+        .note-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
+        }
+
+        .like-button,
+        .comment-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .like-button:hover { color: var(--ink); }
+        .like-button.is-liked { color: #d04473; }
+        .like-button.is-liked .heart { color: #d04473; }
+
+        .note-comments {
+            margin-top: 12px;
+            border-top: 1px solid var(--line);
+        }
+
+        .note-comments summary {
+            padding: 10px 0 0;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .note-comments summary:focus-visible { outline: 3px solid #8abfff; outline-offset: 3px; border-radius: 4px; }
+
+        .comment-list { display: grid; gap: 8px; margin-top: 10px; }
+
+        .community-comment {
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .community-comment strong { color: var(--ink); font-weight: 600; }
+
+        .comment-form {
+            display: flex;
+            gap: 7px;
+            margin-top: 9px;
+        }
+
+        .comment-form input {
+            min-width: 0;
+            flex: 1;
+            padding: 7px 9px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .comment-form button {
+            padding: 0 11px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: #fff;
+            color: var(--ink);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .community-empty {
+            padding: 42px 20px;
+            border: 1px dashed var(--line);
+            border-radius: 22px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .community-error {
+            margin: 16px 0;
+            padding: 12px 14px;
+            border: 1px solid #f0c9c5;
+            border-radius: 12px;
+            background: #fff8f7;
+            color: #a5281d;
+            font-size: 13px;
+        }
+
+        @media (max-width: 920px) {
+            .community-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 620px) {
+            .community-page { width: min(100% - 28px, 1180px); padding-top: 10px; }
+            .community-head { padding: 30px 0 24px; }
+            .community-grid { grid-template-columns: 1fr; }
+            .compose-card { padding: 17px; }
+            .compose-head { display: block; }
+            .compose-head p { margin-top: 5px; }
+            .feed-toolbar { display: block; }
+            .local-search { width: 100%; margin-bottom: 12px; }
+            .tag-filters { justify-content: flex-start; }
+        }
+
+        .community-actions { margin-top: 18px; }
+
+        .new-note-button {
+            min-height: 40px;
+            padding: 0 20px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--blue);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .new-note-button:hover { background: #0077ed; }
+
+        #feed-view[hidden],
+        #compose-view[hidden] { display: none; }
+
+        .compose-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .compose-back:hover { color: var(--ink); }
+
+        .compose-intro {
+            max-width: 660px;
+            margin: 0 auto;
+            padding: 22px 0 28px;
+            text-align: center;
+        }
+
+        .compose-intro h1 {
+            margin: 0 0 10px;
+            font-size: clamp(34px, 5vw, 52px);
+        }
+
+        .compose-intro p:not(.eyebrow) {
+            max-width: 560px;
+            margin: 0 auto;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .compose-card--page {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        body.is-composing .site-footer { display: none; }
+
+        .topic-picker { position: relative; display: inline-flex; }
+
+        .topic-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 0 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--ink);
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            transition: border-color .18s ease, background .18s ease;
+        }
+
+        .topic-button:hover { border-color: #b9b9c2; }
+        .topic-button:focus-visible { outline: 3px solid rgb(138 191 255 / 35%); outline-offset: 2px; }
+
+        .topic-button-label {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .topic-button-value {
+            max-width: 180px;
+            overflow: hidden;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .topic-button-chevron {
+            flex: none;
+            color: var(--muted);
+            transition: transform .18s ease;
+        }
+
+        .topic-button[aria-expanded="true"] .topic-button-chevron { transform: rotate(180deg); }
+
+        .topic-menu {
+            position: absolute;
+            z-index: 40;
+            top: calc(100% + 8px);
+            left: 0;
+            width: min(420px, calc(100vw - 56px));
+            max-height: 360px;
+            overflow: auto;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: #fff;
+            box-shadow: 0 16px 40px rgb(20 16 12 / 14%);
+        }
+
+        .topic-menu[hidden] { display: none; }
+
+        .topic-menu-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .topic-option {
+            padding: 6px 11px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fbfaf7;
+            color: var(--muted);
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+            line-height: 1.2;
+            transition: border-color .18s ease, color .18s ease, background .18s ease;
+        }
+
+        .topic-option:hover {
+            border-color: #b9b9c2;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .topic-option[aria-pressed="true"] {
+            border-color: var(--ink);
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .topic-custom {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
+        }
+
+        .topic-custom input[type="text"] {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+            padding: 8px 11px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .topic-custom input[type="text"]:focus {
+            border-color: #8abfff;
+            box-shadow: 0 0 0 3px rgb(138 191 255 / 25%);
+        }
+
+        .topic-custom-apply {
+            min-height: 34px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--blue);
+            color: #fff;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        .topic-custom-apply:hover { background: #0077ed; }
+    </style>
+</head>
+<body class="community-background">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links">
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="community-page">
+        <div id="community-error" class="community-error" hidden></div>
+
+        <div id="feed-view">
+            <section class="community-head">
+                <span class="local-pill">Preview build · not open yet</span>
+                <p class="eyebrow">Notes, pictures, comments</p>
+                <h1>IYS Community</h1>
+                <p>A card feed for talking about the apps, the Mac, and the things we're making. Start with notes, images and video; everything here stays on this Mac.</p>
+                <p class="local-fine">This is the preview build. Posts and comments are stored in this browser's local storage. Changes do not leave this device.</p>
+                <p class="community-actions">
+                    <button type="button" class="new-note-button" id="new-note-button" aria-controls="compose-view">＋ Create a note</button>
+                </p>
+            </section>
+
+            <section class="feed-toolbar" aria-label="Filter notes">
+                <label class="visually-hidden" for="community-search">Search notes</label>
+                <input id="community-search" class="local-search" type="search" placeholder="Search notes" autocomplete="off">
+                <div id="tag-filters" class="tag-filters"></div>
+            </section>
+
+            <section id="community-grid" class="community-grid" aria-live="polite"></section>
+            <p id="community-empty" class="community-empty" hidden>No notes yet — be the first to start one.</p>
+        </div>
+
+        <div id="compose-view" hidden>
+            <a class="compose-back" href="IYS Community Home.html" id="compose-back">← Back to Community</a>
+            <section class="compose-intro">
+                <p class="eyebrow">Start something</p>
+                <h1 id="compose-heading">Make a note</h1>
+                <p>Write a short note, add a picture or a video, and give it a topic. Everything stays in this browser for now.</p>
+            </section>
+            <section class="compose-card compose-card--page" aria-labelledby="compose-heading">
+                <form id="compose-form">
+                    <label class="visually-hidden" for="note-title">Title</label>
+                    <input id="note-title" type="text" maxlength="90" placeholder="Give your note a title" autocomplete="off">
+
+                    <label class="visually-hidden" for="note-body">Note</label>
+                    <textarea id="note-body" maxlength="3000" placeholder="What do you want to share?"></textarea>
+
+                    <div class="compose-row">
+                        <div class="compose-tools">
+                            <div class="topic-picker" id="topic-picker">
+                                <button type="button" class="topic-button" id="topic-button" aria-haspopup="true" aria-expanded="false" aria-controls="topic-menu">
+                                    <span class="topic-button-label">Topic</span>
+                                    <span class="topic-button-value" id="topic-button-value">Small talk</span>
+                                    <svg class="topic-button-chevron" viewBox="0 0 12 8" width="10" height="7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 1.5 5 5 5-5"/></svg>
+                                </button>
+                                <input type="hidden" id="note-tag" value="Small talk">
+                                <div class="topic-menu" id="topic-menu" aria-label="Topic" hidden>
+                                    <div class="topic-menu-options" id="topic-menu-options"></div>
+                                    <div class="topic-custom">
+                                        <label class="visually-hidden" for="note-custom-tag">Custom topic</label>
+                                        <input id="note-custom-tag" type="text" maxlength="24" placeholder="Custom topic" autocomplete="off">
+                                        <button type="button" class="topic-custom-apply" id="topic-custom-apply">Use</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <label class="media-pick">
+                                <input id="note-media" type="file" accept="image/*,video/*">
+                                <span id="media-pick-label">＋ Add image or video</span>
+                            </label>
+                        </div>
+                        <button id="post-button" class="post-button" type="submit">Post note</button>
+                    </div>
+
+                    <div id="media-preview" class="compose-preview" hidden></div>
+                    <p id="compose-message" class="compose-message" role="status" aria-live="polite"></p>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Preview for the future IYS Community. Notes posted here stay in this browser. <a href="IYS Community.html">About IYS Community</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+    (() => {
+        'use strict';
+
+        const DB_NAME = 'iys-community-prototype';
+        const DB_VERSION = 1;
+        const POSTS = 'posts';
+        const MEDIA = 'media';
+        const TAGS = ['Small talk', 'macOS', 'Apps', 'Icons', 'Design', 'Making', 'Code', 'Tips', 'Showcase', 'Music', 'Question', 'Feedback'];
+        const TAG_LOOK = {
+            'Small talk': { cover: 'talk', emoji: '🪴' },
+            'macOS': { cover: 'finder', emoji: '📁' },
+            'Apps': { cover: 'finder', emoji: '🧩' },
+            'Icons': { cover: 'icons', emoji: '🖼️' },
+            'Design': { cover: 'icons', emoji: '🎨' },
+            'Making': { cover: 'making', emoji: '🛠️' },
+            'Code': { cover: 'finder', emoji: '⌨️' },
+            'Tips': { cover: 'question', emoji: '💡' },
+            'Showcase': { cover: 'making', emoji: '✨' },
+            'Music': { cover: 'music', emoji: '🎧' },
+            'Question': { cover: 'question', emoji: '❓' },
+            'Feedback': { cover: 'talk', emoji: '💬' }
+        };
+        const CUSTOM_LOOK = { cover: 'talk', emoji: '🏷️' };
+        const MAX_MEDIA_BYTES = 80 * 1024 * 1024;
+        const MAX_TOPIC_LENGTH = 24;
+
+        const $ = (selector) => document.querySelector(selector);
+        const composeForm = $('#compose-form');
+        const titleInput = $('#note-title');
+        const bodyInput = $('#note-body');
+        const tagInput = $('#note-tag');
+        const feedView = $('#feed-view');
+        const composeView = $('#compose-view');
+        const newNoteButton = $('#new-note-button');
+        const composeBack = $('#compose-back');
+        const topicPicker = $('#topic-picker');
+        const topicButton = $('#topic-button');
+        const topicButtonValue = $('#topic-button-value');
+        const topicMenu = $('#topic-menu');
+        const topicMenuOptions = $('#topic-menu-options');
+        const customTopicInput = $('#note-custom-tag');
+        const customTopicApply = $('#topic-custom-apply');
+        const mediaInput = $('#note-media');
+        const mediaLabel = $('#media-pick-label');
+        const mediaPreview = $('#media-preview');
+        const postButton = $('#post-button');
+        const composeMessage = $('#compose-message');
+        const searchInput = $('#community-search');
+        const tagFilters = $('#tag-filters');
+        const grid = $('#community-grid');
+        const empty = $('#community-empty');
+        const errorBox = $('#community-error');
+
+        let dbPromise;
+        let activeTag = 'All';
+        let feedTags = [];
+        let query = '';
+        let pendingFile = null;
+        let pendingPreviewURL = null;
+        let renderedObjectURLs = [];
+        let openComments = null;
+
+        const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[character]));
+
+        const uid = () => {
+            if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+            return 'note-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+        };
+
+        const requestResult = (request) => new Promise((resolve, reject) => {
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+        });
+
+        function openDB() {
+            if (!('indexedDB' in window)) {
+                return Promise.reject(new Error('This browser does not support local storage.'));
+            }
+            if (dbPromise) return dbPromise;
+            dbPromise = new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = () => {
+                    const db = request.result;
+                    if (!db.objectStoreNames.contains(POSTS)) db.createObjectStore(POSTS, { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains(MEDIA)) db.createObjectStore(MEDIA);
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
+            });
+            return dbPromise;
+        }
+
+        async function getAllPosts() {
+            const db = await openDB();
+            const tx = db.transaction(POSTS, 'readonly');
+            const posts = await requestResult(tx.objectStore(POSTS).getAll());
+            return (posts || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        async function putPost(post) {
+            const db = await openDB();
+            const tx = db.transaction(POSTS, 'readwrite');
+            tx.objectStore(POSTS).put(post);
+            await new Promise((resolve, reject) => {
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+        }
+
+        async function putMedia(id, file) {
+            const db = await openDB();
+            const tx = db.transaction(MEDIA, 'readwrite');
+            tx.objectStore(MEDIA).put(file, id);
+            await new Promise((resolve, reject) => {
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+        }
+
+        async function getMedia(id) {
+            const db = await openDB();
+            const tx = db.transaction(MEDIA, 'readonly');
+            return requestResult(tx.objectStore(MEDIA).get(id));
+        }
+
+        async function removeLegacySeeds() {
+            const existing = await getAllPosts();
+            const seeds = existing.filter((post) => String(post.id || '').startsWith('seed-'));
+            if (!seeds.length) return;
+            const db = await openDB();
+            const tx = db.transaction([POSTS, MEDIA], 'readwrite');
+            for (const post of seeds) {
+                tx.objectStore(POSTS).delete(post.id);
+                if (post.mediaId) tx.objectStore(MEDIA).delete(post.mediaId);
+            }
+            await new Promise((resolve, reject) => {
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+                tx.onabort = () => reject(tx.error);
+            });
+        }
+
+        function setMessage(text, kind = '') {
+            composeMessage.textContent = text || '';
+            composeMessage.classList.toggle('is-error', kind === 'error');
+            composeMessage.classList.toggle('is-ok', kind === 'ok');
+        }
+
+        function showFailure(error) {
+            errorBox.hidden = false;
+            errorBox.textContent = 'Local community could not start: ' + (error && error.message ? error.message : 'unknown error');
+        }
+
+        function clearRenderedURLs() {
+            for (const url of renderedObjectURLs) URL.revokeObjectURL(url);
+            renderedObjectURLs = [];
+        }
+
+        function clearPendingMedia() {
+            if (pendingPreviewURL) URL.revokeObjectURL(pendingPreviewURL);
+            pendingPreviewURL = null;
+            pendingFile = null;
+            mediaInput.value = '';
+            mediaLabel.textContent = '＋ Add image or video';
+            mediaPreview.hidden = true;
+            mediaPreview.innerHTML = '';
+        }
+
+        function initials(name) {
+            return String(name || '?').split(/\s+/).map((part) => part[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+        }
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp || Date.now());
+            const today = new Date();
+            if (date.toDateString() === today.toDateString()) {
+                return date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+            }
+            return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+
+        function renderTagFilters() {
+            const allTags = ['All', ...feedTags];
+            tagFilters.innerHTML = allTags.map((tag) => `
+                <button type="button" class="tag-chip${tag === activeTag ? ' is-active' : ''}" data-tag="${escapeHTML(tag)}" aria-pressed="${tag === activeTag}">${escapeHTML(tag)}</button>
+            `).join('');
+        }
+
+        async function mediaFor(post) {
+            if (!post.mediaId) return null;
+            try {
+                const blob = await getMedia(post.mediaId);
+                if (!blob) return null;
+                const url = URL.createObjectURL(blob);
+                renderedObjectURLs.push(url);
+                return { url, type: post.mediaType || blob.type || '' };
+            } catch {
+                return null;
+            }
+        }
+
+        function cardHTML(post, media) {
+            const look = TAG_LOOK[post.tag] || CUSTOM_LOOK;
+            const comments = Array.isArray(post.comments) ? post.comments : [];
+            const cover = media
+                ? (media.type.startsWith('video')
+                    ? `<video src="${media.url}" controls muted playsinline preload="metadata"></video>`
+                    : `<img src="${media.url}" alt="">`)
+                : `<span aria-hidden="true">${escapeHTML(post.emoji || look.emoji)}</span>`;
+            const coverClass = media ? '' : ` note-cover--${escapeHTML(post.cover || look.cover)}`;
+            const commentItems = comments.map((comment) => `
+                <div class="community-comment"><strong>${escapeHTML(comment.author || 'You')}</strong> ${escapeHTML(comment.text || '')}</div>
+            `).join('');
+            const summary = comments.length ? `${comments.length} comment${comments.length === 1 ? '' : 's'}` : 'Be the first to comment';
+            const open = openComments === post.id ? ' open' : '';
+            return `
+                <article class="note-card" data-post-id="${escapeHTML(post.id)}">
+                    <div class="note-cover${coverClass}">${cover}</div>
+                    <div class="note-content">
+                        <span class="note-tag">${escapeHTML(post.tag || 'Small talk')}</span>
+                        <h2 class="note-title">${escapeHTML(post.title || 'Untitled note')}</h2>
+                        <p class="note-body">${escapeHTML(post.body || '')}</p>
+                        <div class="note-meta">
+                            <span class="author-badge" aria-hidden="true">${escapeHTML(initials(post.author))}</span>
+                            <span>${escapeHTML(post.author || 'You')}</span>
+                            <span aria-hidden="true">·</span>
+                            <span>${escapeHTML(formatDate(post.createdAt))}</span>
+                        </div>
+                        <div class="note-actions">
+                            <button type="button" class="like-button${post.liked ? ' is-liked' : ''}" data-like="${escapeHTML(post.id)}" aria-pressed="${!!post.liked}" aria-label="${post.liked ? 'Unlike' : 'Like'} this note">
+                                <span class="heart" aria-hidden="true">${post.liked ? '♥' : '♡'}</span><span>${Number(post.likes) || 0}</span>
+                            </button>
+                            <span class="comment-count" aria-hidden="true">💬 ${comments.length}</span>
+                        </div>
+                        <details class="note-comments"${open}>
+                            <summary>${escapeHTML(summary)}</summary>
+                            <div class="comment-list">${commentItems}</div>
+                            <form class="comment-form" data-post="${escapeHTML(post.id)}">
+                                <input type="text" name="text" maxlength="400" placeholder="Write a comment…" required aria-label="Comment">
+                                <button type="submit">Send</button>
+                            </form>
+                        </details>
+                    </div>
+                </article>
+            `;
+        }
+
+        async function renderFeed() {
+            clearRenderedURLs();
+            const allPosts = await getAllPosts();
+            const tagsInPosts = [...new Set(allPosts.map((post) => String(post.tag || '').trim()).filter(Boolean))];
+            feedTags = [
+                ...TAGS.filter((tag) => tagsInPosts.includes(tag)),
+                ...tagsInPosts.filter((tag) => !TAGS.includes(tag)).sort((a, b) => a.localeCompare(b))
+            ];
+            if (activeTag !== 'All' && !feedTags.includes(activeTag)) activeTag = 'All';
+            renderTagFilters();
+            const needle = query.trim().toLowerCase();
+            const filtering = Boolean(needle) || activeTag !== 'All';
+            const visible = allPosts.filter((post) => {
+                const inTag = activeTag === 'All' || post.tag === activeTag;
+                const haystack = [post.title, post.body, post.tag, post.author, ...(post.comments || []).map((comment) => comment.text)].join(' ').toLowerCase();
+                return inTag && (!needle || haystack.includes(needle));
+            });
+            const cards = [];
+            for (const post of visible) {
+                cards.push(cardHTML(post, await mediaFor(post)));
+            }
+            grid.innerHTML = cards.join('');
+            empty.textContent = filtering
+                ? 'No notes match that search yet. Try another word or clear the topic filter.'
+                : 'No notes yet — be the first to start one.';
+            empty.hidden = visible.length > 0;
+            openComments = null;
+        }
+
+        async function updatePost(id, mutate) {
+            const db = await openDB();
+            const readTx = db.transaction(POSTS, 'readonly');
+            const post = await requestResult(readTx.objectStore(POSTS).get(id));
+            if (!post) return;
+            mutate(post);
+            const writeTx = db.transaction(POSTS, 'readwrite');
+            writeTx.objectStore(POSTS).put(post);
+            await new Promise((resolve, reject) => {
+                writeTx.oncomplete = resolve;
+                writeTx.onerror = () => reject(writeTx.error);
+                writeTx.onabort = () => reject(writeTx.error);
+            });
+        }
+
+        function handleMediaPick() {
+            const file = mediaInput.files && mediaInput.files[0];
+            if (!file) return;
+            const allowed = file.type.startsWith('image/') || file.type.startsWith('video/');
+            if (!allowed) {
+                clearPendingMedia();
+                setMessage('Choose an image or a video.', 'error');
+                return;
+            }
+            if (file.size > MAX_MEDIA_BYTES) {
+                clearPendingMedia();
+                setMessage('That file is too large (80 MB maximum).', 'error');
+                return;
+            }
+            if (pendingPreviewURL) URL.revokeObjectURL(pendingPreviewURL);
+            pendingFile = file;
+            pendingPreviewURL = URL.createObjectURL(file);
+            mediaLabel.textContent = file.name.length > 32 ? file.name.slice(0, 29) + '…' : file.name;
+            mediaPreview.hidden = false;
+            mediaPreview.innerHTML = `
+                ${file.type.startsWith('video')
+                    ? `<video src="${pendingPreviewURL}" controls muted playsinline></video>`
+                    : `<img src="${pendingPreviewURL}" alt="">`}
+                <div class="compose-preview-info">
+                    <strong>${escapeHTML(file.name)}</strong>
+                    <span>${(file.size / 1048576).toFixed(1)} MB</span>
+                    <div><button type="button" data-clear-media>Remove</button></div>
+                </div>
+            `;
+            setMessage('');
+        }
+
+        async function handleSubmit(event) {
+            event.preventDefault();
+            const title = titleInput.value.trim();
+            const body = bodyInput.value.trim();
+            const tag = (tagInput.value || '').trim();
+            if (!title) {
+                setMessage('Give the note a title first.', 'error');
+                titleInput.focus();
+                return;
+            }
+            postButton.disabled = true;
+            try {
+                const id = uid();
+                const look = TAG_LOOK[tag] || CUSTOM_LOOK;
+                const post = {
+                    id, title, body, tag, author: 'You', createdAt: Date.now(),
+                    likes: 0, liked: false, comments: [], cover: look.cover, emoji: look.emoji,
+                    mediaId: pendingFile ? id : null,
+                    mediaType: pendingFile ? pendingFile.type : null
+                };
+                if (pendingFile) await putMedia(id, pendingFile);
+                await putPost(post);
+                titleInput.value = '';
+                bodyInput.value = '';
+                clearPendingMedia();
+                setTopic('Small talk');
+                activeTag = 'All';
+                query = '';
+                searchInput.value = '';
+                await renderFeed();
+                closeCompose();
+                setMessage('', '');
+            } catch (error) {
+                setMessage('Could not save the note: ' + (error && error.message ? error.message : 'unknown error'), 'error');
+            } finally {
+                postButton.disabled = false;
+            }
+        }
+
+        async function handleLike(id) {
+            await updatePost(id, (post) => {
+                post.liked = !post.liked;
+                post.likes = Math.max(0, (Number(post.likes) || 0) + (post.liked ? 1 : -1));
+            });
+            await renderFeed();
+        }
+
+        async function handleComment(form) {
+            const id = form.dataset.post;
+            const input = form.querySelector('input');
+            const text = input.value.trim();
+            if (!text) return;
+            await updatePost(id, (post) => {
+                post.comments = Array.isArray(post.comments) ? post.comments : [];
+                post.comments.push({ author: 'You', text });
+            });
+            openComments = id;
+            await renderFeed();
+        }
+
+        async function init() {
+            renderTagFilters();
+            try {
+                await openDB();
+                await removeLegacySeeds();
+                await renderFeed();
+            } catch (error) {
+                showFailure(error);
+                return;
+            }
+
+            composeForm.addEventListener('submit', handleSubmit);
+            mediaInput.addEventListener('change', handleMediaPick);
+            mediaPreview.addEventListener('click', (event) => {
+                if (event.target.closest('[data-clear-media]')) {
+                    clearPendingMedia();
+                    setMessage('');
+                }
+            });
+            searchInput.addEventListener('input', () => {
+                query = searchInput.value;
+                renderFeed();
+            });
+            tagFilters.addEventListener('click', (event) => {
+                const button = event.target.closest('[data-tag]');
+                if (!button) return;
+                activeTag = button.dataset.tag;
+                renderTagFilters();
+                renderFeed();
+            });
+            grid.addEventListener('click', (event) => {
+                const like = event.target.closest('[data-like]');
+                if (like) handleLike(like.dataset.like);
+            });
+            grid.addEventListener('submit', (event) => {
+                const form = event.target.closest('.comment-form');
+                if (!form) return;
+                event.preventDefault();
+                handleComment(form);
+            });
+        }
+
+        function renderTopicOptions() {
+            topicMenuOptions.innerHTML = TAGS.map((tag) => `
+                <button type="button" class="topic-option" data-topic="${escapeHTML(tag)}" aria-pressed="${tagInput.value === tag}">${escapeHTML(tag)}</button>
+            `).join('');
+        }
+
+        function setTopic(tag, { close = true } = {}) {
+            const value = String(tag ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_TOPIC_LENGTH);
+            if (!value) return false;
+            tagInput.value = value;
+            topicButtonValue.textContent = value;
+            if (TAGS.includes(value)) customTopicInput.value = '';
+            else customTopicInput.value = value;
+            topicMenuOptions.querySelectorAll('.topic-option').forEach((option) => {
+                option.setAttribute('aria-pressed', String(option.dataset.topic === value));
+            });
+            if (close) closeTopicMenu();
+            return true;
+        }
+
+        function openTopicMenu() {
+            if (!TAGS.includes(tagInput.value)) customTopicInput.value = tagInput.value;
+            topicMenu.hidden = false;
+            topicButton.setAttribute('aria-expanded', 'true');
+        }
+
+        function closeTopicMenu() {
+            if (!topicMenu) return;
+            const hadFocus = topicMenu.contains(document.activeElement);
+            topicMenu.hidden = true;
+            topicButton.setAttribute('aria-expanded', 'false');
+            if (hadFocus) topicButton.focus();
+        }
+
+        function applyCustomTopic() {
+            const value = customTopicInput.value.trim().replace(/\s+/g, ' ').slice(0, MAX_TOPIC_LENGTH);
+            if (!value) {
+                customTopicInput.focus();
+                return;
+            }
+            setTopic(value);
+        }
+
+        function showView(composing) {
+            feedView.hidden = composing;
+            composeView.hidden = !composing;
+            document.body.classList.toggle('is-composing', composing);
+            if (composing) {
+                closeTopicMenu();
+                window.scrollTo(0, 0);
+                setTimeout(() => titleInput.focus(), 0);
+            }
+        }
+
+        function openCompose() {
+            if (location.hash !== '#new') {
+                try { history.pushState(null, '', '#new'); }
+                catch { location.hash = 'new'; }
+            }
+            showView(true);
+        }
+
+        function closeCompose() {
+            showView(false);
+            if (location.hash === '#new') {
+                try { history.replaceState(null, '', location.pathname + location.search); }
+                catch { location.hash = ''; }
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function syncViewFromHash() {
+            showView(location.hash === '#new');
+        }
+
+        renderTopicOptions();
+        setTopic('Small talk', { close: true });
+
+        topicButton.addEventListener('click', (event) => {
+            event.stopPropagation();
+            if (topicMenu.hidden) openTopicMenu();
+            else closeTopicMenu();
+        });
+        topicMenuOptions.addEventListener('click', (event) => {
+            const option = event.target.closest('[data-topic]');
+            if (!option) return;
+            setTopic(option.dataset.topic);
+        });
+        customTopicApply.addEventListener('click', applyCustomTopic);
+        customTopicInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                applyCustomTopic();
+            }
+        });
+        document.addEventListener('click', (event) => {
+            if (topicMenu.hidden) return;
+            if (!topicPicker.contains(event.target)) closeTopicMenu();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !topicMenu.hidden) {
+                closeTopicMenu();
+                topicButton.focus();
+            }
+        });
+
+        newNoteButton.addEventListener('click', openCompose);
+        composeBack.addEventListener('click', (event) => {
+            event.preventDefault();
+            closeCompose();
+        });
+        window.addEventListener('hashchange', syncViewFromHash);
+        window.addEventListener('popstate', syncViewFromHash);
+
+        init();
+        syncViewFromHash();
+    })();
+    </script>
+</body>
+</html>
