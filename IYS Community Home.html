@@ -711,8 +711,8 @@
                 <span class="local-pill">Preview build · not open yet</span>
                 <p class="eyebrow">Notes, pictures, comments</p>
                 <h1>IYS Community</h1>
-                <p>A card feed for talking about the apps, the Mac, and the things we're making. Start with notes, images and video; everything here stays on this Mac.</p>
-                <p class="local-fine">This is the preview build. Posts and comments are stored in this browser's local storage. Changes do not leave this device.</p>
+                <p>A card feed for talking about the apps, the Mac, and the things we're making. Start with notes, images and video; sign in to take part.</p>
+                <p class="local-fine">This is the preview build. Posts and comments are saved to IYS Community.</p>
                 <p class="community-actions">
                     <button type="button" class="new-note-button" id="new-note-button" aria-controls="compose-view">＋ Create a note</button>
                 </p>
@@ -733,7 +733,7 @@
             <section class="compose-intro">
                 <p class="eyebrow">Start something</p>
                 <h1 id="compose-heading">Make a note</h1>
-                <p>Write a short note, add a picture or a video, and give it a topic. Everything stays in this browser for now.</p>
+                <p>Write a short note, add a picture or a video, and give it a topic.</p>
             </section>
             <section class="compose-card compose-card--page" aria-labelledby="compose-heading">
                 <form id="compose-form">
@@ -792,10 +792,7 @@
     (() => {
         'use strict';
 
-        const DB_NAME = 'iys-community-prototype';
-        const DB_VERSION = 1;
-        const POSTS = 'posts';
-        const MEDIA = 'media';
+        const MEDIA_BUCKET = 'community-media';
         const TAGS = ['Small talk', 'macOS', 'Apps', 'Icons', 'Design', 'Making', 'Code', 'Tips', 'Showcase', 'Music', 'Question', 'Feedback'];
         const TAG_LOOK = {
             'Small talk': { cover: 'talk', emoji: '🪴' },
@@ -842,13 +839,15 @@
         const empty = $('#community-empty');
         const errorBox = $('#community-error');
 
-        let dbPromise;
+        let client = null;
+        let currentUser = null;
+        let allPosts = [];
+        let postsById = new Map();
         let activeTag = 'All';
         let feedTags = [];
         let query = '';
         let pendingFile = null;
         let pendingPreviewURL = null;
-        let renderedObjectURLs = [];
         let openComments = null;
 
         const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -860,78 +859,159 @@
             return 'note-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
         };
 
-        const requestResult = (request) => new Promise((resolve, reject) => {
-            request.onsuccess = () => resolve(request.result);
-            request.onerror = () => reject(request.error);
-        });
-
-        function openDB() {
-            if (!('indexedDB' in window)) {
-                return Promise.reject(new Error('This browser does not support local storage.'));
+        function waitForClient() {
+            if (window.iysSupabase) {
+                client = window.iysSupabase;
+                return Promise.resolve(client);
             }
-            if (dbPromise) return dbPromise;
-            dbPromise = new Promise((resolve, reject) => {
-                const request = indexedDB.open(DB_NAME, DB_VERSION);
-                request.onupgradeneeded = () => {
-                    const db = request.result;
-                    if (!db.objectStoreNames.contains(POSTS)) db.createObjectStore(POSTS, { keyPath: 'id' });
-                    if (!db.objectStoreNames.contains(MEDIA)) db.createObjectStore(MEDIA);
+            return new Promise((resolve) => {
+                let tries = 0;
+                const timer = setInterval(() => {
+                    if (window.iysSupabase) {
+                        clearInterval(timer);
+                        client = window.iysSupabase;
+                        resolve(client);
+                    } else if (++tries > 120) {
+                        clearInterval(timer);
+                        resolve(null);
+                    }
+                }, 50);
+            });
+        }
+
+        async function refreshSession() {
+            const c = await waitForClient();
+            if (!c) {
+                currentUser = null;
+                return null;
+            }
+            try {
+                const first = await c.auth.getSession();
+                let session = first?.data?.session || null;
+                if (!session) {
+                    await new Promise((resolve) => setTimeout(resolve, 350));
+                    const second = await c.auth.getSession();
+                    session = second?.data?.session || null;
+                }
+                currentUser = session?.user || null;
+            } catch {
+                currentUser = null;
+            }
+            return currentUser;
+        }
+
+        async function ensureSignedIn() {
+            await refreshSession();
+            return Boolean(currentUser);
+        }
+
+        function goToSignIn(includeCompose = false) {
+            const here = location.pathname.split('/').pop() + location.search + (includeCompose ? '#new' : location.hash);
+            location.assign(`IYS Account Sign In.html?next=${encodeURIComponent(here)}`);
+        }
+
+        async function fetchNames(ids) {
+            const names = new Map();
+            const unique = [...new Set(ids.filter(Boolean))];
+            const c = await waitForClient();
+            if (!c) return names;
+            for (let i = 0; i < unique.length; i += 400) {
+                const chunk = unique.slice(i, i + 400);
+                try {
+                    const { data, error } = await c.rpc('leaderboard_names', { p_ids: chunk });
+                    if (error) throw error;
+                    (data || []).forEach((row) => {
+                        if (row.user_id && row.name) names.set(row.user_id, row.name);
+                    });
+                } catch (error) {
+                    console.warn('[community] names', error);
+                }
+            }
+            return names;
+        }
+
+        async function fetchFeedPosts() {
+            const c = await waitForClient();
+            if (!c) throw new Error('The community service could not be reached.');
+            await refreshSession();
+
+            const { data: postRows, error: postError } = await c
+                .from('community_posts')
+                .select('id,user_id,title,body,topic,media_path,media_type,created_at')
+                .order('created_at', { ascending: false })
+                .limit(100);
+            if (postError) throw postError;
+
+            const rows = Array.isArray(postRows) ? postRows : [];
+            if (!rows.length) return [];
+
+            const ids = rows.map((row) => row.id);
+            const [commentsRes, likesRes] = await Promise.all([
+                c.from('community_comments')
+                    .select('id,post_id,user_id,body,created_at')
+                    .in('post_id', ids)
+                    .order('created_at', { ascending: true })
+                    .limit(5000),
+                c.from('community_likes')
+                    .select('post_id,user_id')
+                    .in('post_id', ids)
+                    .limit(5000)
+            ]);
+            if (commentsRes.error) throw commentsRes.error;
+            if (likesRes.error) throw likesRes.error;
+
+            const commentRows = commentsRes.data || [];
+            const likeRows = likesRes.data || [];
+            const names = await fetchNames([
+                ...rows.map((row) => row.user_id),
+                ...commentRows.map((row) => row.user_id)
+            ]);
+            if (currentUser && !names.has(currentUser.id)) {
+                const ownName = currentUser.user_metadata?.display_name || currentUser.user_metadata?.name || 'Player';
+                names.set(currentUser.id, ownName);
+            }
+
+            const commentsByPost = new Map();
+            for (const comment of commentRows) {
+                if (!commentsByPost.has(comment.post_id)) commentsByPost.set(comment.post_id, []);
+                commentsByPost.get(comment.post_id).push({
+                    id: comment.id,
+                    author: names.get(comment.user_id) || 'Player',
+                    authorId: comment.user_id,
+                    text: comment.body || '',
+                    createdAt: Date.parse(comment.created_at) || Date.now()
+                });
+            }
+
+            const likesByPost = new Map();
+            for (const like of likeRows) {
+                if (!likesByPost.has(like.post_id)) likesByPost.set(like.post_id, []);
+                likesByPost.get(like.post_id).push(like.user_id);
+            }
+
+            return rows.map((row) => {
+                const tag = row.topic || 'Small talk';
+                const look = TAG_LOOK[tag] || CUSTOM_LOOK;
+                const likes = likesByPost.get(row.id) || [];
+                return {
+                    id: row.id,
+                    user_id: row.user_id,
+                    title: row.title,
+                    body: row.body || '',
+                    tag,
+                    author: names.get(row.user_id) || 'Player',
+                    authorId: row.user_id,
+                    createdAt: Date.parse(row.created_at) || Date.now(),
+                    likes: likes.length,
+                    liked: currentUser ? likes.includes(currentUser.id) : false,
+                    comments: commentsByPost.get(row.id) || [],
+                    mediaUrl: row.media_path
+                        ? c.storage.from(MEDIA_BUCKET).getPublicUrl(row.media_path).data.publicUrl
+                        : null,
+                    mediaType: row.media_type || '',
+                    cover: look.cover,
+                    emoji: look.emoji
                 };
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error || new Error('Could not open local storage.'));
-            });
-            return dbPromise;
-        }
-
-        async function getAllPosts() {
-            const db = await openDB();
-            const tx = db.transaction(POSTS, 'readonly');
-            const posts = await requestResult(tx.objectStore(POSTS).getAll());
-            return (posts || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        }
-
-        async function putPost(post) {
-            const db = await openDB();
-            const tx = db.transaction(POSTS, 'readwrite');
-            tx.objectStore(POSTS).put(post);
-            await new Promise((resolve, reject) => {
-                tx.oncomplete = resolve;
-                tx.onerror = () => reject(tx.error);
-                tx.onabort = () => reject(tx.error);
-            });
-        }
-
-        async function putMedia(id, file) {
-            const db = await openDB();
-            const tx = db.transaction(MEDIA, 'readwrite');
-            tx.objectStore(MEDIA).put(file, id);
-            await new Promise((resolve, reject) => {
-                tx.oncomplete = resolve;
-                tx.onerror = () => reject(tx.error);
-                tx.onabort = () => reject(tx.error);
-            });
-        }
-
-        async function getMedia(id) {
-            const db = await openDB();
-            const tx = db.transaction(MEDIA, 'readonly');
-            return requestResult(tx.objectStore(MEDIA).get(id));
-        }
-
-        async function removeLegacySeeds() {
-            const existing = await getAllPosts();
-            const seeds = existing.filter((post) => String(post.id || '').startsWith('seed-'));
-            if (!seeds.length) return;
-            const db = await openDB();
-            const tx = db.transaction([POSTS, MEDIA], 'readwrite');
-            for (const post of seeds) {
-                tx.objectStore(POSTS).delete(post.id);
-                if (post.mediaId) tx.objectStore(MEDIA).delete(post.mediaId);
-            }
-            await new Promise((resolve, reject) => {
-                tx.oncomplete = resolve;
-                tx.onerror = () => reject(tx.error);
-                tx.onabort = () => reject(tx.error);
             });
         }
 
@@ -943,12 +1023,12 @@
 
         function showFailure(error) {
             errorBox.hidden = false;
-            errorBox.textContent = 'Local community could not start: ' + (error && error.message ? error.message : 'unknown error');
+            errorBox.textContent = 'Could not load the community: ' + (error && error.message ? error.message : 'unknown error');
         }
 
-        function clearRenderedURLs() {
-            for (const url of renderedObjectURLs) URL.revokeObjectURL(url);
-            renderedObjectURLs = [];
+        function clearFailure() {
+            errorBox.hidden = true;
+            errorBox.textContent = '';
         }
 
         function clearPendingMedia() {
@@ -981,17 +1061,8 @@
             `).join('');
         }
 
-        async function mediaFor(post) {
-            if (!post.mediaId) return null;
-            try {
-                const blob = await getMedia(post.mediaId);
-                if (!blob) return null;
-                const url = URL.createObjectURL(blob);
-                renderedObjectURLs.push(url);
-                return { url, type: post.mediaType || blob.type || '' };
-            } catch {
-                return null;
-            }
+        function mediaFor(post) {
+            return post.mediaUrl ? { url: post.mediaUrl, type: post.mediaType || '' } : null;
         }
 
         function cardHTML(post, media) {
@@ -1040,9 +1111,7 @@
             `;
         }
 
-        async function renderFeed() {
-            clearRenderedURLs();
-            const allPosts = await getAllPosts();
+        function renderFeed() {
             const tagsInPosts = [...new Set(allPosts.map((post) => String(post.tag || '').trim()).filter(Boolean))];
             feedTags = [
                 ...TAGS.filter((tag) => tagsInPosts.includes(tag)),
@@ -1057,31 +1126,27 @@
                 const haystack = [post.title, post.body, post.tag, post.author, ...(post.comments || []).map((comment) => comment.text)].join(' ').toLowerCase();
                 return inTag && (!needle || haystack.includes(needle));
             });
-            const cards = [];
-            for (const post of visible) {
-                cards.push(cardHTML(post, await mediaFor(post)));
-            }
-            grid.innerHTML = cards.join('');
+            grid.innerHTML = visible.map((post) => cardHTML(post, mediaFor(post))).join('');
             empty.textContent = filtering
                 ? 'No notes match that search yet. Try another word or clear the topic filter.'
                 : 'No notes yet — be the first to start one.';
             empty.hidden = visible.length > 0;
-            openComments = null;
         }
 
-        async function updatePost(id, mutate) {
-            const db = await openDB();
-            const readTx = db.transaction(POSTS, 'readonly');
-            const post = await requestResult(readTx.objectStore(POSTS).get(id));
-            if (!post) return;
-            mutate(post);
-            const writeTx = db.transaction(POSTS, 'readwrite');
-            writeTx.objectStore(POSTS).put(post);
-            await new Promise((resolve, reject) => {
-                writeTx.oncomplete = resolve;
-                writeTx.onerror = () => reject(writeTx.error);
-                writeTx.onabort = () => reject(writeTx.error);
-            });
+        async function refreshFeed() {
+            try {
+                allPosts = await fetchFeedPosts();
+                postsById = new Map(allPosts.map((post) => [post.id, post]));
+                clearFailure();
+                renderFeed();
+            } catch (error) {
+                allPosts = [];
+                postsById.clear();
+                grid.innerHTML = '';
+                empty.hidden = false;
+                empty.textContent = 'Could not load the notes.';
+                showFailure(error);
+            }
         }
 
         function handleMediaPick() {
@@ -1128,16 +1193,39 @@
             }
             postButton.disabled = true;
             try {
+                if (!(await ensureSignedIn())) {
+                    setMessage('Sign in to post a note.', 'error');
+                    return;
+                }
+                const c = await waitForClient();
+                if (!c) throw new Error('The community service could not be reached.');
                 const id = uid();
-                const look = TAG_LOOK[tag] || CUSTOM_LOOK;
-                const post = {
-                    id, title, body, tag, author: 'You', createdAt: Date.now(),
-                    likes: 0, liked: false, comments: [], cover: look.cover, emoji: look.emoji,
-                    mediaId: pendingFile ? id : null,
-                    mediaType: pendingFile ? pendingFile.type : null
-                };
-                if (pendingFile) await putMedia(id, pendingFile);
-                await putPost(post);
+                const file = pendingFile;
+                let mediaPath = null;
+                if (file) {
+                    const ext = (file.name.match(/\.[A-Za-z0-9]+$/) || [''])[0].toLowerCase();
+                    mediaPath = `${currentUser.id}/${id}${ext}`;
+                    const { error: uploadError } = await c.storage.from(MEDIA_BUCKET).upload(mediaPath, file, {
+                        contentType: file.type,
+                        upsert: false
+                    });
+                    if (uploadError) throw uploadError;
+                }
+                const { error } = await c.from('community_posts').insert({
+                    id,
+                    user_id: currentUser.id,
+                    title,
+                    body,
+                    topic: tag,
+                    media_path: mediaPath,
+                    media_type: file ? file.type : null
+                });
+                if (error) {
+                    if (mediaPath) {
+                        await c.storage.from(MEDIA_BUCKET).remove([mediaPath]).catch(() => {});
+                    }
+                    throw error;
+                }
                 titleInput.value = '';
                 bodyInput.value = '';
                 clearPendingMedia();
@@ -1145,9 +1233,9 @@
                 activeTag = 'All';
                 query = '';
                 searchInput.value = '';
-                await renderFeed();
-                closeCompose();
                 setMessage('', '');
+                closeCompose();
+                await refreshFeed();
             } catch (error) {
                 setMessage('Could not save the note: ' + (error && error.message ? error.message : 'unknown error'), 'error');
             } finally {
@@ -1156,11 +1244,31 @@
         }
 
         async function handleLike(id) {
-            await updatePost(id, (post) => {
-                post.liked = !post.liked;
-                post.likes = Math.max(0, (Number(post.likes) || 0) + (post.liked ? 1 : -1));
-            });
-            await renderFeed();
+            if (!(await ensureSignedIn())) {
+                goToSignIn();
+                return;
+            }
+            const post = postsById.get(id);
+            if (!post) return;
+            const c = await waitForClient();
+            try {
+                if (post.liked) {
+                    const { error } = await c.from('community_likes')
+                        .delete()
+                        .eq('post_id', id)
+                        .eq('user_id', currentUser.id);
+                    if (error) throw error;
+                } else {
+                    const { error } = await c.from('community_likes').insert({
+                        post_id: id,
+                        user_id: currentUser.id
+                    });
+                    if (error) throw error;
+                }
+                await refreshFeed();
+            } catch (error) {
+                showFailure(error);
+            }
         }
 
         async function handleComment(form) {
@@ -1168,25 +1276,26 @@
             const input = form.querySelector('input');
             const text = input.value.trim();
             if (!text) return;
-            await updatePost(id, (post) => {
-                post.comments = Array.isArray(post.comments) ? post.comments : [];
-                post.comments.push({ author: 'You', text });
-            });
-            openComments = id;
-            await renderFeed();
-        }
-
-        async function init() {
-            renderTagFilters();
-            try {
-                await openDB();
-                await removeLegacySeeds();
-                await renderFeed();
-            } catch (error) {
-                showFailure(error);
+            if (!(await ensureSignedIn())) {
+                goToSignIn();
                 return;
             }
+            const c = await waitForClient();
+            try {
+                const { error } = await c.from('community_comments').insert({
+                    post_id: id,
+                    user_id: currentUser.id,
+                    body: text
+                });
+                if (error) throw error;
+                openComments = id;
+                await refreshFeed();
+            } catch (error) {
+                showFailure(error);
+            }
+        }
 
+        function bindFeedEvents() {
             composeForm.addEventListener('submit', handleSubmit);
             mediaInput.addEventListener('change', handleMediaPick);
             mediaPreview.addEventListener('click', (event) => {
@@ -1216,6 +1325,13 @@
                 event.preventDefault();
                 handleComment(form);
             });
+        }
+
+        async function init() {
+            renderTagFilters();
+            empty.hidden = false;
+            empty.textContent = 'Loading notes…';
+            await refreshFeed();
         }
 
         function renderTopicOptions() {
@@ -1272,7 +1388,11 @@
             }
         }
 
-        function openCompose() {
+        async function openCompose() {
+            if (!(await ensureSignedIn())) {
+                goToSignIn(true);
+                return;
+            }
             if (location.hash !== '#new') {
                 try { history.pushState(null, '', '#new'); }
                 catch { location.hash = 'new'; }
@@ -1332,6 +1452,7 @@
         window.addEventListener('hashchange', syncViewFromHash);
         window.addEventListener('popstate', syncViewFromHash);
 
+        bindFeedEvents();
         init();
         syncViewFromHash();
     })();
