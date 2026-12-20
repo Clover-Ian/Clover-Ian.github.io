@@ -26,7 +26,7 @@
     <title>IYS Community | IYS</title>
     <link rel="icon" type="image/png" href="IYS Website.png">
     <link rel="stylesheet" href="style.css?v=20261219c">
-    <script src="version-check.js?v=20261220.2047"></script>
+    <script src="version-check.js?v=20261220.2054"></script>
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261213a" defer></script>
@@ -370,15 +370,33 @@
         }
 
         .author-badge {
+            position: relative;
             display: grid;
+            flex: 0 0 auto;
             width: 24px;
             height: 24px;
+            overflow: hidden;
             border-radius: 50%;
             background: #ececf2;
             color: var(--ink);
             font-size: 10px;
             font-weight: 700;
             place-items: center;
+        }
+
+        .author-badge img {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .author-badge--small {
+            width: 20px;
+            height: 20px;
+            font-size: 9px;
         }
 
         .note-actions {
@@ -425,6 +443,9 @@
         .comment-list { display: grid; gap: 8px; margin-top: 10px; }
 
         .community-comment {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
             padding: 8px 10px;
             border-radius: 10px;
             background: var(--surface);
@@ -432,6 +453,11 @@
             font-size: 12px;
             line-height: 1.45;
             overflow-wrap: anywhere;
+        }
+
+        .community-comment-body {
+            min-width: 0;
+            flex: 1;
         }
 
         .community-comment strong { color: var(--ink); font-weight: 600; }
@@ -791,6 +817,7 @@
         'use strict';
 
         const MEDIA_BUCKET = 'community-media';
+        const AVATAR_CACHE = Date.now();
         const TAGS = ['Small talk', 'macOS', 'Apps', 'Icons', 'Design', 'Making', 'Code', 'Tips', 'Showcase', 'Music', 'Question', 'Feedback'];
         const TAG_LOOK = {
             'Small talk': { cover: 'talk', emoji: '🪴' },
@@ -847,6 +874,7 @@
         let pendingFile = null;
         let pendingPreviewURL = null;
         let openComments = null;
+        const pendingLikes = new Set();
 
         const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1019,9 +1047,9 @@
             composeMessage.classList.toggle('is-ok', kind === 'ok');
         }
 
-        function showFailure(error) {
+        function showFailure(error, prefix = 'Could not load the community: ') {
             errorBox.hidden = false;
-            errorBox.textContent = 'Could not load the community: ' + (error && error.message ? error.message : 'unknown error');
+            errorBox.textContent = prefix + (error && error.message ? error.message : 'unknown error');
         }
 
         function clearFailure() {
@@ -1041,6 +1069,28 @@
 
         function initials(name) {
             return String(name || '?').split(/\s+/).map((part) => part[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+        }
+
+        function avatarUrlFor(authorId) {
+            if (!authorId) return null;
+            if (currentUser && currentUser.id === authorId) {
+                const meta = currentUser.user_metadata || {};
+                const own = meta.avatar_url || meta.picture;
+                if (own) return own;
+                if (Object.prototype.hasOwnProperty.call(meta, 'avatar_url')) return null;
+            }
+            if (!client) return null;
+            try {
+                const publicUrl = client.storage.from('avatars').getPublicUrl(`${authorId}/avatar.jpg`).data?.publicUrl;
+                return publicUrl ? `${publicUrl}?v=${AVATAR_CACHE}` : null;
+            } catch {
+                return null;
+            }
+        }
+
+        function authorBadge(authorId, name, small = false) {
+            const url = avatarUrlFor(authorId);
+            return `<span class="author-badge${small ? ' author-badge--small' : ''}" aria-hidden="true">${escapeHTML(initials(name))}${url ? `<img src="${escapeHTML(url)}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
         }
 
         function formatDate(timestamp) {
@@ -1073,7 +1123,7 @@
                 : `<span aria-hidden="true">${escapeHTML(post.emoji || look.emoji)}</span>`;
             const coverClass = media ? '' : ` note-cover--${escapeHTML(post.cover || look.cover)}`;
             const commentItems = comments.map((comment) => `
-                <div class="community-comment"><strong>${escapeHTML(comment.author || 'You')}</strong> ${escapeHTML(comment.text || '')}</div>
+                <div class="community-comment">${authorBadge(comment.authorId, comment.author, true)}<div class="community-comment-body"><strong>${escapeHTML(comment.author || 'Player')}</strong> ${escapeHTML(comment.text || '')}</div></div>
             `).join('');
             const summary = comments.length ? `${comments.length} comment${comments.length === 1 ? '' : 's'}` : 'Be the first to comment';
             const open = openComments === post.id ? ' open' : '';
@@ -1085,14 +1135,14 @@
                         <h2 class="note-title">${escapeHTML(post.title || 'Untitled note')}</h2>
                         <p class="note-body">${escapeHTML(post.body || '')}</p>
                         <div class="note-meta">
-                            <span class="author-badge" aria-hidden="true">${escapeHTML(initials(post.author))}</span>
+                            ${authorBadge(post.authorId, post.author)}
                             <span>${escapeHTML(post.author || 'You')}</span>
                             <span aria-hidden="true">·</span>
                             <span>${escapeHTML(formatDate(post.createdAt))}</span>
                         </div>
                         <div class="note-actions">
                             <button type="button" class="like-button${post.liked ? ' is-liked' : ''}" data-like="${escapeHTML(post.id)}" aria-pressed="${!!post.liked}" aria-label="${post.liked ? 'Unlike' : 'Like'} this note">
-                                <span class="heart" aria-hidden="true">${post.liked ? '♥' : '♡'}</span><span>${Number(post.likes) || 0}</span>
+                                <span class="heart" aria-hidden="true">${post.liked ? '♥' : '♡'}</span><span data-like-count>${Number(post.likes) || 0}</span>
                             </button>
                             <span class="comment-count" aria-hidden="true">💬 ${comments.length}</span>
                         </div>
@@ -1241,16 +1291,42 @@
             }
         }
 
-        async function handleLike(id) {
-            if (!(await ensureSignedIn())) {
-                goToSignIn();
+        function paintLike(post) {
+            for (const button of grid.querySelectorAll('[data-like]')) {
+                if (button.dataset.like !== post.id) continue;
+                button.classList.toggle('is-liked', Boolean(post.liked));
+                button.setAttribute('aria-pressed', String(Boolean(post.liked)));
+                button.setAttribute('aria-label', post.liked ? 'Unlike this note' : 'Like this note');
+                const heart = button.querySelector('.heart');
+                const count = button.querySelector('[data-like-count]');
+                if (heart) heart.textContent = post.liked ? '♥' : '♡';
+                if (count) count.textContent = String(Number(post.likes) || 0);
                 return;
             }
+        }
+
+        async function handleLike(id) {
+            if (!currentUser) {
+                if (!(await ensureSignedIn())) {
+                    goToSignIn();
+                    return;
+                }
+            }
+            if (pendingLikes.has(id)) return;
             const post = postsById.get(id);
             if (!post) return;
-            const c = await waitForClient();
+
+            const wasLiked = Boolean(post.liked);
+            const previousLikes = Number(post.likes) || 0;
+            post.liked = !wasLiked;
+            post.likes = Math.max(0, previousLikes + (post.liked ? 1 : -1));
+            paintLike(post);
+            pendingLikes.add(id);
+
             try {
-                if (post.liked) {
+                const c = await waitForClient();
+                if (!c) throw new Error('The community service could not be reached.');
+                if (wasLiked) {
                     const { error } = await c.from('community_likes')
                         .delete()
                         .eq('post_id', id)
@@ -1263,9 +1339,14 @@
                     });
                     if (error) throw error;
                 }
-                await refreshFeed();
+                clearFailure();
             } catch (error) {
-                showFailure(error);
+                post.liked = wasLiked;
+                post.likes = previousLikes;
+                paintLike(post);
+                showFailure(error, 'Could not update the like: ');
+            } finally {
+                pendingLikes.delete(id);
             }
         }
 
@@ -1289,7 +1370,7 @@
                 openComments = id;
                 await refreshFeed();
             } catch (error) {
-                showFailure(error);
+                showFailure(error, 'Could not post the comment: ');
             }
         }
 
@@ -1323,6 +1404,10 @@
                 event.preventDefault();
                 handleComment(form);
             });
+            grid.addEventListener('error', (event) => {
+                const image = event.target;
+                if (image instanceof HTMLImageElement && image.closest('.author-badge')) image.remove();
+            }, true);
         }
 
         async function init() {

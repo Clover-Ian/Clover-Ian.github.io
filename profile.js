@@ -369,6 +369,11 @@
       return;
     }
 
+    // Community renders avatars from the public avatar file, so removing the
+    // profile image must remove the file as well as the metadata.
+    const { error: fileError } = await supabase.storage.from('avatars').remove([`${user.id}/avatar.jpg`]);
+    if (fileError) console.warn('[profile] avatar file cleanup failed', fileError);
+
     view.img = null;
     paintAvatar();
     avatarSave.disabled = true;
