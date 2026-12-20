@@ -3,30 +3,33 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.1.1</title>
-            <pubDate>Sun, 20 Dec 2026 16:08:29 +0800</pubDate>
-            <sparkle:version>26</sparkle:version>
-            <sparkle:shortVersionString>3.1.1</sparkle:shortVersionString>
+            <title>3.1.2</title>
+            <pubDate>Sun, 20 Dec 2026 16:18:18 +0800</pubDate>
+            <sparkle:version>27</sparkle:version>
+            <sparkle:shortVersionString>3.1.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.1.1</h2>
-<p>IYS PDF 3.1.1 makes the link button (lock aspect ratio) start switched on for a fresh install.</p>
-<h3>Changed in 3.1.1</h3>
+<h2>IYS PDF 3.1.2</h2>
+<p>IYS PDF 3.1.2 lets you drag images into the app.</p>
+<h3>New in 3.1.2</h3>
 <ul>
-<li><strong>Link button defaults on.</strong> A new installation now starts with <strong>Link</strong> enabled, so images and shapes keep their proportions while resizing.</li>
-<li><strong>The choice is remembered.</strong> If you turn the link button off, it stays off the next time you open the app. Turn it back on whenever you want it.</li>
+<li><strong>Drag images in.</strong> Drag a JPG, PNG or WebP image from Finder onto the IYS PDF window. It is inserted at the center of the current page.</li>
+<li><strong>More sources.</strong> Images dragged from Photos, Safari, Mail and other apps are accepted.</li>
+<li><strong>Drop anywhere.</strong> The drop works anywhere in the window, including on the image button.</li>
+<li><strong>No PDF open?</strong> Dropping an image (or clicking the image button) now creates a blank page first, then inserts the image.</li>
+<li><strong>PDF drops still work.</strong> Dropping a PDF opens it as before; image drops insert images.</li>
 </ul>
-<p>All features from IYS PDF 3.1 remain available.</p>
+<p>All features from IYS PDF 3.1.1 remain available.</p>
 <h3>Requirements</h3>
 <ul>
 <li>macOS 26 or later and Apple Silicon (arm64).</li>
 <li>The app bundle is about 100 MB because it includes the original-text helper and its Python runtime. Users do not need to install Python separately.</li>
 </ul>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.1.1_macOS_Arm64.zip"
-                       length="51119618"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.1.2_macOS_Arm64.zip"
+                       length="51126214"
                        type="application/octet-stream"
-                       sparkle:edSignature="7xeZ8d7fFgtLNB4mYtYkPnezDO7MXtM/kSmlo4+YvNZDfRjghih1A0FvCjUjL2yq7Gt5XtYtU0sI1tbr0/V5Cg==" />
+                       sparkle:edSignature="k7Li6QKV2pNwWvZEnCFS2DgJyTcPVFEb/hwU5iORDgFxg38yOWlbPKY04NaULBTs2zTnxVSi1SPmuWskcHmfBA==" />
         </item>
     </channel>
 </rss>
