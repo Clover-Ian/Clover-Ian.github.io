@@ -3,35 +3,30 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.1</title>
-            <pubDate>Sun, 20 Dec 2026 15:55:56 +0800</pubDate>
-            <sparkle:version>25</sparkle:version>
-            <sparkle:shortVersionString>3.1</sparkle:shortVersionString>
+            <title>3.1.1</title>
+            <pubDate>Sun, 20 Dec 2026 16:08:29 +0800</pubDate>
+            <sparkle:version>26</sparkle:version>
+            <sparkle:shortVersionString>3.1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.1</h2>
-<p>IYS PDF 3.1 adds images. You can insert a JPG/JPEG, PNG or WebP picture onto the current page and work with it like any other mark.</p>
-<h3>New in 3.1</h3>
+<h2>IYS PDF 3.1.1</h2>
+<p>IYS PDF 3.1.1 makes the link button (lock aspect ratio) start switched on for a fresh install.</p>
+<h3>Changed in 3.1.1</h3>
 <ul>
-<li><strong>Insert Images.</strong> Use the new image button in the toolbar, or <strong>Tools → Insert Image…</strong> (⇧⌘I). The file picker accepts JPG/JPEG, PNG and WebP. The image button can be clicked at any time, just like the other tools.</li>
-<li><strong>Centered on the current page.</strong> A new image appears at the center of the current page. Large pictures are scaled down to fit; small pictures keep their natural size.</li>
-<li><strong>Selected immediately.</strong> After inserting, the image is selected so it can be moved at once.</li>
-<li><strong>Edit like a mark.</strong> Drag to move, drag a corner to resize, use the link button to keep the image's proportions, and drag the knob above the frame to rotate. Click an empty part of the page or press Esc to deselect.</li>
-<li><strong>Delete, erase and undo.</strong> Delete an image with Backspace or the eraser. Inserting an image can be undone and redone like other marks.</li>
-<li><strong>Flattened on save.</strong> Images are written into the page content on save, so they appear the same in Preview, on iPhone or on Windows.</li>
-<li><strong>Translated.</strong> The new interface text is available in English, Simplified Chinese, Traditional Chinese, Japanese, Korean, German, Spanish, French, Italian and Portuguese.</li>
+<li><strong>Link button defaults on.</strong> A new installation now starts with <strong>Link</strong> enabled, so images and shapes keep their proportions while resizing.</li>
+<li><strong>The choice is remembered.</strong> If you turn the link button off, it stays off the next time you open the app. Turn it back on whenever you want it.</li>
 </ul>
+<p>All features from IYS PDF 3.1 remain available.</p>
 <h3>Requirements</h3>
 <ul>
 <li>macOS 26 or later and Apple Silicon (arm64).</li>
 <li>The app bundle is about 100 MB because it includes the original-text helper and its Python runtime. Users do not need to install Python separately.</li>
 </ul>
-<p>All previous features remain available.</p>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.1_macOS_Arm64.zip"
-                       length="51119557"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.1.1_macOS_Arm64.zip"
+                       length="51119618"
                        type="application/octet-stream"
-                       sparkle:edSignature="URq+5/uu5UxxEVmNzDLAKL+nc7FRbaE8v9JzDM8cJqkwUaRsJvIZ5XDDDXuZ/pcXCZUXi9ZoCmlFV5YZZiAjCg==" />
+                       sparkle:edSignature="7xeZ8d7fFgtLNB4mYtYkPnezDO7MXtM/kSmlo4+YvNZDfRjghih1A0FvCjUjL2yq7Gt5XtYtU0sI1tbr0/V5Cg==" />
         </item>
     </channel>
 </rss>
