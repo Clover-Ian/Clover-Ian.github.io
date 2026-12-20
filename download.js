@@ -1,7 +1,8 @@
 /**
  * 下载控件：主按钮下载最新版，箭头选历史版本。
- * 版本列表优先读取本站 downloads/manifest.json，不依赖 GitHub API 配额；
- * 清单不可用时才回退到 Supabase Storage / GitHub Releases。
+ * 最新版优先读取同源的 Sparkle appcast（data-appcast），再合并
+ * downloads/manifest.json 和 GitHub Releases；manifest 只做历史与离线兜底。
+ * GitHub API 被限流时，最新版仍然来自 appcast，不需要手动改版本号。
  * 文件夹约定：downloads/<app>/<版本>.dmg
  *   例：downloads/archiver/v0.2.dmg
  *
@@ -65,6 +66,39 @@
         github: release.url,
       }));
     return items.length ? items : null;
+  }
+
+  const SPARKLE_NS = 'http://www.andymatuschak.org/xml-namespaces/sparkle';
+
+  /// Latest versions automatically come from the same-origin Sparkle feed.
+  /// Its enclosure is the signed archive that is created for each release.
+  async function fetchAppcastItems(url) {
+    if (!url) return [];
+    try {
+      const feedURL = new URL(url, location.href);
+      feedURL.searchParams.set('ts', String(Date.now()));
+      const res = await fetchWithTimeout(feedURL.href, { cache: 'no-store' }, 3000);
+      if (!res.ok) return [];
+      const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
+      if (xml.querySelector('parsererror')) return [];
+      return [...xml.querySelectorAll('item')].map((item) => {
+        const short = item.getElementsByTagNameNS(SPARKLE_NS, 'shortVersionString')[0]?.textContent?.trim()
+          || item.getElementsByTagName('title')[0]?.textContent?.trim();
+        const enclosure = item.getElementsByTagName('enclosure')[0];
+        const href = enclosure?.getAttribute('url');
+        if (!short || !href) return null;
+        const absolute = new URL(href, location.href);
+        const file = decodeURIComponent(absolute.pathname.split('/').pop() || '');
+        return {
+          file,
+          tag: short.startsWith('v') ? short : `v${short}`,
+          size: Number(enclosure?.getAttribute('length') || 0),
+          github: absolute.href,
+        };
+      }).filter(Boolean);
+    } catch {
+      return [];
+    }
   }
 
   const label = (bytes) => bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '';
@@ -168,7 +202,11 @@
     for (const item of base) {
       if (!seen.has(item.tag)) merged.push(item);
     }
-    return merged;
+    return sortReleases(merged);
+  }
+
+  function sortReleases(list) {
+    return list.slice().sort((a, b) => compare(a.tag, b.tag));
   }
 
   /// 三级取值：站点自托管 → Supabase → GitHub
@@ -301,7 +339,6 @@
   /// GitHub API 被限流时的兜底：使用真实版本号和真实文件名，不再显示 "latest"
   const KNOWN_ASSET = {
     'Clover-Ian/IYS-IYM-AutoClicker': { tag: 'v1.17', file: 'IYM-AutoClicker_v1.17_macOS_Universal.dmg' },
-    'Clover-Ian/IYS-PDF': { tag: 'v2.2.8', file: 'IYS-PDF_v2.2.8_macOS_Arm64.dmg' },
     'Clover-Ian/IYS-Archiver': { tag: 'v0.1', file: 'IYS-Archiver_v0.1_macOS_Arm64.dmg' },
   };
 
@@ -329,9 +366,15 @@
     const repo = host.dataset.github;
     host.innerHTML = '<span class="dl-loading">Loading versions…</span>';
 
-    const manifest = await manifestPromise;
-    const packaged = itemsFromManifest(manifest, app);
-    if (packaged) {
+    const [manifest, feedItems] = await Promise.all([
+      manifestPromise,
+      fetchAppcastItems(host.dataset.appcast),
+    ]);
+    const packaged = sortReleases(mergeReleases(
+      itemsFromManifest(manifest, app) ?? [],
+      feedItems,
+    ));
+    if (packaged.length) {
       build(host, app, packaged, repo);
       refreshFromGitHub(host, app, repo, packaged);
       return;
