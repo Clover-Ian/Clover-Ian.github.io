@@ -43,6 +43,7 @@
           ['IYS Archiver', 'IYS Software.html#iys-archiver'],
           ['IYS PDF', 'IYS Software.html#iys-pdf'],
           ['IYM AutoClicker', 'IYS Software.html#iym-autoclicker'],
+          ['Custom software', 'IYS Software.html#custom-software'],
         ] },
         { heading: 'Pro', links: [
           ['IYS Archiver Pro', 'IYS Archiver Pro.html'],

@@ -6,6 +6,7 @@
     ['IYM', 'IYM.html', 'autoclicker mouse'],
     ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html', 'pro app'],
     ['Software', 'IYS Software.html', 'archiver pdf autoclicker download'],
+    ['Custom software', 'IYS Software.html#custom-software', 'custom software new app build made to order new tool'],
     ['IYS Archiver', 'IYS Archiver Pro.html', 'zip archive compress extract'],
     ['IYS PDF', 'IYS Software.html#iys-pdf', 'pdf edit annotate'],
     ['Studio', 'IYS Studio.html', 'bilibili video music'],
