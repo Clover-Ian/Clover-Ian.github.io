@@ -4,7 +4,7 @@
  * 不一致就带 ?v=构建号 重新加载一次。
  */
 (() => {
-  const BUILD = '20261221.0841';   // 发布时同步更新
+  const BUILD = '20261221.0850';   // 发布时同步更新
   const KEY = 'iys.build.seen';
 
   fetch(`version.json?ts=${Date.now()}`, { cache: 'no-store' })
