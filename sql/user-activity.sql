@@ -52,23 +52,23 @@ security definer
 set search_path = public, auth
 as $$
 declare
-    target uuid;
+    v_target uuid;
 begin
-    select u.id into target
+    select u.id into v_target
       from auth.users u
       left join public.profiles p on p.id = u.id
      where lower(coalesce(nullif(p.username, ''), nullif(u.raw_user_meta_data->>'display_name', ''), ''))
            = lower(trim(coalesce(p_username, '')))
      limit 1;
 
-    if target is null then
+    if v_target is null then
         return jsonb_build_object('ok', false, 'reason', 'not-found');
     end if;
 
     return jsonb_build_object(
         'ok', true,
-        'id', target,
-        'joined_at', (select created_at from auth.users where id = target),
+        'id', v_target,
+        'joined_at', (select created_at from auth.users where id = v_target),
 
         -- Trees they published, including their share code.
         'trees', coalesce((
@@ -81,7 +81,7 @@ begin
                        'created_at', t.created_at)
                    order by t.created_at desc)
               from public.tree_trees t
-             where t.owner_id = target
+             where t.owner_id = v_target
         ), '[]'::jsonb),
 
         -- Trees they played.
@@ -98,7 +98,7 @@ begin
                   select tp.id, tp.tree_code, tp.score, tp.total, tp.created_at, t.host_name
                     from public.tree_plays tp
                     left join public.tree_trees t on upper(t.code) = upper(tp.tree_code)
-                   where tp.player_id = target
+                   where tp.player_id = v_target
               ) x
         ), '[]'::jsonb),
 
@@ -114,7 +114,7 @@ begin
                        'comments', (select count(*) from public.community_comments cc where cc.post_id = p.id))
                    order by p.created_at desc)
               from public.community_posts p
-             where p.user_id = target
+             where p.user_id = v_target
         ), '[]'::jsonb),
 
         'community_comments', coalesce((
@@ -127,7 +127,7 @@ begin
                    order by c.created_at desc)
               from public.community_comments c
               left join public.community_posts p on p.id = c.post_id
-             where c.user_id = target
+             where c.user_id = v_target
         ), '[]'::jsonb),
 
         'community_likes', coalesce((
@@ -138,7 +138,7 @@ begin
                    order by l.created_at desc)
               from public.community_likes l
               left join public.community_posts p on p.id = l.post_id
-             where l.user_id = target
+             where l.user_id = v_target
         ), '[]'::jsonb),
 
         -- IYS Arcade: best score per test, with when it was set.
@@ -152,7 +152,7 @@ begin
               from (
                   select distinct on (test) test, value, detail, created_at
                     from public.benchmark_scores
-                   where user_id = target
+                   where user_id = v_target
                    order by test, value, created_at
               ) x
         ), '[]'::jsonb),
@@ -167,7 +167,7 @@ begin
               from (
                   select product, min(activated_at) as first_at, max(activated_at) as last_at
                     from public.license_activations
-                   where user_id = target
+                   where user_id = v_target
                      and product !~* 'auto.?click'
                    group by product
               ) x
@@ -183,7 +183,7 @@ begin
                        'created_at', d.created_at)
                    order by d.created_at desc)
               from public.user_downloads d
-             where d.user_id = target
+             where d.user_id = v_target
         ), '[]'::jsonb)
     );
 end;
