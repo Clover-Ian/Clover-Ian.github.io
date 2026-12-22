@@ -121,6 +121,34 @@
     const downloads = Array.isArray(activity.downloads) ? activity.downloads : [];
     const arcade = Array.isArray(activity.arcade) ? activity.arcade : [];
     const tierByProduct = new Map(software.map((item) => [String(item.product || ''), item.tier]));
+    const softwareMap = new Map();
+    for (const item of software) {
+      const product = String(item.product || '');
+      if (!product) continue;
+      softwareMap.set(product, {
+        product, tier: item.tier,
+        firstAt: item.first_at, lastAt: item.last_at,
+        loginFirstAt: null, loginLastAt: null,
+      });
+    }
+    for (const login of appLogins) {
+      const product = String(login.product || '');
+      if (!product) continue;
+      const entry = softwareMap.get(product) || {
+        product, tier: null, firstAt: null, lastAt: null,
+        loginFirstAt: null, loginLastAt: null,
+      };
+      entry.loginFirstAt = login.first_at || null;
+      entry.loginLastAt = login.last_at || null;
+      if (login.first_at && (!entry.firstAt || login.first_at < entry.firstAt)) entry.firstAt = login.first_at;
+      if (login.last_at && (!entry.lastAt || login.last_at > entry.lastAt)) entry.lastAt = login.last_at;
+      softwareMap.set(product, entry);
+    }
+    const usedSoftware = [...softwareMap.values()].sort((a, b) => {
+      const ta = Date.parse(a.loginLastAt || a.lastAt || '') || 0;
+      const tb = Date.parse(b.loginLastAt || b.lastAt || '') || 0;
+      return tb - ta;
+    });
     const tierBadge = (tier) => {
       const value = String(tier || '').toLowerCase();
       if (!['vip', 'svip', 'iysvip'].includes(value)) return '';
@@ -166,25 +194,14 @@
           like.created_at))));
     }
 
-    if (software.length) {
-      sections.push(activitySection('IYS Software', software.map((item) => {
+    if (usedSoftware.length) {
+      sections.push(activitySection('IYS Software', usedSoftware.map((item) => {
         const label = APP_NAMES[item.product] || item.product || 'IYS Software';
-        const first = item.first_at && item.first_at !== item.last_at
-          ? `<span class="activity-sub">first seen ${esc(when(item.first_at))}</span>` : '';
-        return activityRow(`<strong>${esc(label)}</strong> ${tierBadge(item.tier)}${first}`, item.last_at || item.first_at);
-      })));
-    }
-
-    if (appLogins.length) {
-      sections.push(activitySection('IYS Software sign-ins', appLogins.map((login) => {
-        const product = String(login.product || '');
-        const label = APP_NAMES[product] || product || 'IYS Software';
-        const first = login.first_at && login.first_at !== login.last_at
-          ? `<span class="activity-sub">first seen ${esc(when(login.first_at))}</span>` : '';
-        return activityRow(
-          `<strong>${esc(label)}</strong> ${tierBadge(tierByProduct.get(product))}${first}`,
-          login.last_at || login.first_at,
-        );
+        const last = item.loginLastAt || item.lastAt || item.firstAt;
+        const first = item.loginFirstAt || item.firstAt;
+        const firstLine = first && first !== last
+          ? `<span class="activity-sub">first seen ${esc(when(first))}</span>` : '';
+        return activityRow(`<strong>${esc(label)}</strong> ${tierBadge(item.tier)}${firstLine}`, last);
       })));
     }
 
