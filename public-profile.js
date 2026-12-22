@@ -70,6 +70,7 @@
   }
 
   const when = (value) => {
+    if (!value) return '';
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return '';
     return date.toLocaleString(undefined, {
@@ -118,6 +119,12 @@
       .filter((item) => !/auto.?click/i.test(String(item.product || '')));
     const downloads = Array.isArray(activity.downloads) ? activity.downloads : [];
     const arcade = Array.isArray(activity.arcade) ? activity.arcade : [];
+    const tierByProduct = new Map(software.map((item) => [String(item.product || ''), item.tier]));
+    const tierBadge = (tier) => {
+      const value = String(tier || '').toLowerCase();
+      if (!['vip', 'svip', 'iysvip'].includes(value)) return '';
+      return `<span class="activity-tier tier-${esc(value)}">${esc(value.toUpperCase())}</span>`;
+    };
     const sections = [];
 
     if (trees.length) {
@@ -163,24 +170,30 @@
         const label = APP_NAMES[item.product] || item.product || 'IYS Software';
         const first = item.first_at && item.first_at !== item.last_at
           ? `<span class="activity-sub">first seen ${esc(when(item.first_at))}</span>` : '';
-        return activityRow(`<strong>${esc(label)}</strong>${first}`, item.last_at || item.first_at);
+        return activityRow(`<strong>${esc(label)}</strong> ${tierBadge(item.tier)}${first}`, item.last_at || item.first_at);
       })));
     }
 
     if (downloads.length) {
-      sections.push(activitySection('Downloads', downloads.map((item) => activityRow(`
-          <strong>${esc(item.label || item.target || item.kind || 'Download')}</strong>
+      sections.push(activitySection('Downloads', downloads.map((item) => {
+        const tier = item.kind === 'guide' ? null : tierByProduct.get(String(item.target || ''));
+        return activityRow(`
+          <strong>${esc(item.label || item.target || item.kind || 'Download')}</strong> ${tierBadge(tier)}
           <span class="activity-sub">${item.kind === 'guide' ? 'Mac guide' : 'Software'}</span>`,
-          item.created_at))));
+          item.created_at);
+      })));
     }
 
     if (arcade.length) {
       const names = {
-        reaction: 'Reaction', click: 'Click', typing: 'Typing',
+        reaction: 'Reaction', click: 'Click', 'click:10': 'Click · 10s', 'click:60': 'Click · 60s',
+        typing: 'Typing',
         numbers: 'Numbers', sequence: 'Sequence', aim: 'Aim', circle: 'Circle',
       };
       const values = {
         reaction: (v) => `${Math.round(v)} ms`, click: (v) => `${v} clicks`,
+        'click:10': (v) => `${Math.round(v)} clicks in 10s`,
+        'click:60': (v) => `${Math.round(v)} clicks in 60s`,
         typing: (v) => `${Math.round(v)} WPM`, numbers: (v) => `level ${v}`,
         sequence: (v) => `level ${v}`, aim: (v) => `${Math.round(v)} ms`,
         circle: (v) => `${v} pts`,
@@ -250,7 +263,6 @@
     $('[data-stat-played]').textContent = data.trees_played ?? 0;
     $('[data-public-stats]').hidden = false;
 
-    paintArcade(data.arcade);
     paintApps(data.apps);
     loadActivity(client);
 

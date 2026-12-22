@@ -141,19 +141,45 @@ begin
              where l.user_id = v_target
         ), '[]'::jsonb),
 
-        -- IYS Arcade: best score per test, with when it was set.
+        -- IYS Arcade: best score per test. Scores written before the shared
+        -- leaderboard still live in auth.users.user_metadata.benchmark, so
+        -- merge both sources. Lower is better for reaction/aim; higher is
+        -- better for everything else. Click is split into 10s / 60s.
         'arcade', coalesce((
+            with raw as (
+                select
+                    case when b.test = 'click'
+                         then 'click:' || coalesce(nullif(b.detail->>'seconds', ''), '10')
+                         else b.test end as test,
+                    b.value::double precision as value,
+                    b.created_at
+                  from public.benchmark_scores b
+                 where b.user_id = v_target
+                   and b.value > 0
+                union all
+                select m.key::text,
+                       m.value::double precision,
+                       null::timestamptz
+                  from auth.users u
+                  cross join lateral jsonb_each_text(
+                      coalesce(u.raw_user_meta_data->'benchmark', '{}'::jsonb)
+                  ) m
+                 where u.id = v_target
+                   and m.value ~ '^[0-9]+([.][0-9]+)?$'
+                   and m.value::double precision > 0
+            )
             select jsonb_agg(jsonb_build_object(
                        'test', x.test,
                        'value', x.value,
-                       'detail', x.detail,
                        'created_at', x.created_at)
                    order by x.test)
               from (
-                  select distinct on (test) test, value, detail, created_at
-                    from public.benchmark_scores
-                   where user_id = v_target
-                   order by test, value, created_at
+                  select distinct on (raw.test) raw.test, raw.value, raw.created_at
+                    from raw
+                   order by raw.test,
+                            case when raw.test in ('reaction', 'aim') then raw.value end asc,
+                            case when raw.test not in ('reaction', 'aim') then raw.value end desc,
+                            raw.created_at desc nulls last
               ) x
         ), '[]'::jsonb),
 
@@ -162,14 +188,24 @@ begin
             select jsonb_agg(jsonb_build_object(
                        'product', x.product,
                        'first_at', x.first_at,
-                       'last_at', x.last_at)
+                       'last_at', x.last_at,
+                       'tier', x.tier)
                    order by x.last_at desc)
               from (
-                  select product, min(activated_at) as first_at, max(activated_at) as last_at
-                    from public.license_activations
-                   where user_id = v_target
-                     and product !~* 'auto.?click'
-                   group by product
+                  select la.product,
+                         min(la.activated_at) as first_at,
+                         max(la.activated_at) as last_at,
+                         case
+                             when bool_or(coalesce(k.tier, 'vip') = 'iysvip') then 'iysvip'
+                             when bool_or(coalesce(k.tier, 'vip') = 'svip') then 'svip'
+                             else 'vip'
+                         end as tier
+                    from public.license_activations la
+                    left join public.issued_keys k
+                      on upper(k.license_key) = upper(la.license_key)
+                   where la.user_id = v_target
+                     and la.product !~* 'auto.?click'
+                   group by la.product
               ) x
         ), '[]'::jsonb),
 

@@ -8059,6 +8059,30 @@ html.is-searching { overflow: hidden; }
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: .92em;
 }
+.activity-tier {
+    display: inline-block;
+    margin-left: 3px;
+    padding: 1px 5px;
+    border: 1px solid rgba(198, 162, 101, .7);
+    border-radius: 5px;
+    background: linear-gradient(150deg, #fffaf0, #f4e6c6 60%, #e9d3a3);
+    color: #6a4c1c;
+    font-family: ui-monospace, Menlo, monospace;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    vertical-align: middle;
+}
+.activity-tier.tier-svip {
+    border-color: rgba(244, 205, 180, .55);
+    background: linear-gradient(150deg, #2b2320, #17110f);
+    color: #edc3a4;
+}
+.activity-tier.tier-iysvip {
+    border-color: rgba(29, 29, 31, .18);
+    background: linear-gradient(90deg, #FFE7FF, #DCF1FF);
+    color: #1d1d1f;
+}
 .public-activity-empty { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
 
 [data-follow].is-following { background: #f2efe9; color: #4a453f; }
