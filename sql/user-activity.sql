@@ -282,3 +282,26 @@ end;
 $$;
 
 grant execute on function public.public_user_activity(text) to anon, authenticated;
+
+-- 4) IYS User Accounts → Member column. The old admin_pro_users function was
+--    returning no rows (so every Member badge vanished). Rebuild it from the
+--    same public_profile() tier result the website uses, so VIP / SVIP / IYSVIP
+--    stay in sync everywhere.
+drop function if exists public.admin_pro_users(text);
+
+create function public.admin_pro_users(p_passcode text)
+returns table (user_id uuid, tier text)
+language sql
+security definer
+set search_path = public, auth
+as $$
+    select p.id as user_id, x.tier
+      from public.profiles p
+      cross join lateral (
+          select nullif(public.public_profile(p.username)->>'tier', '') as tier
+      ) x
+     where public.passcode_allows(p_passcode, 'read')
+       and x.tier is not null;
+$$;
+
+grant execute on function public.admin_pro_users(text) to anon, authenticated;
