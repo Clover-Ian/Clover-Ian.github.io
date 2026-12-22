@@ -8062,25 +8062,26 @@ html.is-searching { overflow: hidden; }
 .activity-tier {
     display: inline-block;
     margin-left: 3px;
-    padding: 1px 5px;
-    border: 1px solid rgba(198, 162, 101, .7);
+    padding: 1px 5px 1px;
+    border: 1px solid rgba(198, 162, 101, .72);
     border-radius: 5px;
-    background: linear-gradient(150deg, #fffaf0, #f4e6c6 60%, #e9d3a3);
+    background: linear-gradient(150deg, #fffaf0 0%, #f4e6c6 52%, #e9d3a3 100%);
     color: #6a4c1c;
-    font-family: ui-monospace, Menlo, monospace;
+    font-family: var(--mono);
     font-size: 8px;
     font-weight: 700;
     letter-spacing: .12em;
+    line-height: 1.5;
     vertical-align: middle;
 }
 .activity-tier.tier-svip {
-    border-color: rgba(244, 205, 180, .55);
-    background: linear-gradient(150deg, #2b2320, #17110f);
-    color: #edc3a4;
+    border-color: rgba(224, 180, 164, .85);
+    background: linear-gradient(150deg, #2b2320 0%, #17110f 60%, #241a15 100%);
+    color: #f0c9a0;
 }
 .activity-tier.tier-iysvip {
     border-color: rgba(29, 29, 31, .18);
-    background: linear-gradient(90deg, #FFE7FF, #DCF1FF);
+    background: linear-gradient(90deg, #FFE7FF 0%, #DCF1FF 100%);
     color: #1d1d1f;
 }
 .public-activity-empty { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
