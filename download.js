@@ -14,6 +14,10 @@
   const BUCKET = 'downloads';
   const CACHE_KEY = 'iys.downloads.v2';
   const CACHE_TTL = 5 * 60 * 1000;
+  const APP_NAMES = {
+    archiver: 'IYS Archiver', pdf: 'IYS PDF', mail: 'IYS Mail',
+    autoclicker: 'IYM AutoClicker',
+  };
 
   const cache = (() => {
     try {
@@ -251,6 +255,13 @@
 
     main.addEventListener('click', (event) => {
       event.preventDefault();
+      if (typeof window.IYSLogDownload === 'function') {
+        window.IYSLogDownload({
+          kind: 'software',
+          target: app,
+          label: `${APP_NAMES[app] || app} · ${selected.tag}`,
+        });
+      }
       resolveURL(app, selected).then((url) => {
         const a = document.createElement('a');
         a.href = url;

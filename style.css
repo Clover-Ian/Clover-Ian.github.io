@@ -7999,10 +7999,73 @@ html.is-searching { overflow: hidden; }
     font-size: 12.5px;
 }
 
+.public-activity { margin-top: 26px; }
+.public-activity-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+.public-activity-heading h3 { margin: 0; }
+.public-activity-joined { color: var(--muted); font-size: 12px; }
+.public-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 30px;
+    margin-top: 14px;
+}
+.activity-section {
+    min-width: 0;
+    padding-top: 11px;
+    border-top: 1px solid var(--line);
+}
+.activity-section h4 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 9px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+.activity-section h4 span { font-weight: 400; }
+.activity-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.activity-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2px 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+.activity-main { min-width: 0; overflow-wrap: anywhere; }
+.activity-main strong { font-weight: 600; }
+.activity-sub { display: block; color: var(--muted); font-size: 12px; }
+.activity-excerpt {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+.activity-time { color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
+.activity-code {
+    margin: 0 3px;
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: #f5f5f7;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .92em;
+}
+.public-activity-empty { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+
 [data-follow].is-following { background: #f2efe9; color: #4a453f; }
 
 @media (max-width: 640px) {
     .public-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .public-activity-grid { grid-template-columns: 1fr; }
 }
 
 /* 设置项：开关 */

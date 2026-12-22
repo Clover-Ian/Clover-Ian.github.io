@@ -7,6 +7,10 @@
   const esc = (text) => String(text ?? '').replace(/[&<>"']/g, (c) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
   }[c]));
+  const APP_NAMES = {
+    archiver: 'IYS Archiver', pdf: 'IYS PDF', mail: 'IYS Mail',
+    'clover-ian.github.io': 'Website Pro',
+  };
 
   const note = $('[data-public-note]');
   const say = (text, bad = false) => {
@@ -59,14 +63,147 @@
     const list = $('[data-app-list]');
     if (!box || !list) return;
 
-    const names = {
-      archiver: 'IYS Archiver', pdf: 'IYS PDF',
-      'clover-ian.github.io': 'Website Pro',
-    };
-    const items = (apps || []).map((id) => `<span class="public-app">${esc(names[id] || id)}</span>`);
+    const items = (apps || []).map((id) => `<span class="public-app">${esc(APP_NAMES[id] || id)}</span>`);
     if (!items.length) { box.hidden = true; return; }
     list.innerHTML = items.join('');
     box.hidden = false;
+  }
+
+  const when = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString(undefined, {
+      month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    });
+  };
+
+  const excerpt = (value, max = 180) => {
+    const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+    return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
+  };
+  const plural = (count, word) => {
+    const n = Number(count) || 0;
+    return `${n} ${word}${n === 1 ? '' : 's'}`;
+  };
+
+  const activityRow = (main, at) => `
+      <li class="activity-item">
+        <div class="activity-main">${main}</div>
+        <time class="activity-time" datetime="${esc(at || '')}">${esc(when(at))}</time>
+      </li>`;
+
+  const activitySection = (title, rows) => `
+      <section class="activity-section">
+        <h4>${esc(title)} <span>${rows.length}</span></h4>
+        <ul class="activity-list">${rows.join('')}</ul>
+      </section>`;
+
+  function renderActivity(activity) {
+    const box = $('[data-public-activity]');
+    const body = $('[data-activity-body]');
+    if (!box || !body) return;
+
+    const joined = $('[data-activity-joined]');
+    if (joined && activity.joined_at) {
+      joined.textContent = 'Joined ' + when(activity.joined_at);
+      joined.hidden = false;
+    }
+
+    const trees = Array.isArray(activity.trees) ? activity.trees : [];
+    const plays = Array.isArray(activity.tree_plays) ? activity.tree_plays : [];
+    const posts = Array.isArray(activity.community_posts) ? activity.community_posts : [];
+    const comments = Array.isArray(activity.community_comments) ? activity.community_comments : [];
+    const likes = Array.isArray(activity.community_likes) ? activity.community_likes : [];
+    const software = (Array.isArray(activity.software) ? activity.software : [])
+      .filter((item) => !/auto.?click/i.test(String(item.product || '')));
+    const downloads = Array.isArray(activity.downloads) ? activity.downloads : [];
+    const arcade = Array.isArray(activity.arcade) ? activity.arcade : [];
+    const sections = [];
+
+    if (trees.length) {
+      sections.push(activitySection('Trees published', trees.map((tree) => activityRow(`
+          <strong><a href="decomychristmastree/review.html?code=${encodeURIComponent(tree.code || '')}">${esc(tree.host || 'Untitled tree')}</a></strong>
+          <code class="activity-code">${esc(tree.code || '')}</code>
+          <span class="activity-sub">${plural(tree.question_count, 'question')} · ${plural(tree.plays, 'play')}</span>`,
+          tree.created_at))));
+    }
+
+    if (plays.length) {
+      sections.push(activitySection('Trees played', plays.map((play) => activityRow(`
+          <strong>${esc(play.host || 'Unknown tree')}</strong>
+          <code class="activity-code">${esc(play.tree_code || '')}</code>
+          <span class="activity-sub">${esc(play.score ?? 0)} / ${esc(play.total ?? 0)}</span>`,
+          play.created_at))));
+    }
+
+    if (posts.length) {
+      sections.push(activitySection('Community posts', posts.map((post) => activityRow(`
+          <strong>${esc(post.title || 'Untitled post')}</strong>
+          <span class="activity-sub">${esc(post.topic || '')} · ${plural(post.likes, 'like')} · ${plural(post.comments, 'comment')}</span>
+          <span class="activity-excerpt">${esc(excerpt(post.body))}</span>`,
+          post.created_at))));
+    }
+
+    if (comments.length) {
+      sections.push(activitySection('Community replies', comments.map((comment) => activityRow(`
+          <strong>${esc(comment.post_title || 'Community post')}</strong>
+          <span class="activity-excerpt">“${esc(excerpt(comment.body))}”</span>`,
+          comment.created_at))));
+    }
+
+    if (likes.length) {
+      sections.push(activitySection('Community likes', likes.map((like) => activityRow(`
+          <span class="activity-sub">liked</span>
+          <strong>${esc(like.post_title || 'A community post')}</strong>`,
+          like.created_at))));
+    }
+
+    if (software.length) {
+      sections.push(activitySection('IYS Software', software.map((item) => {
+        const label = APP_NAMES[item.product] || item.product || 'IYS Software';
+        const first = item.first_at && item.first_at !== item.last_at
+          ? `<span class="activity-sub">first seen ${esc(when(item.first_at))}</span>` : '';
+        return activityRow(`<strong>${esc(label)}</strong>${first}`, item.last_at || item.first_at);
+      })));
+    }
+
+    if (downloads.length) {
+      sections.push(activitySection('Downloads', downloads.map((item) => activityRow(`
+          <strong>${esc(item.label || item.target || item.kind || 'Download')}</strong>
+          <span class="activity-sub">${item.kind === 'guide' ? 'Mac guide' : 'Software'}</span>`,
+          item.created_at))));
+    }
+
+    if (arcade.length) {
+      const names = {
+        reaction: 'Reaction', click: 'Click', typing: 'Typing',
+        numbers: 'Numbers', sequence: 'Sequence', aim: 'Aim', circle: 'Circle',
+      };
+      const values = {
+        reaction: (v) => `${Math.round(v)} ms`, click: (v) => `${v} clicks`,
+        typing: (v) => `${Math.round(v)} WPM`, numbers: (v) => `level ${v}`,
+        sequence: (v) => `level ${v}`, aim: (v) => `${Math.round(v)} ms`,
+        circle: (v) => `${v} pts`,
+      };
+      sections.push(activitySection('Arcade bests', arcade.map((score) => activityRow(`
+          <strong>${esc(names[score.test] || score.test)}</strong>
+          <span class="activity-sub">${esc((values[score.test] || String)(score.value))}</span>`,
+          score.created_at))));
+    }
+
+    body.innerHTML = sections.length ? sections.join('')
+      : '<p class="public-activity-empty">No public activity yet.</p>';
+    box.hidden = false;
+  }
+
+  async function loadActivity(client) {
+    try {
+      const { data: activity, error } = await client.rpc('public_user_activity', { p_username: HANDLE });
+      if (error || !activity?.ok) return;
+      renderActivity(activity);
+    } catch (error) {
+      console.warn('[profile] activity unavailable:', error);
+    }
   }
 
   async function load() {
@@ -115,6 +252,7 @@
 
     paintArcade(data.arcade);
     paintApps(data.apps);
+    loadActivity(client);
 
     const { data: session } = await client.auth.getSession();
     const me = session?.session?.user?.id;
