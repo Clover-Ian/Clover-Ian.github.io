@@ -3,29 +3,25 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.2.2</title>
-            <pubDate>Mon, 21 Dec 2026 19:02:23 +0800</pubDate>
-            <sparkle:version>30</sparkle:version>
-            <sparkle:shortVersionString>3.2.2</sparkle:shortVersionString>
+            <title>3.2.3</title>
+            <pubDate>Tue, 22 Dec 2026 11:02:45 +0800</pubDate>
+            <sparkle:version>31</sparkle:version>
+            <sparkle:shortVersionString>3.2.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.2.2</h2>
-<p>IYS PDF 3.2.2 adds selection and copying of PDF text, and fixes text-edit undo and stray box glyphs after editing.</p>
-<h3>New</h3>
-<ul>
-<li><strong>Select and copy PDF text.</strong> With the Select tool, drag across real PDF text to select it. Double-click selects a word, triple-click selects a line, and ⌘C or Edit → Copy copies the selection. The pointer becomes an I-beam over selectable text; changing pages or tools clears the selection.</li>
-<li><strong>Undo a whole text editing session.</strong> Undo restores the document state from before the typing session, including successful original-text-layer edits, and removes the temporary overlay text box. Fallback text boxes undo as one session as well.</li>
-</ul>
+<h2>IYS PDF 3.2.3</h2>
+<p>IYS PDF 3.2.3 reduces CPU and battery use by making OCR on demand, and fixes the duplicate View menu.</p>
 <h3>Fixes</h3>
 <ul>
-<li><strong>No more stray boxes after editing text.</strong> Replacement characters written into a simple one-byte TrueType font were preceded by a NUL byte and displayed as empty boxes. They are now encoded with the correct one-byte width.</li>
+<li><strong>OCR is now on demand.</strong> Opening a PDF no longer starts Vision recognition on every page, and each open tab no longer keeps its own scan running. Start recognition from Tools → Search Recognized Text or the Edit Text tool when you need it.</li>
+<li><strong>One View menu.</strong> Zoom and page navigation now live in the standard View menu; the duplicate menu is gone.</li>
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64). The app remains about 7 MB with no Python runtime or helper download.</p>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.2_macOS_Arm64.zip"
-                       length="2491932"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.3_macOS_Arm64.zip"
+                       length="2491580"
                        type="application/octet-stream"
-                       sparkle:edSignature="RbLALrdlYTbVN7ycjqsQNycIGtt1Fb2DDVot/GfeSjmgQksRHEdas/xhh7azvtLtO0N5uUzGvNX/2Dficr4nBA==" />
+                       sparkle:edSignature="0E3nkD03e1EnA/vlcV9ADPPzXrEw6weX59obS41uZUSuXlfdRfvR9zQYc2BnvO4Dnm6Rt1yO1hYOr5Uc4YyGBg==" />
         </item>
     </channel>
 </rss>
