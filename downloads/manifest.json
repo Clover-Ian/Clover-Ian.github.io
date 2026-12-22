@@ -129,6 +129,12 @@
       "repo": "Clover-Ian/IYS-Archiver",
       "releases": [
         {
+          "tag": "v0.2",
+          "file": "IYS-Archiver_v0.2_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-Archiver/releases/download/v0.2/IYS-Archiver_v0.2_macOS_Arm64.dmg"
+        },
+        {
           "tag": "v0.1",
           "file": "IYS-Archiver_v0.1_macOS_Arm64.dmg",
           "size": 15000064,
