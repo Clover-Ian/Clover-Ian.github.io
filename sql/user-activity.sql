@@ -30,6 +30,51 @@ create policy "user downloads insert own" on public.user_downloads
 grant insert on public.user_downloads to authenticated;
 grant usage, select on sequence public.user_downloads_id_seq to authenticated;
 
+-- 2) An IYS account actually signed in inside one of the native apps.
+--    The three apps call record_app_login() after a successful password sign-in.
+create table if not exists public.app_logins (
+    user_id   uuid not null references auth.users (id) on delete cascade,
+    product   text not null check (product in ('pdf', 'archiver', 'mail')),
+    first_at  timestamptz not null default now(),
+    last_at   timestamptz not null default now(),
+    primary key (user_id, product)
+);
+
+alter table public.app_logins enable row level security;
+revoke all on table public.app_logins from anon, authenticated;
+
+create or replace function public.record_app_login(p_app text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+    if auth.uid() is null then return false; end if;
+    if p_app not in ('pdf', 'archiver', 'mail') then return false; end if;
+
+    insert into public.app_logins (user_id, product)
+    values (auth.uid(), p_app)
+    on conflict (user_id, product) do update set last_at = now();
+
+    return true;
+end;
+$$;
+
+revoke all on function public.record_app_login(text) from public;
+grant execute on function public.record_app_login(text) to authenticated;
+
+-- Existing activations imply that account was signed in to that app before
+-- login tracking existed.
+insert into public.app_logins (user_id, product, first_at, last_at)
+select user_id, product, min(activated_at), max(activated_at)
+  from public.license_activations
+ where product in ('pdf', 'archiver', 'mail')
+ group by user_id, product
+on conflict (user_id, product) do update
+    set first_at = least(app_logins.first_at, excluded.first_at),
+        last_at  = greatest(app_logins.last_at, excluded.last_at);
+
 -- 2) Backfill the profiles rows that were never written (User, Dinolian, 废物).
 --    Search and the profile page start from public.profiles, which is why a
 --    confirmed auth account can be missing from People search until this runs.
@@ -207,6 +252,17 @@ begin
                      and la.product !~* 'auto.?click'
                    group by la.product
               ) x
+        ), '[]'::jsonb),
+
+        -- Real app sign-ins (pdf / archiver / mail), recorded by the apps.
+        'app_logins', coalesce((
+            select jsonb_agg(jsonb_build_object(
+                       'product', l.product,
+                       'first_at', l.first_at,
+                       'last_at', l.last_at)
+                   order by l.last_at desc)
+              from public.app_logins l
+             where l.user_id = v_target
         ), '[]'::jsonb),
 
         -- Software / Mac guide downloads (after this SQL is applied).

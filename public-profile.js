@@ -117,6 +117,7 @@
     const likes = Array.isArray(activity.community_likes) ? activity.community_likes : [];
     const software = (Array.isArray(activity.software) ? activity.software : [])
       .filter((item) => !/auto.?click/i.test(String(item.product || '')));
+    const appLogins = Array.isArray(activity.app_logins) ? activity.app_logins : [];
     const downloads = Array.isArray(activity.downloads) ? activity.downloads : [];
     const arcade = Array.isArray(activity.arcade) ? activity.arcade : [];
     const tierByProduct = new Map(software.map((item) => [String(item.product || ''), item.tier]));
@@ -174,8 +175,21 @@
       })));
     }
 
+    if (appLogins.length) {
+      sections.push(activitySection('IYS Software sign-ins', appLogins.map((login) => {
+        const product = String(login.product || '');
+        const label = APP_NAMES[product] || product || 'IYS Software';
+        const first = login.first_at && login.first_at !== login.last_at
+          ? `<span class="activity-sub">first seen ${esc(when(login.first_at))}</span>` : '';
+        return activityRow(
+          `<strong>${esc(label)}</strong> ${tierBadge(tierByProduct.get(product))}${first}`,
+          login.last_at || login.first_at,
+        );
+      })));
+    }
+
     if (downloads.length) {
-      sections.push(activitySection('Downloads', downloads.map((item) => {
+      sections.push(activitySection('Website downloads', downloads.map((item) => {
         const tier = item.kind === 'guide' ? null : tierByProduct.get(String(item.target || ''));
         return activityRow(`
           <strong>${esc(item.label || item.target || item.kind || 'Download')}</strong> ${tierBadge(tier)}
