@@ -3,25 +3,24 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.2.5</title>
-            <pubDate>Tue, 22 Dec 2026 11:40:29 +0800</pubDate>
-            <sparkle:version>33</sparkle:version>
-            <sparkle:shortVersionString>3.2.5</sparkle:shortVersionString>
+            <title>3.2.4</title>
+            <pubDate>Tue, 22 Dec 2026 11:15:54 +0800</pubDate>
+            <sparkle:version>32</sparkle:version>
+            <sparkle:shortVersionString>3.2.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.2.5</h2>
-<p>IYS PDF 3.2.5 has a new white-and-theme-gradient PDF icon while keeping the calmer, smaller page size.</p>
-<h3>Icon</h3>
+<h2>IYS PDF 3.2.4</h2>
+<p>IYS PDF 3.2.4 updates the app icon for macOS 26 so it uses the native squircle instead of the gray squircle-jail plate.</p>
+<h3>Fix</h3>
 <ul>
-<li><strong>White background, theme-gradient folded page.</strong> A clean white macOS squircle with a folded PDF page filled only with the app's original theme colours, #FFE7FF → #DCF1FF. No text, no cursor, no extra symbols.</li>
-<li><strong>Original smaller page size and a slightly stronger soft shadow.</strong></li>
+<li><strong>Native macOS 26 icon.</strong> The old icon had transparent edge pixels, so macOS 26 shrank it and put it on a gray plate in the Dock and system dialogs. IYS PDF now ships an Icon Composer source and a compiled Assets.car with CFBundleIconName, so the icon fills the native squircle properly.</li>
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64). The app remains about 7 MB with no Python runtime or helper download.</p>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.5_macOS_Arm64.zip"
-                       length="3391802"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.4_macOS_Arm64.zip"
+                       length="3243748"
                        type="application/octet-stream"
-                       sparkle:edSignature="UNZ3oGYN0BLjr0CsxUJ/A+ur1SdEUF1Y1+vVX3V3xtUCPAtKtJyYvz56pkTmlqpMRd13gM4t2L5HUS9zMe66AQ==" />
+                       sparkle:edSignature="zbNvtM6gMUaNOFS9XJiNs5YolGcX5z1rnvaRDfC5k/6JshWB5e6GhrgvD+SlTn7K1zNjU+A5QvRgIdBPhaZ8BQ==" />
         </item>
     </channel>
 </rss>
