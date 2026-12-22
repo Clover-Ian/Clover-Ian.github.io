@@ -3,14 +3,14 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.2.5</title>
-            <pubDate>Tue, 22 Dec 2026 11:40:29 +0800</pubDate>
-            <sparkle:version>33</sparkle:version>
-            <sparkle:shortVersionString>3.2.5</sparkle:shortVersionString>
+            <title>3.3.0</title>
+            <pubDate>Tue, 22 Dec 2026 11:43:25 +0800</pubDate>
+            <sparkle:version>34</sparkle:version>
+            <sparkle:shortVersionString>3.3.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.2.5</h2>
-<p>IYS PDF 3.2.5 has a new white-and-theme-gradient PDF icon while keeping the calmer, smaller page size.</p>
+<h2>IYS PDF 3.3.0</h2>
+<p>IYS PDF 3.3.0 brings the new white-and-theme-gradient PDF icon while keeping the calmer, smaller page size.</p>
 <h3>Icon</h3>
 <ul>
 <li><strong>White background, theme-gradient folded page.</strong> A clean white macOS squircle with a folded PDF page filled only with the app's original theme colours, #FFE7FF → #DCF1FF. No text, no cursor, no extra symbols.</li>
@@ -18,10 +18,10 @@
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64). The app remains about 7 MB with no Python runtime or helper download.</p>
 ]]></description>
-            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.2.5_macOS_Arm64.zip"
-                       length="3391802"
+            <enclosure url="https://clover-ian.github.io/updates/pdf/IYS-PDF_v3.3.0_macOS_Arm64.zip"
+                       length="3391804"
                        type="application/octet-stream"
-                       sparkle:edSignature="UNZ3oGYN0BLjr0CsxUJ/A+ur1SdEUF1Y1+vVX3V3xtUCPAtKtJyYvz56pkTmlqpMRd13gM4t2L5HUS9zMe66AQ==" />
+                       sparkle:edSignature="fF0JuS7l8gmvIE9Umk57UVJ12DnU+GR8xAwvWi4Ab9qFD42mIQ6yuV927Zx6A6NFMv1cXpFM0AGqXvMe6e+VCg==" />
         </item>
     </channel>
 </rss>
