@@ -3,27 +3,31 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.4.3</title>
-            <pubDate>Wed, 23 Dec 2026 15:44:32 +0800</pubDate>
-            <sparkle:version>45</sparkle:version>
-            <sparkle:shortVersionString>3.4.3</sparkle:shortVersionString>
+            <title>3.4.4</title>
+            <pubDate>Wed, 23 Dec 2026 15:48:54 +0800</pubDate>
+            <sparkle:version>46</sparkle:version>
+            <sparkle:shortVersionString>3.4.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.4.3</h2>
+<h2>IYS PDF 3.4.4</h2>
 <h3>IYS AI</h3>
 <ul>
-<li>IYS AI now opens in the main window's right sidebar instead of a separate sheet; the toolbar sparkles button toggles it and the inspector returns when it closes.</li>
-<li>Two modes: <b>Chat</b> for questions and summaries (read-only; edit actions are ignored) and <b>Work</b> for PDF edits, highlights, pages and navigation.</li>
-<li>Redesigned the AI panel with an IYS blue source selector and clearer chat bubbles.</li>
-<li>Choose between IYS models and your own API keys. IYS models depend on IYS PDF Pro, not on your honorary VIP/SVIP/IYSVIP label.</li>
-<li>Multiple website API keys are supported, each as its own model group. An expired account session now opens the Account tab and signing in reloads AI automatically.</li>
-<li>Settings sidebar selected tab uses the website brand colour (#06C).</li>
+<li>IYS AI now opens in the main window's right sidebar instead of a separate sheet.</li>
+<li>Two modes: <b>Chat</b> for questions and summaries (read-only; edit actions ignored) and <b>Work</b> for PDF edits, highlights, pages and navigation.</li>
+<li>Choose IYS models or your own API keys. IYS models depend on IYS PDF Pro, not on your honorary VIP/SVIP/IYSVIP label. Multiple website API keys appear as separate groups.</li>
+<li>Redesigned AI panel with the IYS website brand blue and clearer source/model selectors.</li>
+</ul>
+<h3>Account settings</h3>
+<ul>
+<li>When the IYS account session expires, Account settings now shows the sign-in form directly with the email prefilled. The active IYS PDF Pro licence is kept.</li>
+<li>Signing in automatically reloads AI models and keys.</li>
+<li>The Settings sidebar selected tab uses the website brand colour (#06C).</li>
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.3/updates/pdf/IYS-PDF_v3.4.3_macOS_Arm64.zip"
-                       length="3664430" type="application/octet-stream"
-                       sparkle:edSignature="tS9O7bk/TfcmVFxHcahaVMad5JqkcQm9S4gTXOEGCSGxwnxEsFcd6qKHiI3wwcHRY5fokxiA8EdGMxBtaqNRCA==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.4/updates/pdf/IYS-PDF_v3.4.4_macOS_Arm64.zip"
+                       length="3664801" type="application/octet-stream"
+                       sparkle:edSignature="aYfUkUW4QlPihCvRTJCoGJp/o/IxZ8dOtW1FIX2Qmtk63BpYuw7uM6AGmg3BoAgHqVf4XrU5Nvx2WtwVy6tlBQ==" />
         </item>
     </channel>
 </rss>
