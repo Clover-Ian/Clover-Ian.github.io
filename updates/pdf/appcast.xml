@@ -3,30 +3,26 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.4.5</title>
-            <pubDate>Wed, 23 Dec 2026 16:07:52 +0800</pubDate>
-            <sparkle:version>47</sparkle:version>
-            <sparkle:shortVersionString>3.4.5</sparkle:shortVersionString>
+            <title>3.4.6</title>
+            <pubDate>Wed, 23 Dec 2026 16:10:16 +0800</pubDate>
+            <sparkle:version>48</sparkle:version>
+            <sparkle:shortVersionString>3.4.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.4.5</h2>
-<h3>IYS AI</h3>
+<h2>IYS PDF 3.4.6</h2>
 <ul>
-<li>Simplified the sidebar: one Chat/Work switch and one grouped model menu. IYS models and each saved API key are separate groups.</li>
-<li>The AI sidebar, selected toolbar button and selected Settings tab now use the app's brand gradient.</li>
-<li>If the IYS Edge GET times out, IYS PDF uses the website's fallback: anonymous model catalogue plus direct user_ai_settings key rows. Accounts with saved API keys load instead of staying on "request timed out".</li>
-<li>Licence status now says Active on your IYS account instead of on this Mac.</li>
-</ul>
-<h3>Account</h3>
-<ul>
-<li>Sign out clears the account badge and Pro status immediately, before the network logout request finishes.</li>
-<li>Website sign-out also clears cached name and membership state immediately.</li>
+<li>Account refresh is now single-flight, so overlapping Settings/AI restores cannot use a rotated refresh token twice and clear a valid session.</li>
+<li>Signing in or out cancels any old in-flight restore.</li>
+<li>AI sidebar uses one Chat/Work switch and one grouped model/key menu with the app's brand gradient.</li>
+<li>Accounts whose AI config request times out now fall back to the website's model catalogue and saved API key rows.</li>
+<li>Licence status reads "Active on your IYS account".</li>
+<li>Sign out clears the account badge and Pro status immediately.</li>
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.5/updates/pdf/IYS-PDF_v3.4.5_macOS_Arm64.zip"
-                       length="3623221" type="application/octet-stream"
-                       sparkle:edSignature="2+t4h7dX0sqk94hgrukNfU5cCnmeiA3v8EF7yaLfhlYBPYj0b19KQk1IYuSYpzQ/LQcWqkLtD/AoAJYEFPosBg==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.6/updates/pdf/IYS-PDF_v3.4.6_macOS_Arm64.zip"
+                       length="3624766" type="application/octet-stream"
+                       sparkle:edSignature="oDdBma7eI/kHF7qgO6xetp6jKUnbWYUv4n+UrlljsjGfe+fklEZiBJYL/IvswaR7Mx12+Pg+REbXvsO3bi2ZDw==" />
         </item>
     </channel>
 </rss>
