@@ -596,7 +596,6 @@
         body: JSON.stringify({
           messages: history,
           system: SYSTEM,
-          maxTokens: 4000,
           model: (modelSelect.value || '').split('|').pop(),
           keyId: (modelSelect.value || '').includes('|') ? modelSelect.value.split('|')[0] : undefined,
         }),
@@ -622,7 +621,6 @@
           body: JSON.stringify({
             messages: history,
             system: SYSTEM,
-            maxTokens: 4000,
             model: (modelSelect.value || '').split('|').pop(),
             keyId: (modelSelect.value || '').includes('|') ? modelSelect.value.split('|')[0] : undefined,
           }),
