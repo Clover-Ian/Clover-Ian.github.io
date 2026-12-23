@@ -272,8 +272,13 @@
       const confirmed = sameAccount && state?.definitive === true;
       const pro = confirmed && hasActive;
       const confirmedNotPro = confirmed && !hasActive;
-      const tierName = pro ? window.IYS?.license?.tier?.() : null;
-      pill.classList.toggle('is-pro', pro);
+      // VIP/SVIP/IYSVIP are honorary labels. They can exist without site Pro,
+      // so the pill colour follows the tier even when only an app is unlocked.
+      const rawTier = confirmed ? window.IYS?.license?.tier?.() : null;
+      const tierName = rawTier && ['vip', 'svip', 'iysvip'].includes(String(rawTier).toLowerCase())
+        ? String(rawTier).toLowerCase()
+        : null;
+      pill.classList.toggle('is-pro', Boolean(tierName));
       pill.classList.toggle('tier-vip', tierName === 'vip');
       pill.classList.toggle('tier-svip', tierName === 'svip');
       pill.classList.toggle('tier-iysvip', tierName === 'iysvip');

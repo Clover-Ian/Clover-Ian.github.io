@@ -269,10 +269,11 @@
     $('[data-public-handle]').textContent = '@' + data.username;
     const proBadge = $('[data-public-pro]');
     if (proBadge) {
-      proBadge.hidden = !data.pro;
+      const rawTier = String(data.tier || '').toLowerCase();
+      const tier = ['vip', 'svip', 'iysvip'].includes(rawTier) ? rawTier : '';
+      proBadge.hidden = !tier;
       proBadge.className = 'profile-pro';
-      if (data.pro) {
-        const tier = String(data.tier || 'vip').toLowerCase();
+      if (tier) {
         proBadge.textContent = tier.toUpperCase();
         proBadge.classList.add(`tier-${tier}`);
       }

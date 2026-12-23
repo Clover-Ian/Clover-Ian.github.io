@@ -128,14 +128,26 @@
       if (error) return null;
 
       const tier = typeof data === 'string' && data ? data : null;
-      writeState({
-        uid: session?.user?.id ?? null,
-        pro: Boolean(tier),
-        tier,
-        definitive: true,
-        status: tier ? 'active' : 'missing',
-        key: readKey() || null,
-      });
+      // Tier is an honorary account label now; it must never turn on site Pro
+      // by itself. Preserve the existing Pro state and let loadAll() decide
+      // whether the site product is active for this account.
+      const previous = readState();
+      if (previous) {
+        writeState({
+          ...previous,
+          uid: session?.user?.id ?? null,
+          tier,
+        });
+      } else {
+        writeState({
+          uid: session?.user?.id ?? null,
+          pro: false,
+          tier,
+          definitive: false,
+          status: tier ? 'active' : 'missing',
+          key: readKey() || null,
+        });
+      }
       return tier;
     } catch {
       return null;
@@ -239,6 +251,15 @@
         if (!row.tier) return best;
         return (rank[row.tier] || 0) > (rank[best] || 0) ? row.tier : best;
       }, null);
+      let membershipTier = null;
+      let membershipKnown = false;
+      try {
+        const { data: mt, error: mtError } = await c.rpc('my_tier');
+        if (!mtError) {
+          membershipKnown = true;
+          if (typeof mt === 'string' && mt) membershipTier = mt;
+        }
+      } catch { /* fall back to the site licence tier */ }
       const best = activeRows.sort((a, b) => {
         const av = a.expires_at ? new Date(a.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
         const bv = b.expires_at ? new Date(b.expires_at).getTime() : Number.MAX_SAFE_INTEGER;
@@ -248,8 +269,8 @@
       writeState({
         uid: (await c.auth.getSession())?.data?.session?.user?.id ?? null,
         pro: activeRows.length > 0,
-        definitive: rows.length > 0,
-        tier: topTier,
+        definitive: rows.length > 0 || membershipKnown,
+        tier: membershipTier || topTier,
         status: activeRows.length ? 'active' : (rows.length ? 'expired' : 'missing'),
         key: best?.key ?? null,
         expires_at: best?.expires_at ?? null,

@@ -937,9 +937,12 @@
     const sameAccount = !state?.uid || !user?.id || state.uid === user.id;
     const confirmed = sameAccount && state?.definitive === true;
     const pro = confirmed && Boolean(window.IYS?.license?.isPro());
-    const tier = pro ? (window.IYS?.license?.tier?.() || '').toLowerCase() : '';
-    badge.hidden = !pro;
-    if (pro) badge.textContent = tier.toUpperCase();
+    // The tier label is honorary and independent of whether the site product
+    // itself is active. `pro` still controls site features, not this badge.
+    const rawTier = confirmed ? String(window.IYS?.license?.tier?.() || '').toLowerCase() : '';
+    const tier = ['vip', 'svip', 'iysvip'].includes(rawTier) ? rawTier : '';
+    badge.hidden = !tier;
+    if (tier) badge.textContent = tier.toUpperCase();
     badge.classList.toggle('tier-svip', tier === 'svip');
     badge.classList.toggle('tier-iysvip', tier === 'iysvip');
   }

@@ -28,7 +28,7 @@
   const TIERS = {
     vip: {
       title: 'Buy VIP — the site.',
-      lead: 'VIP covers one product: this site, including IYS AI and every developer tool.',
+      lead: 'VIP is an honorary membership label. This checkout activates the site, including IYS AI and every developer tool.',
       heading: 'Pick a duration',
       sub: 'Any length works. Buying again queues the new key after the current one.',
       plans: [
@@ -38,19 +38,19 @@
       ]
     },
     svip: {
-      title: 'Buy SVIP — any two.',
-      lead: 'Two products, one year minimum. Price is each product\'s yearly price minus $2.',
+      title: 'Buy SVIP.',
+      lead: 'SVIP is an honorary membership label — not a limit on how many products your key covers.',
       heading: 'One year',
-      sub: 'Tell us which two products after paying — the key covers both.',
+      sub: 'Tell us which products you need after paying. Product access is set on the key.',
       plans: [
-        { id: 'svip-1y', days: '1 year · 2 products', price: '12', note: 'From $12; more products cost more' }
+        { id: 'svip-1y', days: '1 year', price: '12', note: 'Honorary SVIP membership' }
       ]
     },
     iysvip: {
-      title: 'Buy IYSVIP — everything.',
-      lead: 'Every IYS product except IYM AutoClicker, Christmas included.',
+      title: 'Buy IYSVIP.',
+      lead: 'IYSVIP is an honorary membership label, not a product limit.',
       heading: 'Pick a duration',
-      sub: 'One key, all products. Buying again queues it after the current key.',
+      sub: 'Tell us which products you need after paying. Buying again queues it after the current key.',
       plans: [
         { id: 'iysvip-1y', days: '1 year', price: '30', note: '¥216 · about $2.50 a month' },
         { id: 'iysvip-2y', days: '2 years', price: '48', note: '¥346 · about $2 a month' },
