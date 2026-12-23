@@ -1,8 +1,7 @@
 /**
  * 下载控件：主按钮下载最新版，箭头选历史版本。
- * 最新版优先读取同源的 Sparkle appcast（data-appcast），再合并
- * downloads/manifest.json 和 GitHub Releases；manifest 只做历史与离线兜底。
- * GitHub API 被限流时，最新版仍然来自 appcast，不需要手动改版本号。
+ * 版本列表优先读取本站 downloads/manifest.json，不依赖 GitHub API 配额；
+ * 清单不可用时才回退到 Supabase Storage / GitHub Releases。
  * 文件夹约定：downloads/<app>/<版本>.dmg
  *   例：downloads/archiver/v0.2.dmg
  *
@@ -12,7 +11,7 @@
   const SUPABASE_URL = window.IYS_SUPABASE_URL || 'https://qbkfdhmjogdwtjovqzaw.supabase.co';
   const SUPABASE_KEY = window.IYS_SUPABASE_KEY || 'sb_publishable_n04Iayrnlhn4aznjtLa0Rg_gSJqdBTS';
   const BUCKET = 'downloads';
-  const CACHE_KEY = 'iys.downloads.v2';
+  const CACHE_KEY = 'iys.downloads.v3';
   const CACHE_TTL = 5 * 60 * 1000;
   const APP_NAMES = {
     archiver: 'IYS Archiver', pdf: 'IYS PDF', mail: 'IYS Mail',
@@ -70,39 +69,6 @@
         github: release.url,
       }));
     return items.length ? items : null;
-  }
-
-  const SPARKLE_NS = 'http://www.andymatuschak.org/xml-namespaces/sparkle';
-
-  /// Latest versions automatically come from the same-origin Sparkle feed.
-  /// Its enclosure is the signed archive that is created for each release.
-  async function fetchAppcastItems(url) {
-    if (!url) return [];
-    try {
-      const feedURL = new URL(url, location.href);
-      feedURL.searchParams.set('ts', String(Date.now()));
-      const res = await fetchWithTimeout(feedURL.href, { cache: 'no-store' }, 3000);
-      if (!res.ok) return [];
-      const xml = new DOMParser().parseFromString(await res.text(), 'application/xml');
-      if (xml.querySelector('parsererror')) return [];
-      return [...xml.querySelectorAll('item')].map((item) => {
-        const short = item.getElementsByTagNameNS(SPARKLE_NS, 'shortVersionString')[0]?.textContent?.trim()
-          || item.getElementsByTagName('title')[0]?.textContent?.trim();
-        const enclosure = item.getElementsByTagName('enclosure')[0];
-        const href = enclosure?.getAttribute('url');
-        if (!short || !href) return null;
-        const absolute = new URL(href, location.href);
-        const file = decodeURIComponent(absolute.pathname.split('/').pop() || '');
-        return {
-          file,
-          tag: short.startsWith('v') ? short : `v${short}`,
-          size: Number(enclosure?.getAttribute('length') || 0),
-          github: absolute.href,
-        };
-      }).filter(Boolean);
-    } catch {
-      return [];
-    }
   }
 
   const label = (bytes) => bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '';
@@ -377,14 +343,8 @@
     const repo = host.dataset.github;
     host.innerHTML = '<span class="dl-loading">Loading versions…</span>';
 
-    const [manifest, feedItems] = await Promise.all([
-      manifestPromise,
-      fetchAppcastItems(host.dataset.appcast),
-    ]);
-    const packaged = sortReleases(mergeReleases(
-      itemsFromManifest(manifest, app) ?? [],
-      feedItems,
-    ));
+    const manifest = await manifestPromise;
+    const packaged = sortReleases(itemsFromManifest(manifest, app) ?? []);
     if (packaged.length) {
       build(host, app, packaged, repo);
       refreshFromGitHub(host, app, repo, packaged);
