@@ -2,16 +2,11 @@
 
 按"是否已经在线"排列。`sql/verify.sql` 可以在 Supabase SQL Editor 里一次检查全部函数是否存在。
 
-## 待运行
+## 已确认在线（2026-12-23 探测）
 
 | 文件 | 作用 | 验证方式 |
 | --- | --- | --- |
 | `honor-tier.sql` | 档位改为名誉标签：`membership_tier_for`，并更新 `my_tier`、`public_profile`、`search_users` 的 tier（不再只看网站 licence） | `select membership_tier_for(auth.uid());` |
-
-## 已确认在线（2026-12-07 探测返回 200）
-
-| 文件 | 作用 | 验证方式 |
-| --- | --- | --- |
 | `xmas-codes.sql` | 圣诞码：`xmas_codes` 表、`xmas_claim()`、`xmas_remaining()` | `select count(*) from xmas_codes;` |
 | `tree-answers.sql` | 逐题对错：`tree_plays.answers`、新版 `tree_submit(...)` | `select answers from tree_plays limit 1;` |
 | `pro-users.sql` | 排行榜 PRO 角标：`pro_users(uuid[])` | `select * from pro_users(array[]::uuid[]);` |
