@@ -3,24 +3,30 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.3.6</title>
-            <pubDate>Wed, 23 Dec 2026 13:29:02 +0800</pubDate>
-            <sparkle:version>41</sparkle:version>
-            <sparkle:shortVersionString>3.3.6</sparkle:shortVersionString>
+            <title>3.4</title>
+            <pubDate>Wed, 23 Dec 2026 13:32:09 +0800</pubDate>
+            <sparkle:version>42</sparkle:version>
+            <sparkle:shortVersionString>3.4</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.3.6</h2>
+<h2>IYS PDF 3.4</h2>
 <h3>QR codes</h3>
 <ul>
-<li>Added a QR code scanner for the current PDF page, available from the toolbar and the Tools menu.</li>
-<li>Detected QR codes are shown with selectable text and Copy / Open Link buttons.</li>
+<li>Scan QR codes on the current PDF page from the toolbar or the Tools menu.</li>
+<li>Results show selectable text with Copy and Open Link actions.</li>
+</ul>
+<h3>Also included</h3>
+<ul>
+<li>The right-hand inspector now uses native Liquid Glass.</li>
+<li>Page thumbnails follow the page proportions, with the arrows removed and plain <strong>↓</strong> for the next page.</li>
+<li>Highlighter only checkbox in the eraser options.</li>
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.3.6/updates/pdf/IYS-PDF_v3.3.6_macOS_Arm64.zip"
-                       length="3440778"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4/updates/pdf/IYS-PDF_v3.4_macOS_Arm64.zip"
+                       length="3440776"
                        type="application/octet-stream"
-                       sparkle:edSignature="vPb9fAwfxti/Ahn0DcFNqEtb6xgo2lx+F0IRKIkJlid/wWs2s5OqbIHWRQv3UL9HyC4T8aG4yElUCHI9hhSiBQ==" />
+                       sparkle:edSignature="L3SYQC1AUogJwdVys0/fE+LorB4vr2kUiSDQw0lXGZI3gD31dwmkTvVfUVaExtnyCwz3VlB2JeqUEZyy81nfDA==" />
         </item>
     </channel>
 </rss>
