@@ -30,17 +30,19 @@
   ].join(' ');
 
   const NICE = {
-    'deepseek-v4-flash': 'DeepSeek V4 Flash',
     'deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
-    'deepseek-v4-pro': 'DeepSeek V4 Pro',
-    'glm-5.2': 'GLM 5.2',
-    'glm-5.3': 'GLM 5.3',
     'glm-5.3-flash': 'GLM 5.3 Flash',
-    'glm-5.4': 'GLM 5.4',
-    'kimi-k2.8-preview': 'Kimi K2.8',
-    'kimi-k3': 'Kimi K3',
+    'qwen-3.8-flash': 'Qwen 3.8 Flash',
+    'relay-rlx/glm-5.3-flash': 'Relay GLM 5.3 Flash',
+    'glm-5.3': 'GLM 5.3',
+    'GLM-5.4': 'GLM 5.4',
+    'deepseek-v4-pro': 'DeepSeek V4 Pro',
     'kimi-k3.1-pro': 'Kimi K3.1 Pro',
-    'minimax-m4': 'MiniMax M4',
+    'kimi-k3.1-pro-high': 'Kimi K3.1 Pro High',
+    'mimo-v2.6-pro': 'MiMo V2.6 Pro',
+    'grok-composer-2.5-fast': 'Grok Composer 2.5 Fast',
+    'grok-4.7': 'Grok 4.7',
+    'qwen4_max': 'Qwen 4 Max',
   };
 
   const MAX_PER_SESSION = 30;
@@ -267,9 +269,6 @@
     modelSelect.innerHTML = '';
     modelSource.clear();
 
-    // 免费用户只能用一个 Qwen 模型；其余模型是 Pro 功能
-    iysList = iysList.filter((id) => NICE[id]);
-
     const pro = Boolean(window.IYS?.license?.isPro());
     const preferred = ['minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
     const freeModel = preferred.find((id) => iysList.includes(id)) || iysList[0];
@@ -323,26 +322,64 @@
   }
 
 
-  /** 函数没返回分组时，直接从数据库读自己的 key（RLS 保证只有自己那几条） */
+  /** Ask an OpenAI-compatible provider for the models its key can use. */
+  async function providerModels(baseURL, apiKey) {
+    const base = String(baseURL || '').trim().replace(/\/+$/, '');
+    if (!base || !apiKey || !/^https?:\/\//i.test(base)) return [];
+    const candidates = [base + '/models'];
+    if (/\/v1$/i.test(base)) candidates.push(base.slice(0, -3) + '/models');
+    else candidates.push(base + '/v1/models');
+    for (const url of candidates) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      try {
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        const rows = Array.isArray(data?.data) ? data.data
+          : (Array.isArray(data?.models) ? data.models : []);
+        const ids = rows.map((item) => (typeof item === 'string' ? item : item?.id)).filter(Boolean);
+        if (ids.length) return ids;
+      } catch { /* try the other base spelling */ } finally {
+        clearTimeout(timer);
+      }
+    }
+    return [];
+  }
+
+  /** Read saved API keys directly (same source as the website config) and ask each provider for its model list. */
   async function fallbackKeys() {
     try {
       const c = window.iysSupabase;
       if (!c) return [];
-      const { data, error } = await c
-        .from('user_ai_settings')
-        .select('id, label, model');
-
+      const query = c.from('user_ai_settings').select('id, label, model, base_url, api_key');
+      const result = await Promise.race([
+        query,
+        new Promise((resolve) => setTimeout(() => resolve({
+          data: null, error: { message: 'timed out' },
+        }), 2500)),
+      ]);
+      const { data, error } = result || {};
       if (error) {
         console.warn('[ai] could not read your keys:', error.message);
         return [];
       }
       if (!Array.isArray(data)) return [];
       console.info('[ai] own keys:', data.length);
-      return data.map((row) => ({
-        id: row.id,
-        label: row.label || 'My key',
-        models: row.model ? [row.model] : [],
+      const groups = await Promise.all(data.map(async (row) => {
+        const models = row.model ? [row.model] : [];
+        if (row.base_url && row.api_key) {
+          const discovered = await providerModels(row.base_url, row.api_key);
+          for (const id of discovered) {
+            if (!models.includes(id)) models.push(id);
+          }
+        }
+        return { id: row.id, label: row.label || 'My key', models };
       }));
+      return groups.filter((group) => group.models.length);
     } catch {
       return [];
     }
@@ -354,40 +391,27 @@
   async function loadModels() {
     if (modelsLoaded) return;
     modelsLoaded = true;
-
     const run = ++modelsRun;
     const saved = localStorage.getItem(STORE.model);
     let list = Object.keys(NICE);
-    let groups = [];
 
+    // Anonymous catalogue GET only (fast). The authenticated GET can run for
+    // minutes when an account has own API keys and was tying up the Edge
+    // function, making the official model POSTs fail with 502.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
     try {
-      const session = client() ? await client().auth.getSession() : null;
-      const token = session?.data?.session?.access_token;
-      const response = await fetch(ENDPOINT, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const response = await fetch(ENDPOINT, { signal: controller.signal });
       const payload = await response.json();
-      payloadVersion = payload?.v ?? null;
       if (Array.isArray(payload?.models) && payload.models.length) list = payload.models;
-      if (Array.isArray(payload?.keys)) {
-        groups = payload.keys;
-      } else if (Array.isArray(payload?.mine) && payload.mine.length) {
-        groups = [{ id: 'saved', label: payload.label || 'My key', models: payload.mine }];
-      }
-    } catch { /* 离线用内置列表 */ }
+    } catch { /* 用内置列表 */ } finally {
+      clearTimeout(timer);
+    }
 
-    // 函数没给分组时，退回到直接读数据库
-    if (!groups.length) groups = await fallbackKeys();
-
-    // 有更晚的请求了：丢掉这次结果，避免旧结果（没有 key）覆盖新结果
+    const groups = await fallbackKeys();
     if (run !== modelsRun) return;
-
-    console.info('[ai] models: iys=%d groups=%d version=%s',
-      list.length, groups.length, payloadVersion || '?');
+    console.info('[ai] models: iys=%d groups=%d', list.length, groups.length);
     buildModels(list, groups, saved);
-    modelSelect.addEventListener('change', () => {
-      localStorage.setItem(STORE.model, modelSelect.value);
-    });
   }
 
   // 先用内置列表占位，打开面板时再换成真实的
@@ -512,6 +536,7 @@
       if (!signedIn) return;
       if (!log.children.length) line(greeting());
       input.focus();
+      loadModels();
       loadRemoteHistory();
     });
   }
@@ -633,14 +658,6 @@
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && !panel.hidden) toggle(false);
   });
-
-  // 页面空闲时就把模型列表准备好，别等用户点开面板才去拉
-  window.setTimeout(() => {
-    refreshAuth().then((signedIn) => {
-      if (!signedIn) return;
-      loadModels();
-    }).catch(() => {});
-  }, 800);
 
   // 登录跳转回来后，把面板重新打开
   (async () => {

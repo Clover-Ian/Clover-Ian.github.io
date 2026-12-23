@@ -303,31 +303,22 @@
     // is in flight. A reload used to be the only way to get a usable model.
     buildModels(iysList, groups, localStorage.getItem(STORE.model));
 
+    // Do not call the authenticated Edge GET here. For accounts with saved
+    // API keys it can run for minutes on Supabase (max execution 131s), and
+    // ties up the function so official model POSTs fail with 502. The
+    // anonymous GET only returns the model catalogue and is fast.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
     try {
-      const response = await fetch(ENDPOINT, {
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
-        signal: controller.signal,
-      });
-      // 便于自查：这一句能看出用的是谁的 key
-      console.info('[ai] key=%s model=%s host=%s',
-        response.headers.get('x-iys-key') || '?',
-        response.headers.get('x-iys-model') || '?',
-        response.headers.get('x-iys-host') || '?');
-
-      const raw = await response.text();
-
-      let data = {};
-      try { data = JSON.parse(raw); } catch { data = { raw }; }
+      const response = await fetch(ENDPOINT, { signal: controller.signal });
+      const data = await response.json();
       // 以服务端实际提供的模型为准（其余虽然 key 支持，但函数没接）
       if (Array.isArray(data?.models) && data.models.length) iysList = data.models;
-      if (Array.isArray(data?.keys)) groups = data.keys;
     } catch { /* 用内置列表 */ } finally {
       clearTimeout(timer);
     }
 
-    if (!groups.length) groups = await fallbackKeys();
+    groups = await fallbackKeys();
     buildModels(iysList, groups, localStorage.getItem(STORE.model));
   }
 

@@ -700,20 +700,36 @@
   }
 
   async function loadUserModels() {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
-    try {
-      const response = await fetch(
-        'https://qbkfdhmjogdwtjovqzaw.supabase.co/functions/v1/IYS',
-        { headers: await tokenHeader(), signal: controller.signal },
-      );
-      const data = await response.json();
-      userModels = Array.isArray(data?.mine) ? data.mine : [];
-    } catch {
-      userModels = [];
-    } finally {
-      clearTimeout(timer);
-    }
+    const found = new Set();
+    await Promise.all(savedKeys.map(async (row) => {
+      const base = String(row.base_url || '').trim().replace(/\/+$/, '');
+      if (!base || !row.api_key || !/^https?:\/\//i.test(base)) return;
+      const candidates = [base + '/models'];
+      if (/\/v1$/i.test(base)) candidates.push(base.slice(0, -3) + '/models');
+      else candidates.push(base + '/v1/models');
+      for (const url of candidates) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+          const res = await fetch(url, {
+            headers: { Authorization: `Bearer ${row.api_key}`, Accept: 'application/json' },
+            signal: controller.signal,
+          });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const list = Array.isArray(data?.data) ? data.data
+            : (Array.isArray(data?.models) ? data.models : []);
+          const ids = list.map((item) => (typeof item === 'string' ? item : item?.id)).filter(Boolean);
+          if (ids.length) {
+            ids.forEach((id) => found.add(id));
+            break;
+          }
+        } catch { /* try the other base spelling */ } finally {
+          clearTimeout(timer);
+        }
+      }
+    }));
+    userModels = [...found];
   }
 
   const DEFAULT_BASE = 'https://relaydock.omnis.com.cn/v1';
