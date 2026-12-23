@@ -700,15 +700,19 @@
   }
 
   async function loadUserModels() {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
     try {
       const response = await fetch(
         'https://qbkfdhmjogdwtjovqzaw.supabase.co/functions/v1/IYS',
-        { headers: await tokenHeader() },
+        { headers: await tokenHeader(), signal: controller.signal },
       );
       const data = await response.json();
       userModels = Array.isArray(data?.mine) ? data.mine : [];
     } catch {
       userModels = [];
+    } finally {
+      clearTimeout(timer);
     }
   }
 
