@@ -34,6 +34,7 @@ as $$
              where la.user_id = p_user
                and la.removed_at is null
                and la.product <> 'clover-ian.github.io'
+               and la.product !~* 'auto.?click'
                and not k.revoked
                and (k.days = 0 or la.activated_at + make_interval(days => k.days) > now())
       ) t;
