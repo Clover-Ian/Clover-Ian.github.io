@@ -3,31 +3,30 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.4.4</title>
-            <pubDate>Wed, 23 Dec 2026 15:48:54 +0800</pubDate>
-            <sparkle:version>46</sparkle:version>
-            <sparkle:shortVersionString>3.4.4</sparkle:shortVersionString>
+            <title>3.4.5</title>
+            <pubDate>Wed, 23 Dec 2026 16:07:52 +0800</pubDate>
+            <sparkle:version>47</sparkle:version>
+            <sparkle:shortVersionString>3.4.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.4.4</h2>
+<h2>IYS PDF 3.4.5</h2>
 <h3>IYS AI</h3>
 <ul>
-<li>IYS AI now opens in the main window's right sidebar instead of a separate sheet.</li>
-<li>Two modes: <b>Chat</b> for questions and summaries (read-only; edit actions ignored) and <b>Work</b> for PDF edits, highlights, pages and navigation.</li>
-<li>Choose IYS models or your own API keys. IYS models depend on IYS PDF Pro, not on your honorary VIP/SVIP/IYSVIP label. Multiple website API keys appear as separate groups.</li>
-<li>Redesigned AI panel with the IYS website brand blue and clearer source/model selectors.</li>
+<li>Simplified the sidebar: one Chat/Work switch and one grouped model menu. IYS models and each saved API key are separate groups.</li>
+<li>The AI sidebar, selected toolbar button and selected Settings tab now use the app's brand gradient.</li>
+<li>If the IYS Edge GET times out, IYS PDF uses the website's fallback: anonymous model catalogue plus direct user_ai_settings key rows. Accounts with saved API keys load instead of staying on "request timed out".</li>
+<li>Licence status now says Active on your IYS account instead of on this Mac.</li>
 </ul>
-<h3>Account settings</h3>
+<h3>Account</h3>
 <ul>
-<li>When the IYS account session expires, Account settings now shows the sign-in form directly with the email prefilled. The active IYS PDF Pro licence is kept.</li>
-<li>Signing in automatically reloads AI models and keys.</li>
-<li>The Settings sidebar selected tab uses the website brand colour (#06C).</li>
+<li>Sign out clears the account badge and Pro status immediately, before the network logout request finishes.</li>
+<li>Website sign-out also clears cached name and membership state immediately.</li>
 </ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.4/updates/pdf/IYS-PDF_v3.4.4_macOS_Arm64.zip"
-                       length="3664801" type="application/octet-stream"
-                       sparkle:edSignature="aYfUkUW4QlPihCvRTJCoGJp/o/IxZ8dOtW1FIX2Qmtk63BpYuw7uM6AGmg3BoAgHqVf4XrU5Nvx2WtwVy6tlBQ==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.5/updates/pdf/IYS-PDF_v3.4.5_macOS_Arm64.zip"
+                       length="3623221" type="application/octet-stream"
+                       sparkle:edSignature="2+t4h7dX0sqk94hgrukNfU5cCnmeiA3v8EF7yaLfhlYBPYj0b19KQk1IYuSYpzQ/LQcWqkLtD/AoAJYEFPosBg==" />
         </item>
     </channel>
 </rss>
