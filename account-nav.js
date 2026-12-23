@@ -420,8 +420,12 @@
 
     signOut.addEventListener('click', async () => {
       setOpen(false);
-      await client.auth.signOut().catch(() => {});
+      // Clear identity/membership caches and hide the pill immediately. A slow
+      // auth request must not leave the previous name / IYSVIP badge on screen.
       try { localStorage.removeItem(CACHE_KEY); } catch { /* 忽略 */ }
+      try { window.IYS?.license?.clearLocal?.(); } catch { /* 忽略 */ }
+      wrap.remove();
+      try { await client.auth.signOut({ scope: 'local' }); } catch { /* 忽略 */ }
       window.location.assign(`${basePrefix}index.html`);
     });
 

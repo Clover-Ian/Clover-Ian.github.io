@@ -392,7 +392,12 @@
 
   document.querySelector('[data-signout-all]')?.addEventListener('click', async () => {
     status('danger', 'Signing out…');
-    await client().auth.signOut({ scope: 'global' }).catch(() => client().auth.signOut());
+    // Drop local identity/membership caches first so no old name or IYSVIP
+    // badge remains if the network sign-out is slow.
+    try { localStorage.removeItem('iys.account.cache'); } catch { /* 忽略 */ }
+    try { window.IYS?.license?.clearLocal?.(); } catch { /* 忽略 */ }
+    try { await client().auth.signOut({ scope: 'local' }); } catch { /* 忽略 */ }
+    client().auth.signOut({ scope: 'global' }).catch(() => {});
     window.location.assign('index.html');
   });
 

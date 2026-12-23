@@ -296,6 +296,15 @@
     isPro: () => Boolean(readState()?.pro),
     tier: () => readState()?.tier ?? null,
     status: () => readState()?.status ?? (readKey() ? 'checking' : 'missing'),
+    clearLocal() {
+      try {
+        localStorage.removeItem(STORE.key);
+        localStorage.removeItem(STORE.state);
+        localStorage.removeItem(PRO_CACHE);
+        localStorage.removeItem('iys.removed.keys');
+      } catch { /* 忽略 */ }
+      window.dispatchEvent(new CustomEvent('iys:license', { detail: { pro: false, definitive: true } }));
+    },
     async setKey(value) {
       const key = String(value || '').trim().toUpperCase();
       try {
