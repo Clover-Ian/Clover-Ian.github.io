@@ -231,9 +231,14 @@
     try {
       const c = window.iysSupabase;
       if (!c) return [];
-      const { data, error } = await c
-        .from('user_ai_settings')
-        .select('id, label, model');
+      const query = c.from('user_ai_settings').select('id, label, model');
+      const result = await Promise.race([
+        query,
+        new Promise((resolve) => setTimeout(() => resolve({
+          data: null, error: { message: 'timed out' },
+        }), 2500)),
+      ]);
+      const { data, error } = result || {};
 
       if (error) {
         console.warn('[ai] could not read your keys:', error.message);
@@ -258,9 +263,16 @@
     let iysList = Object.keys(NICE);
     let groups = [];
 
+    // Never leave the picker blank while the (sometimes very slow) Edge GET
+    // is in flight. A reload used to be the only way to get a usable model.
+    buildModels(iysList, groups, localStorage.getItem(STORE.model));
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
     try {
       const response = await fetch(ENDPOINT, {
         headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+        signal: controller.signal,
       });
       // 便于自查：这一句能看出用的是谁的 key
       console.info('[ai] key=%s model=%s host=%s',
@@ -277,7 +289,9 @@
         iysList = data.models.filter((id) => NICE[id]);
       }
       if (Array.isArray(data?.keys)) groups = data.keys;
-    } catch { /* 用内置列表 */ }
+    } catch { /* 用内置列表 */ } finally {
+      clearTimeout(timer);
+    }
 
     if (!groups.length) groups = await fallbackKeys();
     buildModels(iysList, groups, localStorage.getItem(STORE.model));
@@ -402,9 +416,10 @@
     const signedIn = await auth();
     if (!signedIn) return;
     restore();
-    await loadRemoteHistory();
+    // Models must not wait for the history query/upload. That dependency made
+    // the selector stay empty on navigation until the page was refreshed.
     await loadModels();
-    select?.addEventListener('change', () => {});
     input?.focus();
+    await loadRemoteHistory();
   })();
 })();
