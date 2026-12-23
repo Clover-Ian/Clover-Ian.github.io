@@ -11,7 +11,7 @@
   const SUPABASE_URL = window.IYS_SUPABASE_URL || 'https://qbkfdhmjogdwtjovqzaw.supabase.co';
   const SUPABASE_KEY = window.IYS_SUPABASE_KEY || 'sb_publishable_n04Iayrnlhn4aznjtLa0Rg_gSJqdBTS';
   const BUCKET = 'downloads';
-  const CACHE_KEY = 'iys.downloads.v3';
+  const CACHE_KEY = 'iys.downloads.v4';
   const CACHE_TTL = 5 * 60 * 1000;
   const APP_NAMES = {
     archiver: 'IYS Archiver', pdf: 'IYS PDF', mail: 'IYS Mail',
@@ -121,32 +121,58 @@
       }));
   }
 
-  /// 备用版本列表：GitHub Releases（API 配额不足时由 manifest 兜底）
+  /// 备用版本列表：GitHub Releases（未登录 API 只有 60 次/小时/IP）
+  /// 再用 ungh.cc 的公开镜像兜底（支持 CORS，不占 GitHub API 配额）
+  async function listVersionsFromUngh(repo) {
+    const res = await fetchWithTimeout(`https://ungh.cc/repos/${repo}/releases`, {}, 4500);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const releases = Array.isArray(data.releases) ? data.releases : data.release ? [data.release] : [];
+    return releases.map((release) => {
+      const asset = (release.assets ?? []).find((item) =>
+        String(item.downloadUrl || item.name || '').toLowerCase().includes('.dmg'));
+      const url = asset?.downloadUrl;
+      if (!release.tag || !url) return null;
+      return {
+        file: decodeURIComponent(url.split('/').pop() || ''),
+        tag: release.tag,
+        size: asset.size ?? 0,
+        github: url,
+      };
+    }).filter(Boolean);
+  }
+
   async function listVersions(repo) {
     if (cache[repo]) return cache[repo];
 
-    const res = await fetchWithTimeout(`https://api.github.com/repos/${repo}/releases?per_page=30`, {
-      headers: { Accept: 'application/vnd.github+json' },
-    }, 3000);
-    if (!res.ok) throw new Error(`GitHub ${res.status}`);
+    let files = [];
+    try {
+      const res = await fetchWithTimeout(`https://api.github.com/repos/${repo}/releases?per_page=30`, {
+        headers: { Accept: 'application/vnd.github+json' },
+      }, 3000);
+      if (res.ok) {
+        files = (await res.json())
+          .map((r) => {
+            const asset = (r.assets ?? []).find((a) => a.name.toLowerCase().endsWith('.dmg'));
+            if (!asset) return null;
+            return {
+              file: asset.name,
+              tag: r.tag_name,
+              size: asset.size,
+              github: asset.browser_download_url,
+            };
+          })
+          .filter(Boolean);
+      }
+    } catch { /* fall through to the CORS-enabled mirror */ }
 
-    const files = (await res.json())
-      .map((r) => {
-        const asset = (r.assets ?? []).find((a) => a.name.toLowerCase().endsWith('.dmg'));
-        if (!asset) return null;
-        return {
-          file: asset.name,
-          tag: r.tag_name,
-          size: asset.size,
-          github: asset.browser_download_url,
-        };
-      })
-      .filter(Boolean);
-
-    if (files.length) {          // 空结果不缓存，避免一次失败被记住 5 分钟
-      cache[repo] = files;
-      saveCache();
+    if (!files.length) {
+      files = await listVersionsFromUngh(repo).catch(() => []);
     }
+    if (!files.length) throw new Error('GitHub release list unavailable');
+
+    cache[repo] = files;
+    saveCache();
     return files;
   }
 
