@@ -27,17 +27,19 @@
   ].join(' ');
 
   const NICE = {
-    'deepseek-v4-flash': 'DeepSeek V4 Flash',
     'deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
-    'deepseek-v4-pro': 'DeepSeek V4 Pro',
-    'glm-5.2': 'GLM 5.2',
-    'glm-5.3': 'GLM 5.3',
     'glm-5.3-flash': 'GLM 5.3 Flash',
-    'glm-5.4': 'GLM 5.4',
-    'kimi-k2.8-preview': 'Kimi K2.8',
-    'kimi-k3': 'Kimi K3',
+    'qwen-3.8-flash': 'Qwen 3.8 Flash',
+    'relay-rlx/glm-5.3-flash': 'Relay GLM 5.3 Flash',
+    'glm-5.3': 'GLM 5.3',
+    'GLM-5.4': 'GLM 5.4',
+    'deepseek-v4-pro': 'DeepSeek V4 Pro',
     'kimi-k3.1-pro': 'Kimi K3.1 Pro',
-    'minimax-m4': 'MiniMax M4',
+    'kimi-k3.1-pro-high': 'Kimi K3.1 Pro High',
+    'mimo-v2.6-pro': 'MiMo V2.6 Pro',
+    'grok-composer-2.5-fast': 'Grok Composer 2.5 Fast',
+    'grok-4.7': 'Grok 4.7',
+    'qwen4_max': 'Qwen 4 Max',
   };
 
   const log = document.querySelector('[data-ai-log]');
@@ -176,8 +178,6 @@
     select.innerHTML = '';
     source.clear();
 
-    iysList = iysList.filter((id) => NICE[id]);
-
     const pro = Boolean(window.IYS?.license?.isPro());
     const preferred = ['minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
     const freeModel = preferred.find((id) => iysList.includes(id)) || iysList[0];
@@ -226,12 +226,42 @@
   }
 
 
+  /** Ask an OpenAI-compatible provider for the models its key can use. */
+  async function providerModels(baseURL, apiKey) {
+    const base = String(baseURL || '').trim().replace(/\/+$/, '');
+    if (!base || !apiKey || !/^https?:\/\//i.test(base)) return [];
+    const candidates = [base + '/models'];
+    if (/\/v1$/i.test(base)) candidates.push(base.slice(0, -3) + '/models');
+    else candidates.push(base + '/v1/models');
+
+    for (const url of candidates) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      try {
+        const response = await fetch(url, {
+          headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+          signal: controller.signal,
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        const rows = Array.isArray(data?.data) ? data.data
+          : (Array.isArray(data?.models) ? data.models : []);
+        const ids = rows.map((item) => (typeof item === 'string' ? item : item?.id))
+          .filter(Boolean);
+        if (ids.length) return ids;
+      } catch { /* try the other base spelling */ } finally {
+        clearTimeout(timer);
+      }
+    }
+    return [];
+  }
+
   /** 函数没返回分组时，直接从数据库读自己的 key（RLS 保证只有自己那几条） */
   async function fallbackKeys() {
     try {
       const c = window.iysSupabase;
       if (!c) return [];
-      const query = c.from('user_ai_settings').select('id, label, model');
+      const query = c.from('user_ai_settings').select('id, label, model, base_url, api_key');
       const result = await Promise.race([
         query,
         new Promise((resolve) => setTimeout(() => resolve({
@@ -246,11 +276,17 @@
       }
       if (!Array.isArray(data)) return [];
       console.info('[ai] own keys:', data.length);
-      return data.map((row) => ({
-        id: row.id,
-        label: row.label || 'My key',
-        models: row.model ? [row.model] : [],
+      const groups = await Promise.all(data.map(async (row) => {
+        const models = row.model ? [row.model] : [];
+        if (row.base_url && row.api_key) {
+          const discovered = await providerModels(row.base_url, row.api_key);
+          for (const id of discovered) {
+            if (!models.includes(id)) models.push(id);
+          }
+        }
+        return { id: row.id, label: row.label || 'My key', models };
       }));
+      return groups.filter((group) => group.models.length);
     } catch {
       return [];
     }
@@ -285,9 +321,7 @@
       let data = {};
       try { data = JSON.parse(raw); } catch { data = { raw }; }
       // 以服务端实际提供的模型为准（其余虽然 key 支持，但函数没接）
-      if (Array.isArray(data?.models) && data.models.length) {
-        iysList = data.models.filter((id) => NICE[id]);
-      }
+      if (Array.isArray(data?.models) && data.models.length) iysList = data.models;
       if (Array.isArray(data?.keys)) groups = data.keys;
     } catch { /* 用内置列表 */ } finally {
       clearTimeout(timer);
