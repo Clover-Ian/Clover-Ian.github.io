@@ -3,30 +3,28 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>3.4</title>
-            <pubDate>Wed, 23 Dec 2026 13:32:09 +0800</pubDate>
-            <sparkle:version>42</sparkle:version>
-            <sparkle:shortVersionString>3.4</sparkle:shortVersionString>
+            <title>3.4.1</title>
+            <pubDate>Wed, 23 Dec 2026 15:12:25 +0800</pubDate>
+            <sparkle:version>43</sparkle:version>
+            <sparkle:shortVersionString>3.4.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 3.4</h2>
-<h3>QR codes</h3>
+<h2>IYS PDF 3.4.1</h2>
+<h3>IYS AI</h3>
 <ul>
-<li>Scan QR codes on the current PDF page from the toolbar or the Tools menu.</li>
-<li>Results show selectable text with Copy and Open Link actions.</li>
+<li>Added an AI assistant to IYS PDF from the toolbar and Tools menu.</li>
+<li>IYS PDF Pro can use IYS-hosted models; free users can use their own API keys synced from website Account → AI settings.</li>
+<li>The assistant can add text, shapes and highlights, add/move/delete pages, and navigate the PDF. Changes are undoable.</li>
+<li>Chat history is kept in memory for this run and is cleared when the app quits.</li>
 </ul>
-<h3>Also included</h3>
-<ul>
-<li>The right-hand inspector now uses native Liquid Glass.</li>
-<li>Page thumbnails follow the page proportions, with the arrows removed and plain <strong>↓</strong> for the next page.</li>
-<li>Highlighter only checkbox in the eraser options.</li>
-</ul>
+<h3>Membership</h3>
+<ul><li>VIP, SVIP and IYSVIP are honorary labels independent of product access.</li></ul>
 <p>Requirements: macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4/updates/pdf/IYS-PDF_v3.4_macOS_Arm64.zip"
-                       length="3440776"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v3.4.1/updates/pdf/IYS-PDF_v3.4.1_macOS_Arm64.zip"
+                       length="3536097"
                        type="application/octet-stream"
-                       sparkle:edSignature="L3SYQC1AUogJwdVys0/fE+LorB4vr2kUiSDQw0lXGZI3gD31dwmkTvVfUVaExtnyCwz3VlB2JeqUEZyy81nfDA==" />
+                       sparkle:edSignature="pCK9Z55d8X1b7aWgODmaORvCgATTWhJGKKUKtLYdPZI4AzOyg7x0fNY6iBscpq3N0sqvwYa9xS3dFrLsHJ9NBQ==" />
         </item>
     </channel>
 </rss>
