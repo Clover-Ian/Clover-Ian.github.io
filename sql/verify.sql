@@ -8,6 +8,7 @@ select p.proname as function_name,
        'xmas_claim','xmas_remaining','tree_submit','tree_create',
        'pro_users','admin_issued_keys','admin_assign_key','admin_delete_issued',
        'admin_delete_unused','admin_delete_key','my_key_meta','admin_pro_users',
+       'membership_tier_for',
        'activate_site_license','site_key_state','leaderboard_names','delete_my_account'
    )
  order by p.proname;
