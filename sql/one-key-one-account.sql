@@ -11,6 +11,12 @@
 --      owns the key, regardless of product.
 --   3. Makes activate_site_license() also respect app activations by another
 --      account, so the website cannot be claimed after an app activation.
+--      New website keys are queued behind the account's existing keys by
+--      setting starts_at/expires_at (as the website's queue expects).
+--
+-- IMPORTANT: re-run this whole file if you applied the first version. That
+-- first version replaced activate_site_license with an old copy that did not
+-- write starts_at, so two newly activated website keys both became active.
 
 -- 1) Repair historical split bindings. The first account that activated the
 -- key owns it; later activations by other accounts are removed.
@@ -174,6 +180,7 @@ $$;
 grant execute on function public.verify_key(text, text) to authenticated;
 
 -- 3) Website activation: also respect an app activation by another account.
+--    New website keys queue behind the account's existing website keys.
 create or replace function public.activate_site_license(p_key text)
 returns jsonb
 language plpgsql
@@ -185,6 +192,7 @@ declare
     k         record;
     a         record;
     owner     uuid;
+    begin_at   timestamptz;
     exp       timestamptz;
 begin
     if auth.uid() is null then
@@ -235,24 +243,48 @@ begin
         return jsonb_build_object('status', 'taken');
     end if;
 
-    -- 重新激活：沿用之前算好的排队时间
-    if a.user_id = auth.uid() and a.expires_at is not null and a.expires_at < now() then
-        return jsonb_build_object('status', 'expired', 'expires_at', a.expires_at);
-    end if;
-
+    -- Existing activation for this account: report its real queue state.
     if a.user_id = auth.uid() then
+        if a.expires_at is not null and a.expires_at < now() then
+            return jsonb_build_object('status', 'expired', 'expires_at', a.expires_at);
+        end if;
+        if coalesce(a.starts_at, a.activated_at) > now() then
+            return jsonb_build_object(
+                'status', 'queued',
+                'starts_at', coalesce(a.starts_at, a.activated_at),
+                'expires_at', a.expires_at,
+                'activated_at', a.activated_at,
+                'days', k.days);
+        end if;
         return jsonb_build_object(
             'status', 'active',
+            'starts_at', coalesce(a.starts_at, a.activated_at),
             'expires_at', a.expires_at,
             'activated_at', a.activated_at,
             'days', k.days);
     end if;
 
-    exp := case when k.days = 0 then null
-                else now() + make_interval(days => k.days) end;
+    -- Put a new website key after this account's last website key.
+    -- Include queued keys as well as the currently active one, so adding a
+    -- key never overlaps the remaining time of an earlier key.
+    select greatest(
+               now(),
+               coalesce(max(coalesce(s.expires_at, s.starts_at, s.activated_at)), now())
+           )
+      into begin_at
+      from public.site_license_activations s
+      left join public.issued_keys ik on ik.license_key = s.license_key
+     where s.user_id = auth.uid()
+       and upper(s.license_key) <> canonical
+       and s.removed_at is null
+       and not coalesce(ik.revoked, false)
+       and (s.expires_at is null or s.expires_at > now());
 
-    insert into public.site_license_activations (license_key, user_id, expires_at)
-    values (canonical, auth.uid(), exp);
+    exp := case when k.days = 0 then null
+                else begin_at + make_interval(days => k.days) end;
+
+    insert into public.site_license_activations (license_key, user_id, starts_at, expires_at)
+    values (canonical, auth.uid(), begin_at, exp);
 
     insert into public.license_activations (license_key, user_id, product)
     values (canonical, auth.uid(), 'clover-ian.github.io')
@@ -265,7 +297,8 @@ begin
             updated_at  = excluded.updated_at;
 
     return jsonb_build_object(
-        'status', 'active',
+        'status', case when begin_at > now() then 'queued' else 'active' end,
+        'starts_at', begin_at,
         'expires_at', exp,
         'activated_at', now(),
         'days', k.days);

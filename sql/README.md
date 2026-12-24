@@ -15,7 +15,7 @@
 | `my-key-meta.sql` | Settings 的 Order 列：`my_key_meta()` | `select * from my_key_meta();` |
 | `admin-pro-users.sql` | IYS User 的 Pro 列：`admin_pro_users(passcode)` | `select * from admin_pro_users('passcode');` |
 | `assign-queue.sql` | 直接发 key 时排队（覆盖 `admin_assign_key`） | 发一把 key 看 `starts_at` 是否在未来 |
-| `one-key-one-account.sql` | **已在线（2026-12-24 验证）**：一把 key 整账号只认最早 owner；verify_key / activate_site_license 对另一个账号都返回 taken | B552 只剩 Milo；Clover 调 verify_key → taken |
+| `one-key-one-account.sql` | **已在线（2026-12-24 验证）**：一把 key 整账号只认最早 owner；verify_key / activate_site_license 对另一个账号都返回 taken。**排队修复后需整份重新执行一次**（旧版 activate_site_license 漏写 starts_at） | B552 只剩 Milo；Clover 调 verify_key → taken；再激活网站 key 看 Starts in / Queued |
 
 ## 需要处理
 
