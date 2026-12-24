@@ -18,6 +18,8 @@
 
 ## 需要处理
 
+| `one-key-one-account.sql` | **必须执行**：修复一个 key 在不同产品被两个账号分别激活的问题；verify_key 和 activate_site_license 都改为整把 key 只认最早激活的账号 | 执行后查 `license_activations` 同 key 多 owner 应为 0 |
+
 | 文件 | 问题 | 处理 |
 | --- | --- | --- |
 | `encrypt-ai-keys.sql` | 首次执行报 `pgp_sym_encrypt does not exist`（Supabase 把 pgcrypto 装在 `extensions`） | 已修正为 `extensions.pgp_sym_*`，重新整段执行 |
