@@ -22,6 +22,23 @@
     } catch { return null; }
   }
 
+  /**
+   * Remove a key from the temporary "locally removed" hide list. That list
+   * exists so Remove can disappear instantly before the server confirms it.
+   * It must not permanently hide the same key after the user adds it again.
+   */
+  function forgetRemovedKeys(keys) {
+    try {
+      const current = JSON.parse(localStorage.getItem('iys.removed.keys') || '[]');
+      if (!Array.isArray(current) || !current.length) return;
+      const returned = new Set(keys.map((key) => String(key || '').toUpperCase().replace(/\s+/g, '')));
+      const kept = current.filter((key) => !returned.has(String(key || '').toUpperCase().replace(/\s+/g, '')));
+      if (kept.length === current.length) return;
+      if (kept.length) localStorage.setItem('iys.removed.keys', JSON.stringify(kept));
+      else localStorage.removeItem('iys.removed.keys');
+    } catch { /* 忽略 */ }
+  }
+
   function writeState(payload) {
     try {
       localStorage.setItem(STORE.state, JSON.stringify({ ...payload, at: Date.now() }));
@@ -177,6 +194,10 @@
       }
       if (!Array.isArray(data)) return [];
 
+      // A key can be removed and then added again. Once the server returns
+      // that key again, forget the old local hide marker so it shows up.
+      forgetRemovedKeys(data.map((row) => row.license_key));
+
       // 兜底：激活表读不到时，用 user_site_license 里记的那把 key 再验一次
       if (data.length === 0) {
         try {
@@ -312,7 +333,11 @@
         else localStorage.removeItem(STORE.key);
         localStorage.removeItem(STORE.state);
       } catch { /* 忽略 */ }
-      return verify(key);
+      const result = await verify(key);
+      if (result?.status === 'active' || result?.status === 'queued') {
+        forgetRemovedKeys([key]);
+      }
+      return result;
     },
     verify,
   };
