@@ -3,53 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0</title>
-            <pubDate>Wed, 23 Dec 2026 21:48:39 +0800</pubDate>
-            <sparkle:version>63</sparkle:version>
-            <sparkle:shortVersionString>4.0</sparkle:shortVersionString>
+            <title>4.0.1</title>
+            <pubDate>Thu, 24 Dec 2026 10:15:45 +0800</pubDate>
+            <sparkle:version>64</sparkle:version>
+            <sparkle:shortVersionString>4.0.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0</h2>
-<h3>IYS AI</h3>
-<ul>
-<li>IYS AI now lives in the main window&#x27;s right sidebar, with a compact Chat/Work switch and a grouped model menu.</li>
-<li>Chat summarizes and answers questions without editing the PDF. Work can add text and shapes, highlight text, add/move/delete pages and navigate; edits are undoable.</li>
-<li>Choose between IYS-hosted models and your own API keys. IYS models depend on IYS PDF Pro, not on the honorary VIP/SVIP/IYSVIP label.</li>
-<li>Multiple website API keys are supported. Each key is its own group, and provider <code>/models</code> is queried so every model the key supports is available (the website&#x27;s Default model remains first).</li>
-<li>Own API-key requests now go directly to the provider (base_url + api_key from <code>user_ai_settings</code>) and bypass the IYS Edge Function/relaydock entirely. IYS-hosted models still use the IYS route.</li>
-<li>Removed the app and website&#x27;s artificial <code>maxTokens: 4000</code> output cap. Requests no longer ask the provider to truncate at 4000 tokens; the only remaining limit is the model&#x27;s own maximum.</li>
-<li>Clicking the already-active pen or eraser toolbar button no longer opens a popover. The drawing tools and eraser settings now live in the right sidebar, which shows a Tools grid while a drawing tool or the eraser is active.</li>
-<li>Added Dashed Freehand, Dotted Freehand, Dashed Line and Dotted Line tools. The dash/dot preview updates while dragging and the patterns are saved into exported PDFs.</li>
-<li>The four new tools now have dedicated vector glyphs (a dashed/dotted straight stroke and a dashed/dotted wavy freehand stroke) in both the toolbar and the sidebar Tools grid, instead of reusing unrelated SF Symbols.</li>
-<li>Reordered the sidebar Tools grid: Pen/Highlighter, Line/Arrow, Dashed Line/Dashed Freehand, Dotted Line/Dotted Freehand, then Rectangle/Ellipse, Circle/Eraser.</li>
-<li>Clicking inside a closed freehand/AI outline now selects the whole shape, including its boundary. Open paths still require clicking near the stroke, and stroke hit-testing now measures distance to each segment rather than only to vertices.</li>
-<li>Work mode now has an unrestricted <code>draw_path</code> action: unlimited points, <code>smooth:true</code> curves, <code>closed:true</code>, <code>filled:true</code>, colour, line width and solid/dashed/dotted patterns. Shapes also support rotation, colour, width, fill and patterns.</li>
-<li>Removed remaining artificial AI context caps: the full PDF page text, all existing marks and the full conversation history are sent, with no per-page character budget.</li>
-<li>AI can now research the web: <code>web_search</code> (Bing), <code>image_search</code> (Bing Images), <code>fetch_url</code>, and <code>add_image_url</code> to download an image found online and insert it into the PDF. Search results are fed back to the model in a multi-round loop so it can keep researching before editing; Chat mode can research but still cannot edit the PDF.</li>
-<li>The PDF text is delivered in the user message; AI can read the current document in Chat and Work.</li>
-<li>Scanned pages are OCR&#x27;d automatically (Vision) when needed before an AI request. Paged OCR results are cached so follow-up questions do not re-scan. OCR progress is shown in the sidebar.</li>
-<li>Vision&#x27;s accurate recognizer falls back to the fast recognizer when it returns an error (on this macOS build accurate returned zero lines), so OCR no longer silently comes back empty.</li>
-<li>Work mode <code>highlight_text</code> now matches OCR lines on scanned pages and highlights the OCR line rectangle.</li>
-<li>The model list is cached per account. Opening another PDF, a new tab or restarting IYS PDF shows the cached model list immediately while a live sync runs in the background.</li>
-<li>The model menu now uses a native checkmark (and semibold text) for the currently selected model, including models in your own API key groups.</li>
-<li>Selecting a model now writes the per-account cache immediately, so a new tab or a reopened document no longer restores the old cached IYS default. A transient provider model-list miss also keeps the saved choice while its key group still exists.</li>
-<li>IYS PDF no longer calls the slow authenticated Edge config GET. It uses the fast anonymous model catalogue plus direct user_ai_settings/provider model lists, so it does not tie up the Supabase function and official model requests stay responsive.</li>
-<li>Signing in again reloads models and keys automatically; expired-session guidance opens the Account tab directly.</li>
-</ul>
+<h2>IYS PDF 4.0.1</h2>
 <h3>Account and licence</h3>
 <ul>
-<li>The licence reads &quot;Active on your IYS account&quot;.</li>
-<li>Account refresh is single-flight; a still-valid access token is reused instead of rotating on every AI open. If refresh fails, a valid access token keeps working until expiry.</li>
-<li>Sign out clears the account badge and Pro status immediately.</li>
-<li>Settings sidebar selected tab uses the app brand gradient.</li>
+<li>IYS Key settings now shows <strong>all PDF keys</strong> saved on the signed-in IYS account, each with its status and remaining time.</li>
+<li>All keys come from the account and sync to IYS PDF automatically. A new key no longer replaces the old one.</li>
+<li><strong>Use another key</strong> is now <strong>Add another key</strong>. Adding a key keeps every earlier key in the list with its own expiry.</li>
+<li>The Pro status uses the active key that runs furthest into the future.</li>
+<li>A key belongs to one IYS account across the website and every app. If any product of a key is already activated on another account, it cannot be activated again on a second account.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
-<p>Requirements: macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0/updates/pdf/IYS-PDF_v4.0_macOS_Arm64.zip"
-                       length="3598871" type="application/octet-stream"
-                       sparkle:edSignature="kb5Q4qR84dlqqyu2OR1HMPQA7k7RAzS18Hy3O2VQkgy2DZQtGR40gx7gHQNi+efABFPe0x1dmre/M7v4L0fLAw==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.1/updates/pdf/IYS-PDF_v4.0.1_macOS_Arm64.zip"
+                       length="3640921" type="application/octet-stream"
+                       sparkle:edSignature="Tv4KrGw9NSB/cgLIU3HivxLW5q4/KFGi3nK1LocWnfkhkCdVpcD9SUX3atxlb/5spEz8cEChDT87gpFtIK2tCA==" />
         </item>
     </channel>
 </rss>
