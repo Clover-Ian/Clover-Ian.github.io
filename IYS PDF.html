@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* 首帧就固定导航位置，避免样式表加载前的闪动 */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+</style>
+    
+    <script src="search.js?v=20261225a" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IYS PDF is a native macOS PDF editor for marking up pages, editing text, adding images and pages, and using IYS AI.">
+    <title>IYS PDF — IYS Software</title>
+    <link rel="icon" type="image/png" href="IYS PDF.png?v=20261222">
+    <link rel="apple-touch-icon" href="IYS PDF.png?v=20261222">
+    <link rel="stylesheet" href="style.css?v=20261219c">
+    <link rel="stylesheet" href="software-detail.css?v=20261225a">
+    <style>
+    .custom-software-section {
+        padding: 0 0 60px;
+    }
+
+    .custom-software-card {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 42px 34px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--surface);
+        text-align: center;
+    }
+
+    .custom-software-card .eyebrow {
+        margin: 0;
+    }
+
+    .custom-software-card h2 {
+        margin: 0;
+        font-size: clamp(32px, 4vw, 46px);
+    }
+
+    .custom-software-card > p:not(.eyebrow) {
+        max-width: 620px;
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.65;
+    }
+
+    .custom-software-card .button-link {
+        margin-top: 6px;
+    }
+
+    @media (max-width: 700px) {
+        .custom-software-card {
+            padding: 34px 24px;
+        }
+    }
+    </style>
+    <script src="version-check.js?v=20261221.0850"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261224a" defer></script>
+    <script src="account-nav.js?v=20261223b" defer></script>
+    <script src="ai-assistant.js?v=20261223f" defer></script>
+    <script src="mega-menu.js?v=20261225a" defer></script>
+    <script src="download-activity.js?v=20261222a" defer></script>
+    <script src="download.js?v=20261223b" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="announcements.js?v=20261126b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
+</head>
+<body class="corner-background software-detail-page">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links"><span class="nav-main">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a class="current" href="IYS Software.html" aria-current="page">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a href="IYS Website.html" data-mega="explore">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Membership</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <img class="page-title-icon" src="IYS PDF.png?v=20261222" alt="IYS PDF app icon">
+            <p class="eyebrow">PDF editor · macOS 26+ · Apple Silicon</p>
+            <h1>IYS PDF</h1>
+            <p class="hero-copy">A light, native macOS PDF editor for marking up pages, editing text and adding whatever the document needs.</p>
+            <div class="action-row">
+                <div class="dl" data-download="pdf" data-github="Clover-Ian/IYS-PDF"></div>
+                <a class="text-link" href="https://github.com/Clover-Ian/IYS-PDF" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">→</span></a>
+                <a class="text-link" href="IYS Software.html">← IYS Software</a>
+            </div>
+        </section>
+
+        <section class="product-section content-width" aria-labelledby="iys-pdf-full-picture">
+            <div class="product-heading">
+                <div>
+                    <p class="eyebrow">The full picture</p>
+                    <h2 id="iys-pdf-full-picture">A PDF editor that stays out of the way.</h2>
+                    <p>Open a file, make the change, save it. IYS PDF is built around that loop: writing and drawing on the page, adding text, changing existing text, bringing in images and moving pages, with a native macOS interface and no round-trip through another format.</p>
+                </div>
+            </div>
+            <ul class="software-facts">
+                <li><span>Platform</span><strong>macOS 26 or later</strong></li>
+                <li><span>Chip</span><strong>Apple Silicon</strong></li>
+                <li><span>PDF tools</span><strong>Free to use</strong></li>
+                <li><span>IYS-hosted AI</span><strong>IYS PDF Pro</strong></li>
+            </ul>
+        </section>
+
+        <section class="product-section content-width" aria-labelledby="iys-pdf-features">
+            <div class="product-heading">
+                <div>
+                    <p class="eyebrow">What you can do</p>
+                    <h2 id="iys-pdf-features">Small tools for the whole page.</h2>
+                    <p>Every editing tool is built in. Draw, type, rearrange and save without exporting to another app.</p>
+                </div>
+            </div>
+            <div class="details-grid">
+                <article class="detail-card">
+                    <h3>Write and draw on the page</h3>
+                    <p>Use a pen and highlighter, straight lines and arrows, dashed or dotted strokes, rectangles, ellipses and true circles. Anything you add can be moved, resized, rotated or erased. Clicking inside a closed outline selects the whole shape.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Edit the words, not a cover-up</h3>
+                    <p>Add text boxes with their own font, size and colour, or use the T tool to rewrite text already in the PDF's text layer. Scanned pages are OCR'd so IYS AI can read their text.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Bring in anything, tidy every page</h3>
+                    <p>Insert JPG, PNG or WebP images from disk or drag them in. Insert, remove and reorder pages from thumbnails, keep several PDFs in tabs, and undo with up to 60 steps.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Save a PDF that travels cleanly</h3>
+                    <p>Marks are flattened into the page when you save, so the file looks the same in Preview, on iPhone or on Windows. Supported original-text edits are written back into the text layer.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>IYS AI: ask and understand</h3>
+                    <p>Chat summarises the document and answers questions about it without changing the page. Scanned pages are OCR'd automatically so Chat can read them too.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>IYS AI: work in the document</h3>
+                    <p>Work mode can add text and shapes, draw smooth paths, highlight text, reorder pages and research the web. Edits are undoable. Choose IYS-hosted models or bring your own provider API key.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="product-section content-width" aria-labelledby="iys-pdf-pro">
+            <div class="studio-panel member-license">
+                <div>
+                    <p class="eyebrow">IYS PDF Pro</p>
+                    <h2 id="iys-pdf-pro">IYS-hosted AI,<br>right beside the page.</h2>
+                </div>
+                <div>
+                    <p>IYS-hosted models are included with IYS PDF Pro. Your licence lives on your IYS account and syncs to IYS PDF; manage it in <strong>Settings → IYS Key</strong>.</p>
+                    <p>You can also bring your own provider API key on the free tier — save several keys on the website and switch between them in the app.</p>
+                    <p><a class="text-link" href="IYS Account Profile.html?tab=license">Manage your IYS account <span aria-hidden="true">→</span></a></p>
+                </div>
+            </div>
+        </section>
+
+        <p class="software-detail-back"><a class="text-link" href="IYS Software.html">← Back to IYS Software</a></p>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Questions or feedback? <a href="mailto:iys-ian@outlook.com">Email IYS</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

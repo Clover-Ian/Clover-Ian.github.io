@@ -12,7 +12,7 @@
       title: 'IYM',
       columns: [
         { heading: 'IYM', links: [
-          ['IYM AutoClicker', 'IYM.html#iym-autoclicker'],
+          ['IYM AutoClicker', 'IYM AutoClicker.html'],
           ['About IYM', 'IYM.html'],
         ] },
         { heading: 'Pro', links: [
@@ -40,9 +40,9 @@
       title: 'Software',
       columns: [
         { heading: 'IYS Software', links: [
-          ['IYS Archiver', 'IYS Software.html#iys-archiver'],
-          ['IYS PDF', 'IYS Software.html#iys-pdf'],
-          ['IYM AutoClicker', 'IYS Software.html#iym-autoclicker'],
+          ['IYS Archiver', 'IYS Archiver.html'],
+          ['IYS PDF', 'IYS PDF.html'],
+          ['IYM AutoClicker', 'IYM AutoClicker.html'],
           ['Custom software', 'IYS Software.html#custom-software'],
         ] },
         { heading: 'Pro', links: [

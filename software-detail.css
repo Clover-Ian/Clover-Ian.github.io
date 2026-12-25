@@ -1,0 +1,71 @@
+/* Shared styles for the dedicated Software "More" pages. */
+
+.software-detail-page .page-hero {
+    padding: 92px 24px 72px;
+}
+
+.software-detail-page .page-hero .hero-copy {
+    max-width: 720px;
+    font-size: clamp(19px, 2.2vw, 24px);
+    line-height: 1.45;
+}
+
+.software-detail-page .page-hero .action-row {
+    margin-top: 26px;
+}
+
+.software-detail-page .product-section:first-of-type {
+    padding-top: 0;
+}
+
+.software-detail-page .product-section:last-of-type {
+    padding-bottom: 56px;
+}
+
+.software-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.software-facts li {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+.software-facts span {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.software-facts strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.software-detail-back {
+    margin: 0;
+    padding-top: 4px;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .software-detail-page .page-hero {
+        padding: 64px 20px 56px;
+    }
+
+    .software-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
