@@ -31,6 +31,7 @@
           ['Activate a key', 'IYS Account Profile.html?tab=license'],
         ] },
         { heading: 'Software', links: [
+          ['IYS PDF Pro', 'IYS PDF.html#iys-pdf-pro'],
           ['IYS Archiver Pro', 'IYS Archiver Pro.html'],
           ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html'],
         ] },

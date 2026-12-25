@@ -4,6 +4,10 @@
     padding: 92px 24px 72px;
 }
 
+.software-detail-page [id] {
+    scroll-margin-top: 84px;
+}
+
 .software-detail-page .page-hero .hero-copy {
     max-width: 720px;
     font-size: clamp(19px, 2.2vw, 24px);

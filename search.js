@@ -10,6 +10,7 @@
     ['Custom software', 'IYS Software.html#custom-software', 'custom software new app build made to order new tool'],
     ['IYS Archiver', 'IYS Archiver.html', 'zip archive compress extract'],
     ['IYS PDF', 'IYS PDF.html', 'pdf edit annotate'],
+    ['IYS PDF Pro', 'IYS PDF.html#iys-pdf-pro', 'pdf hosted ai models pro'],
     ['Studio', 'IYS Studio.html', 'bilibili video music'],
     ['Website', 'IYS Website.html', 'critters community guides'],
     ['IYS Critters', 'IYS Critters.html', 'pet'],
