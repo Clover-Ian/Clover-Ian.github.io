@@ -1,0 +1,364 @@
+/* Shared software cards for IYS Software and IYM. Loaded after style.css. */
+
+.software-hub-page .page-hero {
+    padding: 92px 24px 68px;
+}
+
+.software-hub-page .page-hero h1 {
+    max-width: 820px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.software-hub-page .page-hero .hero-copy {
+    max-width: 620px;
+}
+
+.software-hub-page [id] {
+    scroll-margin-top: 88px;
+}
+
+.software-hub {
+    display: grid;
+    gap: 28px;
+    padding-bottom: 24px;
+}
+
+.software-card {
+    padding: 32px;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    background: #fff;
+    box-shadow: 0 18px 55px rgb(0 0 0 / 4%);
+}
+
+.software-card-head {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.software-icon {
+    flex: 0 0 auto;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 23px;
+}
+
+.software-copy {
+    min-width: 0;
+}
+
+.software-kicker {
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.software-name {
+    margin: 0 0 8px;
+    font-size: clamp(30px, 3.5vw, 40px);
+    letter-spacing: -0.045em;
+}
+
+.software-tagline {
+    max-width: 750px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.55;
+}
+
+.software-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px 12px;
+    margin-top: 22px;
+    padding-bottom: 24px;
+}
+
+.software-actions > * {
+    flex: 0 0 auto;
+}
+
+.software-actions .dl {
+    margin: 0;
+}
+
+.software-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 8px 15px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    transition: border-color .16s ease, background .16s ease, color .16s ease;
+}
+
+.software-action:hover {
+    border-color: rgb(0 102 204 / 30%);
+    background: #f5faff;
+    color: var(--blue);
+    text-decoration: none;
+}
+
+.software-action span {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.software-action:hover span {
+    color: var(--blue);
+}
+
+.software-action--pro {
+    order: 5;
+    border-color: rgb(0 102 204 / 24%);
+    background: #f2f8ff;
+    color: var(--blue);
+}
+
+/* Native <details> toggle. display:contents lets the summary sit in the
+   action bar; the open panel becomes a full-width row below. */
+.software-more {
+    display: contents;
+}
+
+.software-more-summary {
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.software-more-summary::-webkit-details-marker {
+    display: none;
+}
+
+.software-more-summary::after {
+    margin-left: 2px;
+    content: "+";
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.software-more[open] > .software-more-summary::after {
+    content: "−";
+}
+
+.software-more > .software-details {
+    flex-basis: 100%;
+    order: 10;
+}
+
+.software-details {
+    margin-top: 2px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--surface);
+}
+
+.software-details-head {
+    max-width: 780px;
+    margin-bottom: 22px;
+}
+
+.software-details-head .eyebrow {
+    margin-bottom: 7px;
+}
+
+.software-details-head h3 {
+    margin: 0 0 9px;
+    font-size: clamp(24px, 2.8vw, 32px);
+    letter-spacing: -0.035em;
+}
+
+.software-details-lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15.5px;
+    line-height: 1.65;
+}
+
+.software-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.software-feature {
+    padding: 20px 22px;
+    border: 1px solid rgb(0 0 0 / 5%);
+    border-radius: 18px;
+    background: #fff;
+}
+
+.software-feature--wide {
+    grid-column: 1 / -1;
+}
+
+.software-feature h4 {
+    margin: 0 0 7px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.software-feature p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.25px;
+    line-height: 1.62;
+}
+
+.software-pro-line {
+    margin: 16px 0 0;
+    padding: 16px 20px;
+    border: 1px solid rgb(0 102 204 / 16%);
+    border-radius: 16px;
+    background: #f2f8ff;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.software-pro-line strong {
+    color: var(--ink);
+}
+
+.software-pro-line a {
+    white-space: nowrap;
+}
+
+.software-note {
+    margin: 20px auto 0;
+    padding: 26px 30px;
+    border: 1px solid #f0ddc5;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #fffdf8, #fff8ef);
+}
+
+.software-note .eyebrow {
+    margin-bottom: 5px;
+}
+
+.software-note h2 {
+    margin: 0 0 8px;
+    font-size: clamp(26px, 3vw, 34px);
+    letter-spacing: -0.035em;
+}
+
+.software-note p:last-child {
+    max-width: 760px;
+    margin-bottom: 0;
+    color: var(--muted);
+}
+
+.software-custom {
+    margin-top: 4px;
+    margin-bottom: 36px;
+    padding: 34px 30px;
+    border: 1px dashed #d4d4dc;
+    border-radius: 24px;
+    background: rgb(255 255 255 / 68%);
+    text-align: center;
+}
+
+.software-custom h2 {
+    margin-bottom: 10px;
+    font-size: clamp(30px, 3.2vw, 40px);
+    letter-spacing: -0.04em;
+}
+
+.software-custom p:not(.eyebrow) {
+    max-width: 690px;
+    margin-right: auto;
+    margin-bottom: 17px;
+    margin-left: auto;
+    color: var(--muted);
+}
+
+.software-hub-page .soft-ad {
+    margin-top: 0;
+}
+
+.version-safety-notice {
+    margin: 16px 0 0;
+}
+
+@media (max-width: 700px) {
+    .software-hub-page .page-hero {
+        padding: 66px 20px 52px;
+    }
+
+    .software-hub {
+        gap: 20px;
+    }
+
+    .software-card {
+        padding: 22px;
+        border-radius: 22px;
+    }
+
+    .software-card-head {
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .software-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 17px;
+    }
+
+    .software-kicker {
+        font-size: 10.5px;
+    }
+
+    .software-tagline {
+        font-size: 15.5px;
+    }
+
+    .software-actions {
+        padding-bottom: 22px;
+    }
+
+    .software-details {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .software-features {
+        grid-template-columns: 1fr;
+    }
+
+    .software-feature {
+        padding: 17px 18px;
+    }
+
+    .software-note,
+    .software-custom {
+        padding: 22px 20px;
+        border-radius: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .software-card-head {
+        flex-direction: column;
+    }
+}
