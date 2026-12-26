@@ -3,26 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.2</title>
-            <pubDate>Sat, 26 Dec 2026 16:55:15 +0800</pubDate>
-            <sparkle:version>65</sparkle:version>
-            <sparkle:shortVersionString>4.0.2</sparkle:shortVersionString>
+            <title>4.0.3</title>
+            <pubDate>Sat, 26 Dec 2026 17:19:50 +0800</pubDate>
+            <sparkle:version>66</sparkle:version>
+            <sparkle:shortVersionString>4.0.3</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.2</h2>
-<h3>Pages and thumbnails</h3>
+<h2>IYS PDF 4.0.3</h2>
+<h3>Page navigation</h3>
 <ul>
-<li>Page thumbnails now use each page's own size and orientation instead of following the first page's shape.</li>
-<li>A PDF that mixes portrait and landscape pages now shows each thumbnail at its own aspect ratio.</li>
-<li>Pages with a <code>/Rotate</code> value of 90° or 270° are sized as they are displayed — width and height swapped.</li>
-<li>Added a regression self-test for mixed portrait, landscape and rotated pages.</li>
+<li>The current page number in the toolbar is now an editable input field.</li>
+<li>Click it, type a page number, then press Return or leave the field to jump straight to that page.</li>
+<li>The field shows a clear input border and selects its value on focus so a new number can be typed straight away.</li>
+<li>The page control now sizes itself from the number of digits in the page count. It no longer wraps onto two lines, and the left/right arrows stay comfortably spaced for 1-, 2-, 3- and 4-digit page counts.</li>
+<li>Out-of-range numbers are clamped to the first or last page; empty or invalid input returns to the current page.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.2/updates/pdf/IYS-PDF_v4.0.2_macOS_Arm64.zip"
-                       length="3641925" type="application/octet-stream"
-                       sparkle:edSignature="litkLom+swGfuFYoVXdBcwae6hHWUOoX7iELqMQrX1bDTCHNjVfca4eXPgZo3FZAXwF/MGsJk4ZyWHiiJIvoAQ==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.3/updates/pdf/IYS-PDF_v4.0.3_macOS_Arm64.zip"
+                       length="3657426" type="application/octet-stream"
+                       sparkle:edSignature="umbKwm2wCOFGNXswAHQwLXPdQJNnCWYQ+3mhx6rBZBPSsOaBshyP0wg+UO+KTMDar6/zOhk48Rs8X+yuTGx4DA==" />
         </item>
     </channel>
 </rss>
