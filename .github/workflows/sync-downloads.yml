@@ -1,0 +1,42 @@
+name: Sync software downloads
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/15 * * * *'
+  push:
+    paths:
+      - scripts/sync-downloads.mjs
+      - .github/workflows/sync-downloads.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-software-downloads
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the website
+        uses: actions/checkout@v4
+
+      - name: Read the latest GitHub Releases into the manifest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-downloads.mjs
+
+      - name: Commit the updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/manifest.json
+          if git diff --cached --quiet; then
+            echo "Manifest is already up to date."
+            exit 0
+          fi
+          git commit -m "Auto-sync software download manifest"
+          git pull --rebase origin main
+          git push
