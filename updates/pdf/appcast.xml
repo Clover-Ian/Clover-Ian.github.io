@@ -3,24 +3,25 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.4</title>
-            <pubDate>Sat, 26 Dec 2026 17:29:58 +0800</pubDate>
-            <sparkle:version>67</sparkle:version>
-            <sparkle:shortVersionString>4.0.4</sparkle:shortVersionString>
+            <title>4.0.5</title>
+            <pubDate>Sat, 26 Dec 2026 17:44:51 +0800</pubDate>
+            <sparkle:version>68</sparkle:version>
+            <sparkle:shortVersionString>4.0.5</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.4</h2>
+<h2>IYS PDF 4.0.5</h2>
 <h3>Page number field</h3>
 <ul>
-<li>Fixed the page-number digits shifting up when the field receives focus. The digits now stay on the same baseline before, during and after editing.</li>
-<li>Pressing Return now fully ends editing and clears the selected range, matching a click elsewhere: the field returns to a plain page number with no persistent grey selection.</li>
+<li>Fixed the grey text selection that could remain after pressing Return.</li>
+<li>The selection is now cleared before the field loses focus, and the AppKit field editor is ended explicitly. After Return the input shows only the plain page number, exactly like a click elsewhere.</li>
+<li>Kept the stable digit baseline from 4.0.4 so the number no longer moves when the field is clicked.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.4/updates/pdf/IYS-PDF_v4.0.4_macOS_Arm64.zip"
-                       length="3658411" type="application/octet-stream"
-                       sparkle:edSignature="fW5CMdqfyjCKRLd2MNN1/lmn7q1nRoBtE0NDRNe71Yb7ojstbAdx8hONtxvlIdUsyfdaLshiX7xl71vDZgMKCQ==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.5/updates/pdf/IYS-PDF_v4.0.5_macOS_Arm64.zip"
+                       length="3657982" type="application/octet-stream"
+                       sparkle:edSignature="1y+o8+Ws/shE1aQXDwkLGsjtORRfLDi/OI+lxjV+dT4eZBcBTPpggQoKZVqU9r9ppN7IvvNC0BjZPbLmdEI/CQ==" />
         </item>
     </channel>
 </rss>
