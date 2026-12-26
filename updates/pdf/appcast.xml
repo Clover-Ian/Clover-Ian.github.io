@@ -3,27 +3,26 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.1</title>
-            <pubDate>Thu, 24 Dec 2026 10:15:45 +0800</pubDate>
-            <sparkle:version>64</sparkle:version>
-            <sparkle:shortVersionString>4.0.1</sparkle:shortVersionString>
+            <title>4.0.2</title>
+            <pubDate>Sat, 26 Dec 2026 16:55:15 +0800</pubDate>
+            <sparkle:version>65</sparkle:version>
+            <sparkle:shortVersionString>4.0.2</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.1</h2>
-<h3>Account and licence</h3>
+<h2>IYS PDF 4.0.2</h2>
+<h3>Pages and thumbnails</h3>
 <ul>
-<li>IYS Key settings now shows <strong>all PDF keys</strong> saved on the signed-in IYS account, each with its status and remaining time.</li>
-<li>All keys come from the account and sync to IYS PDF automatically. A new key no longer replaces the old one.</li>
-<li><strong>Use another key</strong> is now <strong>Add another key</strong>. Adding a key keeps every earlier key in the list with its own expiry.</li>
-<li>The Pro status uses the active key that runs furthest into the future.</li>
-<li>A key belongs to one IYS account across the website and every app. If any product of a key is already activated on another account, it cannot be activated again on a second account.</li>
+<li>Page thumbnails now use each page's own size and orientation instead of following the first page's shape.</li>
+<li>A PDF that mixes portrait and landscape pages now shows each thumbnail at its own aspect ratio.</li>
+<li>Pages with a <code>/Rotate</code> value of 90° or 270° are sized as they are displayed — width and height swapped.</li>
+<li>Added a regression self-test for mixed portrait, landscape and rotated pages.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.1/updates/pdf/IYS-PDF_v4.0.1_macOS_Arm64.zip"
-                       length="3640921" type="application/octet-stream"
-                       sparkle:edSignature="Tv4KrGw9NSB/cgLIU3HivxLW5q4/KFGi3nK1LocWnfkhkCdVpcD9SUX3atxlb/5spEz8cEChDT87gpFtIK2tCA==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.2/updates/pdf/IYS-PDF_v4.0.2_macOS_Arm64.zip"
+                       length="3641925" type="application/octet-stream"
+                       sparkle:edSignature="litkLom+swGfuFYoVXdBcwae6hHWUOoX7iELqMQrX1bDTCHNjVfca4eXPgZo3FZAXwF/MGsJk4ZyWHiiJIvoAQ==" />
         </item>
     </channel>
 </rss>
