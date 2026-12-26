@@ -11,10 +11,64 @@
           "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v4.0.2/IYS-PDF_v4.0.2_macOS_Arm64.dmg"
         },
         {
+          "tag": "v4.0.1",
+          "file": "IYS-PDF_v4.0.1_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v4.0.1/IYS-PDF_v4.0.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v4.0",
+          "file": "IYS-PDF_v4.0_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v4.0/IYS-PDF_v4.0_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.4",
+          "file": "IYS-PDF_v4.0_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.4/IYS-PDF_v4.0_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.3.5",
+          "file": "IYS-PDF_v3.3.4_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.3.5/IYS-PDF_v3.3.4_macOS_Arm64.dmg"
+        },
+        {
           "tag": "v3.3.4",
           "file": "IYS-PDF_v3.3.4_macOS_Arm64.dmg",
           "size": 15000064,
           "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.3.4/IYS-PDF_v3.3.4_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.3",
+          "file": "IYS-PDF_v3.3_macOS_Arm64.dmg",
+          "size": 15000064,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.3/IYS-PDF_v3.3_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.2.1",
+          "file": "IYS-PDF_v3.2.1_macOS_Arm64.dmg",
+          "size": 10000384,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.2.1/IYS-PDF_v3.2.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.1",
+          "file": "IYS-PDF_v3.1_macOS_Arm64.dmg",
+          "size": 150000128,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.1/IYS-PDF_v3.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.0.1",
+          "file": "IYS-PDF_v3.0.1_macOS_Arm64.dmg",
+          "size": 150000128,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.0.1/IYS-PDF_v3.0.1_macOS_Arm64.dmg"
+        },
+        {
+          "tag": "v3.0",
+          "file": "IYS-PDF_v3.0_macOS_Arm64.dmg",
+          "size": 110000128,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v3.0/IYS-PDF_v3.0_macOS_Arm64.dmg"
         },
         {
           "tag": "v2.2.8",
