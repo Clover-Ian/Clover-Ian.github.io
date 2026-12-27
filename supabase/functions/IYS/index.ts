@@ -143,7 +143,7 @@ Deno.serve(async (request) => {
   }
 
   try {
-    const { messages, maxTokens, system, model, keyId } = await request.json();
+    const { messages, system, model, keyId } = await request.json();
     if (!Array.isArray(messages) || messages.length === 0) {
       return json({ error: "messages is required" }, 400);
     }
@@ -183,12 +183,14 @@ Deno.serve(async (request) => {
 
     if (!key) return json({ error: "No API key configured" }, 500);
 
+    // No max_tokens here. IYS PDF sends structured edits (including whole
+    // SVG artwork); an artificial output cap truncates the JSON reply.
+    // Keep the system prompt complete too: slicing it cuts off the tool docs.
     const payload = JSON.stringify({
       model: chosen,
       messages: system
-        ? [{ role: "system", content: String(system).slice(0, 1200) }, ...messages]
+        ? [{ role: "system", content: String(system) }, ...messages]
         : messages,
-      max_tokens: Math.min(Number(maxTokens) || 300, 10000),
       temperature: 0.85,
     });
 
@@ -237,31 +239,6 @@ Deno.serve(async (request) => {
         lastError = backup.error || lastError;
       }
     }
-    const activeKey = usedBackup ? RELAY_KEY_BACKUP : key;
-
-    // 有些模型不接受 10000，自动降到 4000 再试
-    if (upstream && !upstream.ok && upstream.status === 400) {
-      const bodyText = await upstream.clone().text();
-      if (/max_tokens|max output|too large|invalid.*token/i.test(bodyText)) {
-        const fallbackPayload = JSON.stringify({
-          model: chosen,
-          messages: system
-            ? [{ role: "system", content: String(system).slice(0, 1200) }, ...messages]
-            : messages,
-          max_tokens: 4000,
-          temperature: 0.85,
-        });
-        try {
-          upstream = await fetch(`${base}/chat/completions`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${activeKey}`, "Content-Type": "application/json" },
-            body: fallbackPayload,
-            signal: AbortSignal.timeout(20000),
-          });
-        } catch { /* 保持原来的错误 */ }
-      }
-    }
-
     if (!upstream) {
       return json({
         error: `Could not reach ${(() => { try { return new URL(base).hostname; } catch { return "the model provider"; } })()} — ${lastError || "connection timed out"}`,
