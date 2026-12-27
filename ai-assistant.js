@@ -270,7 +270,7 @@
     modelSource.clear();
 
     const pro = Boolean(window.IYS?.license?.isPro());
-    const preferred = ['minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
+    const preferred = ['qwen4_max', 'minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
     const freeModel = preferred.find((id) => iysList.includes(id)) || iysList[0];
     const visible = pro ? iysList : [freeModel];
     const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
