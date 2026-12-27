@@ -28,6 +28,18 @@ const MODELS = [
   "qwen4_max",
 ];
 
+// Intersection of the model lists returned by RelayDock /models for the
+// primary IYS key and the backup IYS-VIP key. A fallback request is only
+// allowed for these models. Primary-only models (including qwen4_max) must
+// fail on the primary error instead of being sent to a key that rejects them.
+const BACKUP_MODELS = new Set([
+  "deepseek-v4-pro",
+  "deepseek-v4.1-flash",
+  "glm-5.3",
+  "glm-5.3-flash",
+  "kimi-k3.1-pro",
+]);
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -235,7 +247,8 @@ Deno.serve(async (request) => {
       || upstream.status >= 500;
     // Shared-key calls fall back to RELAY_KEY_BACKUP. Never switch a user's
     // own key to another account: own-key routes keep using that key only.
-    if (!useOwn && RELAY_KEY_BACKUP && RELAY_KEY_BACKUP !== key && retryable) {
+    if (!useOwn && RELAY_KEY_BACKUP && RELAY_KEY_BACKUP !== key
+        && BACKUP_MODELS.has(chosen) && retryable) {
       const backup = await callUpstream(RELAY_KEY_BACKUP);
       if (backup.response?.ok) {
         upstream = backup.response;
