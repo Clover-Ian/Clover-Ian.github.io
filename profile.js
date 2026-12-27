@@ -420,7 +420,10 @@
   const aiModelCustom = document.querySelector('[data-ai-model-custom]');
 
   const IYS_MODELS = [
-    'deepseek-flash', 'deepseek-v4-pro',
+    'deepseek-v4.1-flash', 'glm-5.3-flash', 'qwen-3.8-flash',
+    'relay-rlx/glm-5.3-flash', 'glm-5.3', 'GLM-5.4', 'deepseek-v4-pro',
+    'kimi-k3.1-pro', 'kimi-k3.1-pro-high', 'mimo-v2.6-pro',
+    'grok-composer-2.5-fast', 'grok-4.7', 'qwen4_max',
   ];
 
   let userModels = [];
