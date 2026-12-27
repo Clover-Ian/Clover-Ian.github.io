@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '*/15 * * * *'
   push:
+    # Path filters are ignored for tag pushes, so restrict this to main.
+    # Release tag pushes must not run a manifest commit on a detached HEAD.
+    branches:
+      - main
     paths:
       - scripts/sync-downloads.mjs
       - .github/workflows/sync-downloads.yml
