@@ -21,7 +21,7 @@ or `glm-5.3-flash` for the shared-key model picker.
 然后部署代理：
 
 ```bash
-supabase functions deploy critter
+supabase functions deploy IYS
 ```
 
 前端调用：
