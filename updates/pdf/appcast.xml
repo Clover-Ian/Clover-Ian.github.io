@@ -3,26 +3,29 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.6</title>
-            <pubDate>Sun, 27 Dec 2026 12:55:15 +0800</pubDate>
-            <sparkle:version>69</sparkle:version>
-            <sparkle:shortVersionString>4.0.6</sparkle:shortVersionString>
+            <title>4.0.8</title>
+            <pubDate>Sun, 27 Dec 2026 17:08:45 +0800</pubDate>
+            <sparkle:version>71</sparkle:version>
+            <sparkle:shortVersionString>4.0.8</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.6</h2>
-<h3>Page number field</h3>
+<h2>IYS PDF 4.0.8</h2>
+<h3>Scan from Phone</h3>
 <ul>
-<li>Fixed the intermittent grey selection that could remain after pressing Return.</li>
-<li>The page number now uses a plain Text view in the same rounded input-box style while resting, and only swaps to the editable TextField while you are typing. After Return it swaps back immediately, so no stale AppKit field-editor selection can be painted.</li>
-<li>This replaces the timing-dependent cleanup from 4.0.5, which could work in one run and leave the selection in another.</li>
-<li>Typing a page number, Return, clicking elsewhere, invalid input handling and the stable digit baseline from 4.0.4 all remain unchanged.</li>
+<li>New Scan from Phone button in the toolbar, empty-PDF screen and File menu.</li>
+<li>Shows a QR code. Scan it with an iPhone or Android phone on the same Wi-Fi, then take photos with the phone camera.</li>
+<li>Each photo is sent directly to this Mac and added to the open PDF as a new A4 page (landscape for wide photos).</li>
+<li>Works in iPhone Safari and Android browsers — no companion app is needed.</li>
+<li>Uses a temporary local-network server with a random per-session URL. It stops when the Scan from Phone window closes and never involves a cloud service.</li>
+<li>If no PDF is open, the first scan starts an untitled PDF. Pages are appended and can be undone in one step.</li>
 </ul>
+<p>macOS may ask for permission to find devices on your local network, or to accept incoming connections — click Allow if prompted.</p>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.6/updates/pdf/IYS-PDF_v4.0.6_macOS_Arm64.zip"
-                       length="3665666" type="application/octet-stream"
-                       sparkle:edSignature="WtUrVAa65JVklapR57xECkc92e8V+I/2dGzdbu1/l6//LwC966EAdgNv/xp10GFOyan//u9n8Cifg0cdQQBlDg==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.8/updates/pdf/IYS-PDF_v4.0.8_macOS_Arm64.zip"
+                       length="3721719" type="application/octet-stream"
+                       sparkle:edSignature="spV8RiGvDeZnWcvz/Y9r7rJ2QUQGyX5OFCtJg9Q8WRGSX5a6TxNmT3N3m4xDtCUpxI3p3O9pAXVtn6kWCgyVCA==" />
         </item>
     </channel>
 </rss>
