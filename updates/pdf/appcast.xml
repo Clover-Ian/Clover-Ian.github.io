@@ -3,26 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.6</title>
-            <pubDate>Sun, 27 Dec 2026 12:55:15 +0800</pubDate>
-            <sparkle:version>69</sparkle:version>
-            <sparkle:shortVersionString>4.0.6</sparkle:shortVersionString>
+            <title>4.0.7</title>
+            <pubDate>Sun, 27 Dec 2026 14:32:56 +0800</pubDate>
+            <sparkle:version>70</sparkle:version>
+            <sparkle:shortVersionString>4.0.7</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <sparkle:criticalUpdate/>
             <description><![CDATA[
-<h2>IYS PDF 4.0.6</h2>
-<h3>Page number field</h3>
+<h2>IYS PDF 4.0.7</h2>
+<p><strong>This is a required update for IYS AI.</strong></p>
 <ul>
-<li>Fixed the intermittent grey selection that could remain after pressing Return.</li>
-<li>The page number now uses a plain Text view in the same rounded input-box style while resting, and only swaps to the editable TextField while you are typing. After Return it swaps back immediately, so no stale AppKit field-editor selection can be painted.</li>
-<li>This replaces the timing-dependent cleanup from 4.0.5, which could work in one run and leave the selection in another.</li>
-<li>Typing a page number, Return, clicking elsewhere, invalid input handling and the stable digit baseline from 4.0.4 all remain unchanged.</li>
+<li>IYS PDF now identifies its client version on AI requests.</li>
+<li>Older IYS PDF builds are rejected by the AI service with a clear update message.</li>
+<li>Sparkle marks this release as a critical update and its standard update dialog cannot be skipped.</li>
+<li>The website IYS AI and IYS PDF use the same primary and backup shared AI keys through the Edge Function.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.6/updates/pdf/IYS-PDF_v4.0.6_macOS_Arm64.zip"
-                       length="3665666" type="application/octet-stream"
-                       sparkle:edSignature="WtUrVAa65JVklapR57xECkc92e8V+I/2dGzdbu1/l6//LwC966EAdgNv/xp10GFOyan//u9n8Cifg0cdQQBlDg==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.7/updates/pdf/IYS-PDF_v4.0.7_macOS_Arm64.zip"
+                       length="3665805" type="application/octet-stream"
+                       sparkle:edSignature="wd4rrQLHwH4zSfa8zShTdt+sq4sR0T8oyhFodARLpYCCdDhKxrZfGOD/INWzZAEoT1QXJqblINteCOeqJPjNAQ==" />
         </item>
     </channel>
 </rss>

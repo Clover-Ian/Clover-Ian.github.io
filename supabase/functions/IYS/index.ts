@@ -8,7 +8,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const RELAY_BASE = Deno.env.get("RELAY_BASE") ?? "https://relaydock.omnis.com.cn/v1";
 const RELAY_KEY = Deno.env.get("RELAY_KEY") ?? "";
+const RELAY_KEY_BACKUP = Deno.env.get("RELAY_KEY_BACKUP") ?? "";
 const DEFAULT_MODEL = Deno.env.get("RELAY_MODEL") ?? "deepseek-v4.1-flash";
+const MIN_PDF_VERSION = "4.0.7";
 
 const MODELS = [
   "deepseek-v4.1-flash",
@@ -32,6 +34,15 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
   "Access-Control-Expose-Headers": "x-iys-key, x-iys-model, x-iys-host",
 };
+
+function versionAtLeast(actual: string, minimum: string): boolean {
+  const a = actual.split(".").map((n) => parseInt(n, 10) || 0);
+  const b = minimum.split(".").map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  }
+  return true;
+}
 
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -99,6 +110,18 @@ Deno.serve(async (request) => {
     }
 
     return json({ v: 4, models: MODELS, default: DEFAULT_MODEL, keys });
+  }
+
+  // The native app must be on a current build. Browser POSTs carry an Origin
+  // header; native URLSession requests do not. Old PDF builds get a clear 426
+  // telling the user to update through Sparkle.
+  const origin = request.headers.get("origin") ?? "";
+  const client = request.headers.get("x-iys-client") ?? "";
+  const clientVersion = request.headers.get("x-iys-client-version") ?? "";
+  if (!origin && (client !== "iys-pdf" || !versionAtLeast(clientVersion, MIN_PDF_VERSION))) {
+    return json({
+      error: `IYS PDF ${MIN_PDF_VERSION} or later is required. Please use Check for Updates to update through Sparkle.`,
+    }, 426);
   }
 
   const auth = request.headers.get("Authorization") ?? "";
@@ -180,26 +203,50 @@ Deno.serve(async (request) => {
     });
 
     // 上游偶尔连不上（尤其国内中转对海外机房），重试一次再说
-    let upstream: Response | null = null;
-    let lastError = "";
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      try {
-        upstream = await fetch(`${base}/chat/completions`, {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${key}`,
-            "Content-Type": "application/json",
-          },
-          body: payload,
-          signal: AbortSignal.timeout(15000),
-        });
-        if (upstream.ok || upstream.status < 500) break;
-      } catch (error) {
-        lastError = String(error);
-        upstream = null;
-        if (attempt === 0) await new Promise((r) => setTimeout(r, 600));
+    const callUpstream = async (apiKey: string) => {
+      let response: Response | null = null;
+      let error = "";
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          response = await fetch(`${base}/chat/completions`, {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: payload,
+            signal: AbortSignal.timeout(15000),
+          });
+          if (response.ok || response.status < 500) break;
+        } catch (caught) {
+          error = String(caught);
+          response = null;
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 600));
+        }
+      }
+      return { response, error };
+    };
+
+    let usedBackup = false;
+    let { response: upstream, error: lastError } = await callUpstream(key);
+    const retryable = !upstream
+      || upstream.status === 401 || upstream.status === 402 || upstream.status === 403
+      || upstream.status === 408 || upstream.status === 409 || upstream.status === 429
+      || upstream.status >= 500;
+    // Shared-key calls fall back to RELAY_KEY_BACKUP. Never switch a user's
+    // own key to another account: own-key routes keep using that key only.
+    if (!useOwn && RELAY_KEY_BACKUP && RELAY_KEY_BACKUP !== key && retryable) {
+      const backup = await callUpstream(RELAY_KEY_BACKUP);
+      if (backup.response?.ok) {
+        upstream = backup.response;
+        lastError = backup.error;
+        usedBackup = true;
+      } else if (!upstream) {
+        upstream = backup.response;
+        lastError = backup.error || lastError;
       }
     }
+    const activeKey = usedBackup ? RELAY_KEY_BACKUP : key;
 
     // 有些模型不接受 10000，自动降到 4000 再试
     if (upstream && !upstream.ok && upstream.status === 400) {
@@ -216,7 +263,7 @@ Deno.serve(async (request) => {
         try {
           upstream = await fetch(`${base}/chat/completions`, {
             method: "POST",
-            headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+            headers: { Authorization: `Bearer ${activeKey}`, "Content-Type": "application/json" },
             body: fallbackPayload,
             signal: AbortSignal.timeout(20000),
           });
@@ -242,7 +289,7 @@ Deno.serve(async (request) => {
         ...CORS,
         "Content-Type": "application/json",
         "x-iys-v": "4",
-        "x-iys-key": useOwn ? "own" : "shared",
+        "x-iys-key": useOwn ? "own" : usedBackup ? "shared-backup" : "shared",
         "x-iys-model": chosen,
         "x-iys-host": host,
       },
