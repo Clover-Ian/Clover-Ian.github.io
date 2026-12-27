@@ -3,25 +3,26 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.5</title>
-            <pubDate>Sat, 26 Dec 2026 17:44:51 +0800</pubDate>
-            <sparkle:version>68</sparkle:version>
-            <sparkle:shortVersionString>4.0.5</sparkle:shortVersionString>
+            <title>4.0.6</title>
+            <pubDate>Sun, 27 Dec 2026 12:55:15 +0800</pubDate>
+            <sparkle:version>69</sparkle:version>
+            <sparkle:shortVersionString>4.0.6</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.5</h2>
+<h2>IYS PDF 4.0.6</h2>
 <h3>Page number field</h3>
 <ul>
-<li>Fixed the grey text selection that could remain after pressing Return.</li>
-<li>The selection is now cleared before the field loses focus, and the AppKit field editor is ended explicitly. After Return the input shows only the plain page number, exactly like a click elsewhere.</li>
-<li>Kept the stable digit baseline from 4.0.4 so the number no longer moves when the field is clicked.</li>
+<li>Fixed the intermittent grey selection that could remain after pressing Return.</li>
+<li>The page number now uses a plain Text view in the same rounded input-box style while resting, and only swaps to the editable TextField while you are typing. After Return it swaps back immediately, so no stale AppKit field-editor selection can be painted.</li>
+<li>This replaces the timing-dependent cleanup from 4.0.5, which could work in one run and leave the selection in another.</li>
+<li>Typing a page number, Return, clicking elsewhere, invalid input handling and the stable digit baseline from 4.0.4 all remain unchanged.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.5/updates/pdf/IYS-PDF_v4.0.5_macOS_Arm64.zip"
-                       length="3657982" type="application/octet-stream"
-                       sparkle:edSignature="1y+o8+Ws/shE1aQXDwkLGsjtORRfLDi/OI+lxjV+dT4eZBcBTPpggQoKZVqU9r9ppN7IvvNC0BjZPbLmdEI/CQ==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.6/updates/pdf/IYS-PDF_v4.0.6_macOS_Arm64.zip"
+                       length="3665666" type="application/octet-stream"
+                       sparkle:edSignature="WtUrVAa65JVklapR57xECkc92e8V+I/2dGzdbu1/l6//LwC966EAdgNv/xp10GFOyan//u9n8Cifg0cdQQBlDg==" />
         </item>
     </channel>
 </rss>
