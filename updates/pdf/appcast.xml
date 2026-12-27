@@ -3,29 +3,25 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.8</title>
-            <pubDate>Sun, 27 Dec 2026 17:08:45 +0800</pubDate>
-            <sparkle:version>71</sparkle:version>
-            <sparkle:shortVersionString>4.0.8</sparkle:shortVersionString>
+            <title>4.0.9</title>
+            <pubDate>Sun, 27 Dec 2026 17:46:03 +0800</pubDate>
+            <sparkle:version>72</sparkle:version>
+            <sparkle:shortVersionString>4.0.9</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.8</h2>
-<h3>Scan from Phone</h3>
+<h2>IYS PDF 4.0.9</h2>
+<h3>Scan from Phone — document scanning</h3>
 <ul>
-<li>New Scan from Phone button in the toolbar, empty-PDF screen and File menu.</li>
-<li>Shows a QR code. Scan it with an iPhone or Android phone on the same Wi-Fi, then take photos with the phone camera.</li>
-<li>Each photo is sent directly to this Mac and added to the open PDF as a new A4 page (landscape for wide photos).</li>
-<li>Works in iPhone Safari and Android browsers — no companion app is needed.</li>
-<li>Uses a temporary local-network server with a random per-session URL. It stops when the Scan from Phone window closes and never involves a cloud service.</li>
-<li>If no PDF is open, the first scan starts an untitled PDF. Pages are appended and can be undone in one step.</li>
+<li>Photos from the phone are now treated as scanned documents, not pasted photos.</li>
+<li>Vision finds the page edges, Core Image straightens the perspective, and Apple's document enhancer cleans up the result before it becomes a new A4 page.</li>
+<li>If no page outline can be detected, the original photo is used as a safe fallback.</li>
 </ul>
-<p>macOS may ask for permission to find devices on your local network, or to accept incoming connections — click Allow if prompted.</p>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.8/updates/pdf/IYS-PDF_v4.0.8_macOS_Arm64.zip"
-                       length="3721719" type="application/octet-stream"
-                       sparkle:edSignature="spV8RiGvDeZnWcvz/Y9r7rJ2QUQGyX5OFCtJg9Q8WRGSX5a6TxNmT3N3m4xDtCUpxI3p3O9pAXVtn6kWCgyVCA==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.9/updates/pdf/IYS-PDF_v4.0.9_macOS_Arm64.zip"
+                       length="3723363" type="application/octet-stream"
+                       sparkle:edSignature="nvPEFPZOtsDvRGvG5NvqieVrtC6sb6Mi5BPjApT0+pRfDl0eVMysJWjPJXkE0VcT+lQLAdrghik4/fntEojDBA==" />
         </item>
     </channel>
 </rss>
