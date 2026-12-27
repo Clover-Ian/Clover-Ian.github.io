@@ -182,7 +182,7 @@
                 </article>
                 <article class="detail-card">
                     <h3>IYS AI: work in the document</h3>
-                    <p>Work mode can add text and shapes, draw smooth paths, highlight text, add, move or delete pages, and run web or image searches. Edits are undoable. Choose an IYS-hosted model or bring your own provider API key.</p>
+                    <p>Work mode can add text and shapes, draw smooth paths, highlight text, add, move or delete pages, and run web or image searches. It can also write complete SVG artwork for illustrations, diagrams, charts and covers; scripts and external links in SVG are rejected. Every edit is undoable. Choose an IYS-hosted model or bring your own provider API key.</p>
                 </article>
                 <article class="detail-card">
                     <h3>Search the words inside a scan</h3>
@@ -291,6 +291,42 @@
                 <article class="detail-card">
                     <h3>One native window</h3>
                     <p>Tabs, page thumbnails, a floating toolbar and a status capsule share one Liquid Glass surface. No browser engine, no helper window and no web-app wrapper.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="product-section content-width" aria-labelledby="iys-pdf-ai-safety">
+            <div class="product-heading">
+                <div>
+                    <p class="eyebrow">IYS AI, with guardrails</p>
+                    <h2 id="iys-pdf-ai-safety">Powerful, but bounded by the page.</h2>
+                    <p>Chat stays read-only. Work makes real PDF edits and records each one. Every answer can be stopped, undone, or discarded before it touches the document. IYS PDF sets no artificial output-token cap; the selected model's own context window is the only ceiling.</p>
+                </div>
+            </div>
+            <div class="details-grid">
+                <article class="detail-card">
+                    <h3>Chat cannot change the page</h3>
+                    <p>Chat can summarise, explain or rewrite text in its reply — not draw, highlight, insert images or change pages. Even if a model returns edit actions anyway, Chat ignores them. Asked to edit, it points you to Work mode.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Every Work edit is recorded</h3>
+                    <p>Work edits go through structured actions, then appear as a short list beneath the reply. Undo with ⌘Z reverts the change.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>If the PDF moves, nothing lands</h3>
+                    <p>The document version is checked before a reply is applied. If you edited the PDF while the model was thinking, the pending actions are discarded and IYS PDF tells you so.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Stop is one click away</h3>
+                    <p>While AI is working, the send arrow becomes a Stop button. It cancels the current answer or web-research chain. There is no fixed number of research rounds — you decide when to stop.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>OCR, only when it is needed</h3>
+                    <p>Scanned pages are OCR'd when you open OCR search or send an AI request. Results are cached for follow-up questions, so the same page is not re-read again and again.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>It stays inside this PDF</h3>
+                    <p>Chat and Work are for the open document. Unrelated code, essays and general-assistant tasks are declined, and web research is used only to support a PDF-related request. This scope rule can be relaxed after testing.</p>
                 </article>
             </div>
         </section>
