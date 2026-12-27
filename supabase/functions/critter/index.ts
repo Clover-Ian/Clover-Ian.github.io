@@ -8,22 +8,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const RELAY_BASE = Deno.env.get("RELAY_BASE") ?? "https://relaydock.omnis.com.cn/v1";
 const RELAY_KEY = Deno.env.get("RELAY_KEY") ?? "";
-const DEFAULT_MODEL = Deno.env.get("RELAY_MODEL") ?? "deepseek-v4.1-flash";
+const DEFAULT_MODEL = Deno.env.get("RELAY_MODEL") ?? "deepseek-flash";
 
 const MODELS = [
-  "deepseek-v4.1-flash",
-  "glm-5.3-flash",
-  "qwen-3.8-flash",
-  "relay-rlx/glm-5.3-flash",
-  "glm-5.3",
-  "GLM-5.4",
+  "deepseek-flash",
   "deepseek-v4-pro",
-  "kimi-k3.1-pro",
-  "kimi-k3.1-pro-high",
-  "mimo-v2.6-pro",
-  "grok-composer-2.5-fast",
-  "grok-4.7",
-  "qwen4_max",
 ];
 
 const CORS = {

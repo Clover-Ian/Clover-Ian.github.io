@@ -6,9 +6,17 @@
 
 ```bash
 supabase secrets set RELAY_KEY=sk-...
-supabase secrets set RELAY_MODEL=deepseek-v4.1-flash
-supabase secrets set RELAY_BASE=https://relaydock.omnis.com.cn/v1
+supabase secrets set RELAY_MODEL=deepseek-flash
+supabase secrets set RELAY_BASE=https://api.deepseek.com/v1
 ```
+
+The shared model list now uses DeepSeek's official names:
+`deepseek-flash` and `deepseek-v4-pro`.
+
+If the key is instead from RelayDock, keep:
+`RELAY_BASE=https://relaydock.omnis.com.cn/v1`.
+In both cases, do not use the retired aliases such as `deepseek-v4.1-flash`
+or `glm-5.3-flash` for the shared-key model picker.
 
 然后部署代理：
 

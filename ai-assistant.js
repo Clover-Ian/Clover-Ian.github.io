@@ -30,19 +30,8 @@
   ].join(' ');
 
   const NICE = {
-    'deepseek-v4.1-flash': 'DeepSeek V4.1 Flash',
-    'glm-5.3-flash': 'GLM 5.3 Flash',
-    'qwen-3.8-flash': 'Qwen 3.8 Flash',
-    'relay-rlx/glm-5.3-flash': 'Relay GLM 5.3 Flash',
-    'glm-5.3': 'GLM 5.3',
-    'GLM-5.4': 'GLM 5.4',
+    'deepseek-flash': 'DeepSeek Flash',
     'deepseek-v4-pro': 'DeepSeek V4 Pro',
-    'kimi-k3.1-pro': 'Kimi K3.1 Pro',
-    'kimi-k3.1-pro-high': 'Kimi K3.1 Pro High',
-    'mimo-v2.6-pro': 'MiMo V2.6 Pro',
-    'grok-composer-2.5-fast': 'Grok Composer 2.5 Fast',
-    'grok-4.7': 'Grok 4.7',
-    'qwen4_max': 'Qwen 4 Max',
   };
 
   const MAX_PER_SESSION = 30;
@@ -270,7 +259,7 @@
     modelSource.clear();
 
     const pro = Boolean(window.IYS?.license?.isPro());
-    const preferred = ['minimax-m4', 'glm-5.3-flash', 'deepseek-v4.1-flash'];
+    const preferred = ['deepseek-flash', 'deepseek-v4-pro'];
     const freeModel = preferred.find((id) => iysList.includes(id)) || iysList[0];
     const visible = pro ? iysList : [freeModel];
     const locked = pro ? [] : iysList.filter((id) => id !== freeModel);
