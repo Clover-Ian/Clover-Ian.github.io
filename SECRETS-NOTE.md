@@ -32,4 +32,3 @@ https://qbkfdhmjogdwtjovqzaw.supabase.co/functions/v1/IYS
 `deepseek-v4-pro`、`deepseek-v4.1-flash`、`glm-5.3`、`glm-5.3-flash`、`kimi-k3.1-pro`。
 其它模型（如 `qwen4_max`、`grok-*`、`mimo-*`）仍然只用主 key，主 key 失败时不会切到备用。
 
-IYS PDF 4.0.7 起 POST 会带 `x-iys-client: iys-pdf` 和版本头；Edge Function 会拒绝旧版 PDF 的 AI 请求（426），网站请求带 Origin 不受影响。

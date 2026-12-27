@@ -10,7 +10,6 @@ const RELAY_BASE = Deno.env.get("RELAY_BASE") ?? "https://relaydock.omnis.com.cn
 const RELAY_KEY = Deno.env.get("RELAY_KEY") ?? "";
 const RELAY_KEY_BACKUP = Deno.env.get("RELAY_KEY_BACKUP") ?? "";
 const DEFAULT_MODEL = Deno.env.get("RELAY_MODEL") ?? "deepseek-v4.1-flash";
-const MIN_PDF_VERSION = "4.0.7";
 
 const MODELS = [
   "deepseek-v4.1-flash",
@@ -46,15 +45,6 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
   "Access-Control-Expose-Headers": "x-iys-key, x-iys-model, x-iys-host",
 };
-
-function versionAtLeast(actual: string, minimum: string): boolean {
-  const a = actual.split(".").map((n) => parseInt(n, 10) || 0);
-  const b = minimum.split(".").map((n) => parseInt(n, 10) || 0);
-  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
-    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
-  }
-  return true;
-}
 
 function json(payload: unknown, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -122,18 +112,6 @@ Deno.serve(async (request) => {
     }
 
     return json({ v: 4, models: MODELS, default: DEFAULT_MODEL, keys });
-  }
-
-  // The native app must be on a current build. Browser POSTs carry an Origin
-  // header; native URLSession requests do not. Old PDF builds get a clear 426
-  // telling the user to update through Sparkle.
-  const origin = request.headers.get("origin") ?? "";
-  const client = request.headers.get("x-iys-client") ?? "";
-  const clientVersion = request.headers.get("x-iys-client-version") ?? "";
-  if (!origin && (client !== "iys-pdf" || !versionAtLeast(clientVersion, MIN_PDF_VERSION))) {
-    return json({
-      error: `IYS PDF ${MIN_PDF_VERSION} or later is required. Please use Check for Updates to update through Sparkle.`,
-    }, 426);
   }
 
   const auth = request.headers.get("Authorization") ?? "";
