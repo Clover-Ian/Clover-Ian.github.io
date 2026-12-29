@@ -315,6 +315,22 @@
             ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(-2, 4); ctx.lineTo(11, 0); ctx.stroke();
             ctx.restore();
 
+            if (s.phase === 'aiming' && s.aim) drawAimLine(s.aim);
+        }
+
+        function drawAimLine(pointer) {
+            const dx = pointer.x - launch.x, dy = pointer.y - launch.y;
+            if (Math.hypot(dx, dy) < 18) return;
+            ctx.save();
+            ctx.globalAlpha = .8;
+            ctx.strokeStyle = '#FF6846';
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(launch.x, launch.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+            ctx.restore();
         }
 
         function drawBits() {
@@ -1419,6 +1435,21 @@
             ctx.restore();
         }
 
+        function drawAimLine() {
+            if (!s.aim || s.phase !== 'aim' || !aimVector(s.aim)) return;
+            const l = launch[s.turn];
+            ctx.save();
+            ctx.globalAlpha = .8;
+            ctx.strokeStyle = colors[s.turn];
+            ctx.lineWidth = 2.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(l.x, l.y);
+            ctx.lineTo(s.aim.x, s.aim.y);
+            ctx.stroke();
+            ctx.restore();
+        }
+
         function draw() {
             drawBackground();
             drawTitle();
@@ -1432,6 +1463,7 @@
                 ctx.strokeStyle = '#17202a'; ctx.lineWidth = 3; ctx.stroke();
                 ctx.restore();
             }
+            drawAimLine();
             for (const b of s.bits) {
                 ctx.save(); ctx.globalAlpha = clamp(b.life * 2, 0, 1);
                 ctx.translate(b.x, b.y); ctx.rotate(b.spin); ctx.fillStyle = b.color;
