@@ -19,3 +19,7 @@ language is not English. Keys are normalised English text from HTML text nodes,
   简体中文, Deutsch, …) and are marked `notranslate`; they never change with
   the selected interface language. `Follow system` is the only translated
   label in that control.
+- Navigation labels, account actions and the seasonal `Limited` / Christmas
+  phrases are hand-localised from the meaning of each section. In particular
+  `Limited` means limited-time seasonal content, not "a limited company".
+  Keep these contextual when the packs are regenerated.
