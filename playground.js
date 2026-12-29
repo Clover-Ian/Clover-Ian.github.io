@@ -1611,14 +1611,20 @@
             const enemyLeft = s.pieces.filter((p) => p.owner !== s.turn && p.alive).length;
             if (enemyLeft === 0) {
                 s.phase = 'over'; s.winner = s.turn; s.turn = s.winner;
-                updateHud(); showFlash(playerLabel(s.winner) + ' wins!', 6000);
+                s.projectile = null; s.aim = null;
+                updateHud(); showFlash(resultFlashText(), 6000);
                 flashEl.classList.add('is-show');
                 broadcastOnlineState();
                 return;
             }
             if (s.shots[0] === 0 && s.shots[1] === 0) {
-                s.phase = 'over'; s.winner = null;
-                updateHud(); showFlash('Draw — all out of chalk', 6000);
+                const left0 = aliveChalks(0);
+                const left1 = aliveChalks(1);
+                s.phase = 'over';
+                s.winner = left0 === left1 ? null : (left0 > left1 ? 0 : 1);
+                if (s.winner !== null) s.turn = s.winner;
+                s.projectile = null; s.aim = null;
+                updateHud(); showFlash(resultFlashText(), 6000);
                 flashEl.classList.add('is-show');
                 broadcastOnlineState();
                 return;
@@ -1629,6 +1635,18 @@
             s.phase = 'aim'; s.aim = null; s.projectile = null;
             updateHud();
             broadcastOnlineState();
+        }
+
+        function aliveChalks(owner) {
+            return s.pieces.reduce((count, piece) => count + (piece.owner === owner && piece.alive ? 1 : 0), 0);
+        }
+
+        function resultFlashText() {
+            if (s.winner === null) return 'Draw — level on chalk';
+            const winnerLeft = aliveChalks(s.winner);
+            const otherLeft = aliveChalks(1 - s.winner);
+            if (otherLeft === 0) return playerLabel(s.winner) + ' wins!';
+            return playerLabel(s.winner) + ' wins — ' + winnerLeft + ' chalks left to ' + otherLeft + '.';
         }
 
         function piecesSnapshot() {
@@ -1689,7 +1707,7 @@
             updateHud();
             draw();
             if (s.phase === 'over') {
-                showFlash(s.winner === null ? 'Draw — all out of chalk' : playerLabel(s.winner) + ' wins!', 6000);
+                showFlash(resultFlashText(), 6000);
                 flashEl.classList.add('is-show');
             } else {
                 flashEl.classList.remove('is-show');
