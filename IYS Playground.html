@@ -4,13 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#FFF7E2">
-    <meta name="description" content="IYS Playground — five quick browser games for the ten minutes between lessons: Paper Ball Threes, Teacher Turned Around, Doodle Telephone, Chalk Wars and Colour Trap.">
+    <meta name="description" content="IYS Playground — five quick browser games for the ten minutes between lessons. Doodle Telephone and Chalk Wars can also be played online with friends.">
     <title>IYS Playground</title>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
-    <link rel="stylesheet" href="playground.css?v=20261229a">
+    <link rel="stylesheet" href="playground.css?v=20261229b">
 </head>
 <body>
 <a class="pg-skip" href="#pg-main">Skip to the games</a>
@@ -36,7 +36,7 @@
                     <span class="pg-title-iys">IYS</span>
                     <span class="pg-title-big">Playground</span>
                 </h1>
-                <p class="pg-lede">Five little games for the ten minutes between lessons. Pick one and play — best scores stay on this device.</p>
+                <p class="pg-lede">Five little games for the ten minutes between lessons. Pick one and play, or start an online room for Doodle Telephone and Chalk Wars. Solo best scores stay on this device.</p>
             </div>
             <div class="pg-hero-deco" aria-hidden="true">
                 <span class="pg-sticker pg-sticker--sun">+3</span>
@@ -55,7 +55,7 @@
 
         <div class="pg-pick-row">
             <h2>Pick a game</h2>
-            <p>One screen. One minute. Go.</p>
+            <p>No downloads. No accounts. Go.</p>
         </div>
 
         <div class="pg-grid">
@@ -100,7 +100,7 @@
             </button>
 
             <button class="pg-card pg-card--telephone" type="button" data-open-game="telephone">
-                <span class="pg-card-top"><span class="pg-num">03</span><span class="pg-pill">2–4 players</span></span>
+                <span class="pg-card-top"><span class="pg-num">03</span><span class="pg-pill">2–8 players · online</span></span>
                 <span class="pg-card-art" aria-hidden="true">
                     <svg viewBox="0 0 240 170" fill="none">
                         <rect x="26" y="26" width="127" height="112" rx="14" fill="#FFFDF4" stroke="#171923" stroke-width="5" transform="rotate(-6 26 26)"/>
@@ -113,13 +113,13 @@
                 </span>
                 <span class="pg-card-body">
                     <span class="pg-card-title">Doodle Telephone</span>
-                    <span class="pg-card-desc">One device, passed around. Draw a prompt, guess a drawing, draw the guess — then see where the chain went.</span>
-                    <span class="pg-card-foot"><span>Pass &amp; play</span><span class="pg-best">No scores · just wrong</span></span>
+                    <span class="pg-card-desc">Pass one device around or start an online room. Draw a prompt, guess a drawing, draw the guess — then see where the chain went.</span>
+                    <span class="pg-card-foot"><span>Local + online</span><span class="pg-best">No scores · just wrong</span></span>
                 </span>
             </button>
 
             <button class="pg-card pg-card--chalk" type="button" data-open-game="chalk">
-                <span class="pg-card-top"><span class="pg-num">04</span><span class="pg-pill">2 players</span></span>
+                <span class="pg-card-top"><span class="pg-num">04</span><span class="pg-pill">2 players · online</span></span>
                 <span class="pg-card-art" aria-hidden="true">
                     <svg viewBox="0 0 240 170" fill="none">
                         <rect x="18" y="17" width="207" height="139" rx="15" fill="#1E5C47" stroke="#171923" stroke-width="5"/>
@@ -132,8 +132,8 @@
                 </span>
                 <span class="pg-card-body">
                     <span class="pg-card-title">Chalk Wars</span>
-                    <span class="pg-card-desc">A two-player chalkboard duel. Drag to aim, release to fire, and knock out every chalk on the other side.</span>
-                    <span class="pg-card-foot"><span>2 players · turn-based</span><span class="pg-best">First to 5 hits</span></span>
+                    <span class="pg-card-desc">A two-player chalkboard duel, side by side or across devices. Drag to aim, release to fire, and knock out every chalk on the other side.</span>
+                    <span class="pg-card-foot"><span>Local + online</span><span class="pg-best">First to 5 hits</span></span>
                 </span>
             </button>
 
@@ -198,7 +198,7 @@
     <section class="pg-game" data-game="telephone" hidden aria-labelledby="telephone-title">
         <header class="pg-game-head">
             <button class="pg-back" type="button" data-back>← All games</button>
-            <p class="pg-game-kicker">03 · Pass the device</p>
+            <p class="pg-game-kicker">03 · Together</p>
             <h2 id="telephone-title">Doodle Telephone</h2>
             <p class="pg-game-sub">Draw, guess, draw the guess. Nobody sees the whole chain until the end.</p>
         </header>
@@ -208,15 +208,28 @@
                 <button type="button" data-players="2" class="is-selected">2</button>
                 <button type="button" data-players="3">3</button>
                 <button type="button" data-players="4">4</button>
+                <button type="button" data-players="5">5</button>
+                <button type="button" data-players="6">6</button>
+                <button type="button" data-players="7">7</button>
+                <button type="button" data-players="8">8</button>
             </div>
             <p>Pass one device around the room. Player 1 draws a secret prompt; Player 2 guesses it; Player 3 draws that guess… and so on.</p>
             <button class="pg-btn" type="button" id="phone-start">Start a chain →</button>
+            <div class="pg-online-bar">
+                <span><strong>Not in the same room?</strong> Play on separate devices — 2–8 players.</span>
+                <button class="pg-btn pg-btn-small" type="button" id="phone-online-open">Play online</button>
+            </div>
         </div>
         <div class="pg-phone-panel pg-phone-pass" id="phone-pass" hidden>
             <p class="pg-phone-label">Pass the device to</p>
             <h3 id="phone-pass-name">Player 2</h3>
             <p id="phone-pass-note">Keep the screen hidden until it is your turn.</p>
             <button class="pg-btn" type="button" id="phone-ready">It's mine — show me →</button>
+        </div>
+        <div class="pg-phone-panel pg-phone-pass pg-phone-wait" id="phone-wait" hidden>
+            <p class="pg-phone-label" id="phone-wait-room">Online room</p>
+            <h3 id="phone-wait-title">Waiting for Player 1…</h3>
+            <p id="phone-wait-note">Keep this page open.</p>
         </div>
         <div class="pg-phone-panel" id="phone-draw" hidden>
             <p class="pg-phone-label" id="phone-draw-label">Player 1 · draw this</p>
@@ -229,6 +242,7 @@
                 <button type="button" class="pg-swatch" data-color="#7B61FF" style="--swatch:#7B61FF" aria-label="Purple"></button>
                 <button type="button" class="pg-swatch" data-color="#F0A000" style="--swatch:#F0A000" aria-label="Orange"></button>
                 <span class="pg-tool-gap"></span>
+                <button type="button" class="pg-tool" id="phone-eraser" aria-pressed="false">Eraser</button>
                 <button type="button" class="pg-tool" id="phone-undo">Undo</button>
                 <button type="button" class="pg-tool" id="phone-clear">Clear</button>
             </div>
@@ -255,6 +269,10 @@
             <p class="pg-game-kicker">04 · Two-player chalkboard duel</p>
             <h2 id="chalk-title">Chalk Wars</h2>
             <p class="pg-game-sub">Take turns. Drag to aim, release to fire. Knock out all five of the other player's chalks — you have five shots each.</p>
+            <div class="pg-online-bar">
+                <span><strong>Two devices?</strong> Start an online duel.</span>
+                <button class="pg-btn pg-btn-small" type="button" id="chalk-online-open">Play online</button>
+            </div>
         </header>
         <div class="pg-hud">
             <div class="pg-stat"><span>Player 1 · shots</span><strong id="chalk-shots-1">5</strong></div>
@@ -288,11 +306,58 @@
     </section>
 </main>
 
+<dialog class="pg-room-dialog" id="pg-room-dialog" aria-labelledby="pg-room-title">
+    <div class="pg-room-shell">
+        <button class="pg-room-close" type="button" id="pg-room-close" aria-label="Close online room">×</button>
+        <p class="pg-phone-label">Play online</p>
+        <h2 id="pg-room-title">Online room</h2>
+        <p class="pg-room-intro" id="pg-room-intro"></p>
+
+        <div class="pg-room-chooser" id="pg-room-chooser">
+            <div class="pg-room-choice">
+                <h3>Create a room</h3>
+                <p>Start one and send the invite link to everyone playing.</p>
+                <button class="pg-btn" type="button" id="pg-room-create">Create room</button>
+            </div>
+            <div class="pg-room-choice">
+                <h3>Join a room</h3>
+                <form id="pg-room-join-form">
+                    <label for="pg-room-code-input">Room code</label>
+                    <div class="pg-room-code-line">
+                        <input id="pg-room-code-input" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" aria-describedby="pg-room-message">
+                        <button class="pg-btn" type="submit">Join</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="pg-room-lobby" id="pg-room-lobby" hidden>
+            <p class="pg-phone-label">Room code</p>
+            <div class="pg-room-code-row">
+                <strong id="pg-room-code-view">-----</strong>
+                <button class="pg-tool" type="button" id="pg-room-copy">Copy invite link</button>
+            </div>
+            <div class="pg-room-status-row">
+                <p class="pg-room-status" id="pg-room-status" role="status"></p>
+                <span class="pg-room-you" id="pg-room-you"></span>
+            </div>
+            <ul class="pg-room-players" id="pg-room-players" aria-label="Players in this room"></ul>
+            <div class="pg-room-actions">
+                <button class="pg-btn" type="button" id="pg-room-start" hidden>Start</button>
+                <button class="pg-btn pg-btn-quiet" type="button" id="pg-room-leave">Leave room</button>
+            </div>
+        </div>
+        <p class="pg-room-message" id="pg-room-message" role="status"></p>
+    </div>
+</dialog>
+<div class="pg-notice" id="pg-notice" role="status" aria-live="polite" hidden></div>
+
 <footer class="pg-footer">
     <p>IYS Playground · for the ten minutes between lessons.</p>
     <p><a href="IYS Lab.html">IYS Lab</a> · <a href="IYS Website.html">IYS Website</a></p>
 </footer>
 
-<script src="playground.js?v=20261229c"></script>
+<script src="playground-rooms.js?v=20261229a"></script>
+<script src="playground.js?v=20261229d"></script>
 </body>
 </html>

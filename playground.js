@@ -944,6 +944,7 @@
         const ctx = canvas.getContext('2d');
         const undoBtn = $('#phone-undo');
         const clearBtn = $('#phone-clear');
+        const eraserBtn = $('#phone-eraser');
         const doneBtn = $('#phone-done');
         const guessLabel = $('#phone-guess-label');
         const guessImg = $('#phone-guess-img');
@@ -952,6 +953,9 @@
         const revealTitle = $('#phone-reveal-title');
         const chainEl = $('#phone-chain');
         const againBtn = $('#phone-again');
+        const waitRoom = $('#phone-wait-room');
+        const waitTitle = $('#phone-wait-title');
+        const waitNote = $('#phone-wait-note');
         const swatches = $$('.pg-swatch', root);
         const W = 900, H = 520;
         const prompts = [
@@ -1018,8 +1022,10 @@
 
         let s = { players: 3, phase: 'setup', turn: 0, prompt: '', keywords: [], steps: [], color: '#171923' };
         let drawing = false;
+        let eraser = false;
         let undoStack = [];
         let lastPoint = null;
+        let onlineCtx = null;
 
         function setPanel(id) {
             panels.forEach((panel) => { panel.hidden = panel.id !== id; });
@@ -1033,10 +1039,105 @@
         }
         function showSetup() {
             s.phase = 'setup'; s.turn = 0; s.prompt = ''; s.keywords = []; s.steps = [];
+            againBtn.hidden = false;
             setSelectedPlayerCount();
             setPanel('phone-setup');
         }
         function actionFor(turn) { return turn % 2 === 0 ? 'draw' : 'guess'; }
+
+        function showWaiting(title, note) {
+            waitRoom.textContent = onlineCtx ? 'Room ' + onlineCtx.info.code : 'Online room';
+            waitTitle.textContent = title;
+            waitNote.textContent = note;
+            s.phase = 'wait';
+            setPanel('phone-wait');
+        }
+
+        function showOnlineTurn() {
+            if (!onlineCtx) return;
+            if (s.turn >= s.players) { showReveal(); return; }
+            const action = actionFor(s.turn);
+            if (s.turn === onlineCtx.info.selfIndex) {
+                if (action === 'draw') showDraw(); else showGuess();
+            } else {
+                showWaiting(
+                    'Waiting for Player ' + (s.turn + 1) + '…',
+                    'They are ' + (action === 'draw' ? 'drawing' : 'guessing') + ' on their own device.'
+                );
+            }
+        }
+
+        function finishOnlineStep(step) {
+            s.steps.push(step);
+            s.turn += 1;
+            const done = s.turn >= s.players;
+            onlineCtx.room.hostSend('telephone-turn', {
+                step, turn: s.turn, index: s.steps.length - 1, done,
+            });
+            if (done) showReveal(); else showOnlineTurn();
+        }
+
+        function hostAcceptStep(type, data = {}) {
+            if (!onlineCtx?.info?.isHost || s.turn >= s.players || actionFor(s.turn) !== type) return false;
+            let step;
+            if (type === 'draw') {
+                const image = typeof data.image === 'string' ? data.image : '';
+                if (!image.startsWith('data:image/')) return false;
+                step = {
+                    type: 'draw', player: s.turn + 1,
+                    source: s.turn === 0 ? s.prompt : s.steps[s.turn - 1].text,
+                    image,
+                };
+            } else {
+                const text = String(data.text || '').trim().slice(0, 70);
+                if (!text) return false;
+                step = { type: 'guess', player: s.turn + 1, text };
+            }
+            finishOnlineStep(step);
+            return true;
+        }
+
+        function startHostRound(ctx) {
+            if (!ctx?.info?.isHost) return;
+            onlineCtx = ctx;
+            const chosen = pick(prompts);
+            s.players = ctx.info.players.length;
+            s.turn = 0; s.steps = []; s.prompt = chosen.text; s.keywords = chosen.keywords;
+            ctx.room.hostSend('telephone-start', { prompt: s.prompt, keywords: s.keywords });
+            showOnlineTurn();
+        }
+
+        function handleRoomEvent(kind, payload, ctx) {
+            if (!ctx || !payload) return;
+            if (kind === 'telephone-start') {
+                if (ctx.info.isHost || payload.from !== ctx.info.hostId) return;
+                onlineCtx = ctx;
+                s.players = ctx.info.players.length;
+                s.turn = 0; s.steps = [];
+                s.prompt = String(payload.prompt || '');
+                s.keywords = Array.isArray(payload.keywords) ? payload.keywords : [];
+                showOnlineTurn();
+                return;
+            }
+            if (!onlineCtx) return;
+            if (kind === 'telephone-action') {
+                if (!onlineCtx.info.isHost || s.turn >= s.players) return;
+                if (Number(payload.turn) !== s.turn) return;
+                if (payload.from !== onlineCtx.info.players[s.turn]) return;
+                if (payload.type !== actionFor(s.turn)) return;
+                hostAcceptStep(payload.type, payload);
+                return;
+            }
+            if (kind === 'telephone-turn') {
+                if (onlineCtx.info.isHost || payload.from !== onlineCtx.info.hostId) return;
+                const index = Number(payload.index);
+                if (!Number.isInteger(index) || index !== s.steps.length || s.steps.length >= s.players) return;
+                if (!payload.step || !['draw', 'guess'].includes(payload.step.type)) return;
+                s.steps.push(payload.step);
+                s.turn = index + 1;
+                if (payload.done || s.turn >= s.players) showReveal(); else showOnlineTurn();
+            }
+        }
 
         function showPass() {
             s.phase = 'pass';
@@ -1054,6 +1155,8 @@
             drawPrompt.textContent = source;
             undoStack = [];
             s.color = '#171923';
+            eraser = false;
+            eraserBtn.setAttribute('aria-pressed', 'false');
             swatches.forEach((b) => b.classList.toggle('is-selected', b.dataset.color === s.color));
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, W, H);
@@ -1125,6 +1228,7 @@
             } else {
                 revealTitle.textContent = 'Here is what happened.';
             }
+            againBtn.hidden = Boolean(onlineCtx) && !onlineCtx.info.isHost;
             setPanel('phone-reveal');
         }
 
@@ -1140,7 +1244,8 @@
             undoStack.push(ctx.getImageData(0, 0, W, H));
             if (undoStack.length > 40) undoStack.shift();
             ctx.strokeStyle = s.color;
-            ctx.lineWidth = 7;
+            ctx.lineWidth = eraser ? 28 : 7;
+            ctx.strokeStyle = eraser ? '#ffffff' : s.color;
             ctx.beginPath();
             ctx.moveTo(lastPoint.x, lastPoint.y);
             ctx.lineTo(lastPoint.x + .01, lastPoint.y + .01);
@@ -1162,8 +1267,15 @@
         swatches.forEach((button) => {
             button.addEventListener('click', () => {
                 s.color = button.dataset.color;
+                eraser = false;
+                eraserBtn.setAttribute('aria-pressed', 'false');
                 swatches.forEach((b) => b.classList.toggle('is-selected', b === button));
             });
+        });
+        eraserBtn.addEventListener('click', () => {
+            eraser = !eraser;
+            eraserBtn.setAttribute('aria-pressed', String(eraser));
+            swatches.forEach((b) => b.classList.toggle('is-selected', !eraser && b.dataset.color === s.color));
         });
         undoBtn.addEventListener('click', () => {
             if (s.phase !== 'draw' || !undoStack.length) return;
@@ -1193,8 +1305,18 @@
         doneBtn.addEventListener('click', () => {
             if (s.phase !== 'draw') return;
             const source = s.turn === 0 ? s.prompt : s.steps[s.turn - 1].text;
-            s.steps.push({ type: 'draw', player: s.turn + 1, source, image: canvas.toDataURL('image/jpeg', .88) });
+            const image = canvas.toDataURL('image/jpeg', onlineCtx ? .72 : .88);
             drawing = false;
+            if (onlineCtx) {
+                if (s.turn !== onlineCtx.info.selfIndex) return;
+                if (onlineCtx.info.isHost) hostAcceptStep('draw', { image });
+                else {
+                    onlineCtx.room.send('telephone-action', { turn: s.turn, type: 'draw', image });
+                    showWaiting('Sending your drawing…', 'Waiting for the chain to move on.');
+                }
+                return;
+            }
+            s.steps.push({ type: 'draw', player: s.turn + 1, source, image });
             afterTurn();
         });
         guessForm.addEventListener('submit', (e) => {
@@ -1202,15 +1324,31 @@
             if (s.phase !== 'guess') return;
             const value = guessInput.value.trim();
             if (!value) { guessInput.focus(); return; }
+            if (onlineCtx) {
+                if (s.turn !== onlineCtx.info.selfIndex) return;
+                if (onlineCtx.info.isHost) hostAcceptStep('guess', { text: value });
+                else {
+                    onlineCtx.room.send('telephone-action', { turn: s.turn, type: 'guess', text: value });
+                    showWaiting('Sending your guess…', 'Waiting for the chain to move on.');
+                }
+                return;
+            }
             s.steps.push({ type: 'guess', player: s.turn + 1, text: value });
             afterTurn();
         });
-        againBtn.addEventListener('click', showSetup);
+        againBtn.addEventListener('click', () => {
+            if (onlineCtx) {
+                if (onlineCtx.info.isHost) startHostRound(onlineCtx);
+                return;
+            }
+            showSetup();
+        });
 
         return {
             start() {
                 drawing = false;
                 undoStack = [];
+                onlineCtx = null;
                 if (!s || !s.players) s = { players: 3, phase: 'setup', turn: 0, prompt: '', keywords: [], steps: [], color: '#171923' };
                 // Preserve the chosen player count for another chain; reset the rest.
                 s.turn = 0; s.steps = []; s.prompt = '';
@@ -1218,6 +1356,15 @@
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
             },
             stop() { drawing = false; lastPoint = null; },
+            online: {
+                startHostRound,
+                handleRoomEvent,
+                clear() { onlineCtx = null; againBtn.hidden = false; },
+                abort() {
+                    onlineCtx = null;
+                    showSetup();
+                },
+            },
             debug: { state: () => s, showDraw, showGuess, showReveal, matches: (text) => promptMatched(text, s.keywords) },
         };
     }
@@ -1239,6 +1386,7 @@
         const colors = ['#FFF7E2', '#FFB9D8'];
         let s = null;
         let raf = 0, last = 0, active = false, flashTimer = 0;
+        let onlineCtx = null;
 
         function makePieces() {
             const out = [];
@@ -1263,8 +1411,11 @@
             shots1El.textContent = String(s.shots[0]);
             shots2El.textContent = String(s.shots[1]);
             if (s.phase === 'over') turnEl.textContent = s.winner === null ? 'Draw' : 'Player ' + (s.winner + 1) + ' wins';
-            else turnEl.textContent = s.phase === 'flying' ? 'Chalk in the air…' : 'Player ' + (s.turn + 1) + "'s turn";
-            turnEl.style.background = s.phase === 'over' || s.turn === 0 ? '#FFB35C' : '#72DCF2';
+            else if (s.phase === 'flying') turnEl.textContent = 'Chalk in the air…';
+            else if (onlineCtx) turnEl.textContent = s.turn === onlineCtx.info.selfIndex ? 'Your turn' : 'Player ' + (s.turn + 1) + "'s turn";
+            else turnEl.textContent = 'Player ' + (s.turn + 1) + "'s turn";
+            const myTurn = onlineCtx ? s.turn === onlineCtx.info.selfIndex : s.turn === 0;
+            turnEl.style.background = s.phase === 'over' || myTurn ? '#FFB35C' : '#72DCF2';
             turnEl.style.color = '#17202a';
         }
 
@@ -1313,12 +1464,14 @@
                 s.phase = 'over'; s.winner = s.turn; s.turn = s.winner;
                 updateHud(); showFlash('Player ' + (s.winner + 1) + ' wins!', 6000);
                 flashEl.classList.add('is-show');
+                broadcastOnlineState();
                 return;
             }
             if (s.shots[0] === 0 && s.shots[1] === 0) {
                 s.phase = 'over'; s.winner = null;
                 updateHud(); showFlash('Draw — all out of chalk', 6000);
                 flashEl.classList.add('is-show');
+                broadcastOnlineState();
                 return;
             }
             let next = 1 - s.turn;
@@ -1326,6 +1479,77 @@
             s.turn = next;
             s.phase = 'aim'; s.aim = null; s.projectile = null;
             updateHud();
+            broadcastOnlineState();
+        }
+
+        function broadcastOnlineState() {
+            if (!onlineCtx?.info?.isHost || !s) return;
+            onlineCtx.room.hostSend('chalk-state', {
+                pieces: s.pieces.map((piece) => ({
+                    owner: piece.owner, x: piece.x, y: piece.y,
+                    angle: piece.angle, alive: piece.alive, r: piece.r,
+                })),
+                shots: s.shots.slice(),
+                turn: s.turn,
+                phase: s.phase,
+                winner: s.winner,
+            });
+        }
+
+        function canAim() {
+            if (!s || s.phase !== 'aim') return false;
+            if (!onlineCtx) return true;
+            return s.turn === onlineCtx.info.selfIndex;
+        }
+
+        function applyOnlineState(payload, ctx) {
+            if (!ctx || !payload || !Array.isArray(payload.pieces) || !Array.isArray(payload.shots)) return;
+            onlineCtx = ctx;
+            restartBtn.hidden = true;
+            s.pieces = payload.pieces.map((piece) => ({
+                owner: Number(piece.owner), x: Number(piece.x), y: Number(piece.y),
+                angle: Number(piece.angle), alive: Boolean(piece.alive), r: Number(piece.r) || 23,
+            }));
+            s.shots = payload.shots.map((value) => Number(value) || 0);
+            s.turn = Number(payload.turn) || 0;
+            s.phase = payload.phase === 'over' ? 'over' : 'aim';
+            s.winner = s.phase === 'over' && payload.winner !== null ? Number(payload.winner) : null;
+            s.projectile = null;
+            s.aim = null;
+            s.bits = [];
+            updateHud();
+            draw();
+            if (s.phase === 'over') {
+                showFlash(s.winner === null ? 'Draw — all out of chalk' : 'Player ' + (s.winner + 1) + ' wins!', 6000);
+                flashEl.classList.add('is-show');
+            } else {
+                flashEl.classList.remove('is-show');
+            }
+        }
+
+        function startHostDuel(ctx) {
+            if (!ctx?.info?.isHost) return;
+            onlineCtx = ctx;
+            restartBtn.hidden = false;
+            active = true;
+            s = null;
+            newMatch();
+            broadcastOnlineState();
+        }
+
+        function handleRoomEvent(kind, payload, ctx) {
+            if (!ctx || !payload) return;
+            if (kind === 'chalk-state') {
+                if (ctx.info.isHost || payload.from !== ctx.info.hostId) return;
+                applyOnlineState(payload, ctx);
+                return;
+            }
+            if (kind !== 'chalk-fire' || !onlineCtx?.info?.isHost) return;
+            if (!s || s.phase !== 'aim' || s.turn !== 1) return;
+            if (payload.from !== onlineCtx.info.players[1] || Number(payload.turn) !== s.turn) return;
+            const point = payload.point;
+            if (!point || !Number.isFinite(Number(point.x)) || !Number.isFinite(Number(point.y))) return;
+            if (!fire({ x: Number(point.x), y: Number(point.y) })) s.aim = null;
         }
 
         function step(dt) {
@@ -1483,27 +1707,41 @@
         }
 
         canvas.addEventListener('pointerdown', (e) => {
-            if (!active || !s || s.phase !== 'aim') return;
+            if (!active || !canAim()) return;
             e.preventDefault();
             s.aim = canvasPoint(canvas, e, W, H);
         });
         window.addEventListener('pointermove', (e) => {
-            if (!active || !s || s.phase !== 'aim' || !s.aim) return;
+            if (!active || !canAim() || !s.aim) return;
             s.aim = canvasPoint(canvas, e, W, H);
         });
         window.addEventListener('pointerup', (e) => {
-            if (!active || !s || s.phase !== 'aim' || !s.aim) return;
+            if (!active || !canAim() || !s.aim) return;
             e.preventDefault();
             const point = canvasPoint(canvas, e, W, H);
+            if (onlineCtx && !onlineCtx.info.isHost) {
+                if (!aimVector(point)) { s.aim = null; return; }
+                onlineCtx.room.send('chalk-fire', { turn: s.turn, point });
+                s.phase = 'flying';
+                s.aim = null;
+                updateHud();
+                return;
+            }
             if (!fire(point)) s.aim = null;
         });
         window.addEventListener('pointercancel', () => { if (s && s.phase === 'aim') s.aim = null; });
-        restartBtn.addEventListener('click', newMatch);
+        restartBtn.addEventListener('click', () => {
+            if (onlineCtx && !onlineCtx.info.isHost) return;
+            newMatch();
+            broadcastOnlineState();
+        });
 
         function start() {
             stop();
             active = true;
             s = null;
+            onlineCtx = null;
+            restartBtn.hidden = false;
             newMatch();
             raf = requestAnimationFrame(loop);
         }
@@ -1513,7 +1751,20 @@
             clearTimeout(flashTimer);
             flashEl.classList.remove('is-show');
         }
-        return { start, stop, debug: { state: () => s, fire, newMatch } };
+        return {
+            start, stop,
+            online: {
+                startHostDuel,
+                handleRoomEvent,
+                clear() { onlineCtx = null; restartBtn.hidden = false; },
+                abort() {
+                    onlineCtx = null;
+                    restartBtn.hidden = false;
+                    if (active) newMatch();
+                },
+            },
+            debug: { state: () => s, fire, newMatch },
+        };
     }
 
     // ---------------------------------------------------------------------
@@ -1532,6 +1783,377 @@
     };
     let activeId = null;
 
+    const onlineConfigs = {
+        telephone: {
+            title: 'Doodle Telephone',
+            intro: 'Play from separate devices. Create a room, share the link, and the host can start with 2–8 players.',
+            minPlayers: 2, maxPlayers: 8, startLabel: 'Start a chain →',
+        },
+        chalk: {
+            title: 'Chalk Wars',
+            intro: 'Play this duel on two devices. One person creates a room; the other joins with the code.',
+            minPlayers: 2, maxPlayers: 2, startLabel: 'Start the duel →',
+        },
+    };
+    const onlineDialog = $('#pg-room-dialog');
+    const onlineTitle = $('#pg-room-title');
+    const onlineIntro = $('#pg-room-intro');
+    const roomChooser = $('#pg-room-chooser');
+    const roomLobby = $('#pg-room-lobby');
+    const roomCodeInput = $('#pg-room-code-input');
+    const roomCodeView = $('#pg-room-code-view');
+    const roomStatus = $('#pg-room-status');
+    const roomYou = $('#pg-room-you');
+    const roomPlayers = $('#pg-room-players');
+    const roomMessage = $('#pg-room-message');
+    const roomCreate = $('#pg-room-create');
+    const roomJoinForm = $('#pg-room-join-form');
+    const roomJoin = roomJoinForm.querySelector('button[type="submit"]');
+    const roomStart = $('#pg-room-start');
+    const roomCopy = $('#pg-room-copy');
+    const roomLeave = $('#pg-room-leave');
+    const roomClose = $('#pg-room-close');
+    const onlineOpenButtons = $$('[id$="-online-open"]');
+    const noticeEl = $('#pg-notice');
+    let onlineSession = null;
+    let dialogGameId = null;
+    let roomRequestId = 0;
+    let noticeTimer = 0;
+
+    function showNotice(text) {
+        if (!noticeEl || !text) return;
+        noticeEl.textContent = text;
+        noticeEl.hidden = false;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => { noticeEl.hidden = true; }, 4200);
+    }
+
+    function setRoomMessage(text, error = false) {
+        roomMessage.textContent = text || '';
+        roomMessage.classList.toggle('is-error', Boolean(error));
+    }
+
+    function setDialogBusy(busy) {
+        onlineDialog.dataset.busy = busy ? '1' : '0';
+        roomCreate.disabled = busy;
+        roomJoin.disabled = busy;
+        roomCodeInput.disabled = busy;
+    }
+
+    function setOnlineButtons(disabled) {
+        onlineOpenButtons.forEach((button) => { button.disabled = disabled; });
+    }
+
+    function clearInviteQuery() {
+        try {
+            const url = new URL(location.href);
+            if (!url.searchParams.has('room')) return;
+            url.searchParams.delete('room');
+            history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch { /* file:// or history unavailable */ }
+    }
+
+    function makeOnlineContext(room) {
+        return {
+            gameId: room.gameId,
+            room,
+            info: {
+                code: room.code, gameId: room.gameId, selfId: room.selfId, isHost: room.isHost,
+                hostId: room.hostId, players: room.players.slice(), selfIndex: room.selfIndex,
+                locked: room.locked, full: room.full, maxPlayers: room.maxPlayers,
+            },
+        };
+    }
+
+    function canStartOnline(info, config) {
+        if (!info || !info.isHost || info.locked) return false;
+        if (config.maxPlayers === 2) return info.players.length === 2;
+        return info.players.length >= config.minPlayers && info.players.length <= config.maxPlayers;
+    }
+
+    function renderRoomChooser(gameId, code = '') {
+        const config = onlineConfigs[gameId];
+        if (!config) return;
+        dialogGameId = gameId;
+        onlineTitle.textContent = config.title;
+        onlineIntro.textContent = config.intro;
+        roomChooser.hidden = false;
+        roomLobby.hidden = true;
+        roomCodeInput.value = window.IYSPlaygroundRooms.normalizeCode(code);
+        setRoomMessage(roomCodeInput.value ? 'Join room ' + roomCodeInput.value + ' to enter.' : '');
+        setDialogBusy(false);
+    }
+
+    function renderRoomLobby(info) {
+        const gameId = onlineSession?.gameId || dialogGameId;
+        const config = onlineConfigs[gameId];
+        if (!config) return;
+        roomChooser.hidden = true;
+        roomLobby.hidden = false;
+        roomCodeView.textContent = info.code;
+        roomYou.textContent = info.selfIndex >= 0
+            ? 'You are Player ' + (info.selfIndex + 1) + (info.isHost ? ' · host' : '')
+            : '';
+        roomPlayers.replaceChildren();
+        info.players.forEach((id, index) => {
+            const item = document.createElement('li');
+            if (id === info.selfId) item.classList.add('is-you');
+            const number = document.createElement('span');
+            number.textContent = String(index + 1);
+            const name = document.createElement('b');
+            name.textContent = 'Player ' + (index + 1);
+            item.append(number, name);
+            if (id === info.hostId) {
+                const hostTag = document.createElement('small');
+                hostTag.textContent = 'host';
+                item.append(hostTag);
+            }
+            if (id === info.selfId) {
+                const youTag = document.createElement('small');
+                youTag.textContent = 'you';
+                item.append(youTag);
+            }
+            roomPlayers.append(item);
+        });
+
+        const count = info.players.length;
+        if (info.locked) {
+            roomStatus.textContent = 'Game in progress.';
+        } else if (info.isHost) {
+            if (gameId === 'chalk') {
+                roomStatus.textContent = count === 2 ? 'Both players are here.' : 'Waiting for the second player…';
+            } else {
+                roomStatus.textContent = count >= config.minPlayers
+                    ? 'Everyone is here — start when you are ready.'
+                    : 'Waiting for at least one more player…';
+            }
+        } else {
+            roomStatus.textContent = 'Waiting for the host to start…';
+        }
+        roomStart.hidden = !info.isHost;
+        roomStart.disabled = !canStartOnline(info, config);
+        roomStart.textContent = config.startLabel;
+    }
+
+    function onlineRoomHandlers() {
+        return {
+            onLobby(info) {
+                const session = onlineSession;
+                if (!session || session.room.code !== info.code) return;
+                session.ctx.info = info;
+                if (!session.started) renderRoomLobby(info);
+            },
+            onEvent(kind, payload) { handleOnlineRoomEvent(kind, payload); },
+            onHostLeft() { handleHostLeft(); },
+            onPlayerLeave() {
+                const session = onlineSession;
+                if (!session || !session.ctx.info.isHost) return;
+                endOnlineSession('A player left, so the room closed.', { hostAbort: true });
+            },
+            onError(message) {
+                if (onlineSession) showNotice(message);
+            },
+        };
+    }
+
+    function openOnlineDialog(gameId, code = '') {
+        if (!onlineConfigs[gameId] || !games[gameId]?.online) return;
+        if (onlineSession) {
+            if (!onlineDialog.open) onlineDialog.showModal();
+            renderRoomLobby(onlineSession.ctx.info);
+            return;
+        }
+        renderRoomChooser(gameId, code);
+        if (!onlineDialog.open) onlineDialog.showModal();
+        if (roomCodeInput.value) roomCodeInput.focus();
+        else roomCreate.focus();
+    }
+
+    function closeOnlineDialog() {
+        if (onlineSession) {
+            endOnlineSession('', {});
+            return;
+        }
+        roomRequestId += 1;
+        setDialogBusy(false);
+        if (onlineDialog.open) onlineDialog.close();
+        clearInviteQuery();
+    }
+
+    function endOnlineSession(message = '', options = {}) {
+        const session = onlineSession;
+        if (!session) {
+            if (onlineDialog.open) onlineDialog.close();
+            return;
+        }
+        onlineSession = null;
+        roomRequestId += 1;
+        setDialogBusy(false);
+        if (onlineDialog.open) onlineDialog.close();
+        setOnlineButtons(false);
+        clearInviteQuery();
+        games[session.gameId]?.online?.abort?.();
+        (async () => {
+            if (options.hostAbort && session.ctx.info.isHost) {
+                try { await session.room.hostSend('room-abort', { message: message || 'The online room closed.' }); } catch { /* room is closing */ }
+            }
+            try { await session.room.leave(); } catch { /* already gone */ }
+            if (message) showNotice(message);
+        })();
+    }
+
+    async function createOnlineRoom() {
+        if (onlineSession || onlineDialog.dataset.busy === '1') return;
+        const gameId = dialogGameId;
+        const config = onlineConfigs[gameId];
+        if (!config) return;
+        const request = ++roomRequestId;
+        setDialogBusy(true);
+        setRoomMessage('Creating a room…');
+        try {
+            const room = await window.IYSPlaygroundRooms.createRoom({
+                gameId, maxPlayers: config.maxPlayers, handlers: onlineRoomHandlers(),
+            });
+            if (request !== roomRequestId || !onlineDialog.open) {
+                room.leave();
+                return;
+            }
+            onlineSession = { gameId, room, ctx: makeOnlineContext(room), started: false };
+            setDialogBusy(false);
+            setOnlineButtons(true);
+            setRoomMessage('');
+            renderRoomLobby(onlineSession.ctx.info);
+        } catch (error) {
+            if (request !== roomRequestId) return;
+            setDialogBusy(false);
+            setRoomMessage(error?.message || 'Could not create a room.', true);
+        }
+    }
+
+    async function joinOnlineRoom(rawCode) {
+        if (onlineSession || onlineDialog.dataset.busy === '1') return;
+        const code = window.IYSPlaygroundRooms.normalizeCode(rawCode);
+        if (code.length !== window.IYSPlaygroundRooms.codeLength) {
+            setRoomMessage('Enter a 5-character room code.', true);
+            roomCodeInput.focus();
+            return;
+        }
+        const gameId = dialogGameId;
+        const config = onlineConfigs[gameId];
+        if (!config) return;
+        const request = ++roomRequestId;
+        setDialogBusy(true);
+        setRoomMessage('Joining room…');
+        try {
+            const room = await window.IYSPlaygroundRooms.joinRoom({
+                gameId, code, handlers: onlineRoomHandlers(),
+            });
+            if (request !== roomRequestId || !onlineDialog.open) {
+                room.leave();
+                return;
+            }
+            onlineSession = { gameId, room, ctx: makeOnlineContext(room), started: false };
+            setDialogBusy(false);
+            setOnlineButtons(true);
+            setRoomMessage('');
+            clearInviteQuery();
+            renderRoomLobby(onlineSession.ctx.info);
+        } catch (error) {
+            if (request !== roomRequestId) return;
+            setDialogBusy(false);
+            setRoomMessage(error?.message || 'Could not join that room.', true);
+        }
+    }
+
+    async function startOnlineFromLobby() {
+        const session = onlineSession;
+        if (!session || !session.ctx.info.isHost || session.started) return;
+        const config = onlineConfigs[session.gameId];
+        if (!config || !canStartOnline(session.ctx.info, config)) return;
+        session.started = true;
+        roomStart.disabled = true;
+        await session.room.lock(true);
+        if (onlineSession !== session) return;
+        if (onlineDialog.open) onlineDialog.close();
+        setOnlineButtons(true);
+        try {
+            if (session.gameId === 'telephone') games.telephone.online.startHostRound(session.ctx);
+            else games.chalk.online.startHostDuel(session.ctx);
+        } catch (error) {
+            endOnlineSession('Could not start the online game.', {});
+        }
+    }
+
+    function handleOnlineRoomEvent(kind, payload) {
+        const session = onlineSession;
+        if (!session || !payload) return;
+        if (kind === 'room-abort') {
+            if (payload.from !== session.ctx.info.hostId) return;
+            endOnlineSession(payload.message || 'The online room closed.', {});
+            return;
+        }
+        if (!session.started && (kind === 'telephone-start' || kind === 'chalk-state')) {
+            session.started = true;
+            if (onlineDialog.open) onlineDialog.close();
+            setOnlineButtons(true);
+        }
+        const controller = games[session.gameId]?.online;
+        controller?.handleRoomEvent?.(kind, payload, session.ctx);
+    }
+
+    function handleHostLeft() {
+        if (!onlineSession) return;
+        endOnlineSession('The host closed the room.', {});
+    }
+
+    async function copyInviteLink() {
+        const session = onlineSession;
+        if (!session) return;
+        const url = new URL(location.href);
+        url.search = '';
+        url.searchParams.set('room', session.room.code);
+        url.hash = session.gameId;
+        const link = url.href;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(link);
+            } else {
+                const field = document.createElement('textarea');
+                field.value = link;
+                field.style.position = 'fixed';
+                field.style.opacity = '0';
+                document.body.append(field);
+                field.select();
+                if (!document.execCommand('copy')) throw new Error('copy failed');
+                field.remove();
+            }
+            setRoomMessage('Invite link copied.');
+        } catch {
+            setRoomMessage('Could not copy it. Share room code ' + session.room.code + '.', true);
+        }
+    }
+
+    onlineOpenButtons.forEach((button) => {
+        const id = button.id === 'phone-online-open' ? 'telephone' : 'chalk';
+        button.addEventListener('click', () => openOnlineDialog(id));
+    });
+    roomCreate.addEventListener('click', createOnlineRoom);
+    roomJoinForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        joinOnlineRoom(roomCodeInput.value);
+    });
+    roomCodeInput.addEventListener('input', () => {
+        roomCodeInput.value = window.IYSPlaygroundRooms.normalizeCode(roomCodeInput.value);
+    });
+    roomStart.addEventListener('click', startOnlineFromLobby);
+    roomCopy.addEventListener('click', copyInviteLink);
+    roomLeave.addEventListener('click', closeOnlineDialog);
+    roomClose.addEventListener('click', closeOnlineDialog);
+    onlineDialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        closeOnlineDialog();
+    });
+
     function refreshBestLabels() {
         $$('[data-best]').forEach((el) => {
             const id = el.dataset.best;
@@ -1543,6 +2165,7 @@
 
     function openGame(id) {
         if (!games[id]) return;
+        if (onlineSession && activeId && activeId !== id) endOnlineSession('', {});
         if (activeId && activeId !== id) games[activeId].stop();
         activeId = id;
         $('#pg-lobby').hidden = true;
@@ -1556,6 +2179,7 @@
     }
 
     function closeGame() {
+        if (onlineSession) endOnlineSession('', {});
         if (activeId) games[activeId].stop();
         activeId = null;
         $$('.pg-game').forEach((section) => { section.hidden = true; });
@@ -1572,13 +2196,15 @@
     });
     $$('[data-back]').forEach((button) => button.addEventListener('click', closeGame));
     window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && activeId && !e.target.closest('input, textarea')) closeGame();
+        if (e.key === 'Escape' && activeId && !onlineDialog.open && !e.target.closest('input, textarea')) closeGame();
     });
 
     refreshBestLabels();
-    const initialGame = location.hash.replace('#', '');
+    const inviteCode = window.IYSPlaygroundRooms.normalizeCode(new URLSearchParams(location.search).get('room') || '');
+    const initialGame = location.hash.replace('#', '') || (inviteCode ? 'telephone' : '');
     if (games[initialGame]) openGame(initialGame);
+    if (inviteCode && onlineConfigs[initialGame]) openOnlineDialog(initialGame, inviteCode);
 
     // A tiny hook for the local browser tests in the IYS repo.
-    window.IYSPlayground = { openGame, closeGame, games };
+    window.IYSPlayground = { openGame, closeGame, games, online: { open: openOnlineDialog, state: () => onlineSession } };
 })();
