@@ -158,9 +158,10 @@
 
     function membershipBadge(profile) {
         const clean = normalizeGameProfile(profile);
+        if (!clean.tier) return null;
         const badge = document.createElement('span');
-        badge.className = 'pg-member-badge' + (clean.tier ? ` tier-${clean.tier}` : ' is-member');
-        badge.textContent = clean.tier ? MEMBER_LABELS[clean.tier] : 'Member';
+        badge.className = `pg-member-badge tier-${clean.tier}`;
+        badge.textContent = MEMBER_LABELS[clean.tier];
         return badge;
     }
 
@@ -1594,6 +1595,7 @@
             s.phase = 'flying';
             s.aim = null;
             updateHud();
+            if (onlineCtx?.info?.isHost) broadcastOnlineShot();
             return true;
         }
 
@@ -1629,17 +1631,37 @@
             broadcastOnlineState();
         }
 
+        function piecesSnapshot() {
+            return s.pieces.map((piece) => ({
+                owner: piece.owner, x: piece.x, y: piece.y,
+                angle: piece.angle, alive: piece.alive, r: piece.r,
+            }));
+        }
+
         function broadcastOnlineState() {
             if (!onlineCtx?.info?.isHost || !s) return;
             onlineCtx.room.hostSend('chalk-state', {
-                pieces: s.pieces.map((piece) => ({
-                    owner: piece.owner, x: piece.x, y: piece.y,
-                    angle: piece.angle, alive: piece.alive, r: piece.r,
-                })),
+                pieces: piecesSnapshot(),
                 shots: s.shots.slice(),
                 turn: s.turn,
                 phase: s.phase,
                 winner: s.winner,
+            });
+        }
+
+        function broadcastOnlineShot() {
+            if (!onlineCtx?.info?.isHost || !s?.projectile) return;
+            const p = s.projectile;
+            onlineCtx.room.hostSend('chalk-shot', {
+                pieces: piecesSnapshot(),
+                shots: s.shots.slice(),
+                turn: s.turn,
+                phase: 'flying',
+                winner: null,
+                projectile: {
+                    x: p.x, y: p.y, vx: p.vx, vy: p.vy,
+                    age: p.age, bounces: p.bounces, r: p.r, owner: p.owner,
+                },
             });
         }
 
@@ -1674,6 +1696,36 @@
             }
         }
 
+        function startOnlineShot(payload, ctx) {
+            if (!ctx || !payload || ctx.info.isHost || payload.from !== ctx.info.hostId) return;
+            if (!s || s.phase === 'over' || !payload.projectile) return;
+            const raw = payload.projectile;
+            const projectile = {
+                x: Number(raw.x), y: Number(raw.y), vx: Number(raw.vx), vy: Number(raw.vy),
+                age: Number(raw.age) || 0, bounces: Number(raw.bounces) || 0,
+                r: Number(raw.r) || 10, owner: Number(raw.owner),
+            };
+            const turn = Number(payload.turn);
+            if (![projectile.x, projectile.y, projectile.vx, projectile.vy].every(Number.isFinite)) return;
+            if (![0, 1].includes(projectile.owner) || projectile.owner !== turn) return;
+            if (Array.isArray(payload.pieces)) {
+                s.pieces = payload.pieces.map((piece) => ({
+                    owner: Number(piece.owner), x: Number(piece.x), y: Number(piece.y),
+                    angle: Number(piece.angle), alive: Boolean(piece.alive), r: Number(piece.r) || 23,
+                }));
+            }
+            if (Array.isArray(payload.shots)) s.shots = payload.shots.map((value) => Number(value) || 0);
+            onlineCtx = ctx;
+            restartBtn.hidden = true;
+            s.turn = turn;
+            s.phase = 'flying';
+            s.aim = null;
+            s.winner = null;
+            s.bits = [];
+            s.projectile = projectile;
+            updateHud();
+        }
+
         function startHostDuel(ctx) {
             if (!ctx?.info?.isHost) return;
             onlineCtx = ctx;
@@ -1686,6 +1738,10 @@
 
         function handleRoomEvent(kind, payload, ctx) {
             if (!ctx || !payload) return;
+            if (kind === 'chalk-shot') {
+                startOnlineShot(payload, ctx);
+                return;
+            }
             if (kind === 'chalk-state') {
                 if (ctx.info.isHost || payload.from !== ctx.info.hostId) return;
                 applyOnlineState(payload, ctx);
@@ -1702,6 +1758,7 @@
         function step(dt) {
             const p = s.projectile;
             if (!p) return;
+            const visualOnly = Boolean(onlineCtx && !onlineCtx.info.isHost);
             const steps = Math.max(1, Math.ceil(dt / .005));
             const d = dt / steps;
             for (let n = 0; n < steps; n += 1) {
@@ -1715,24 +1772,39 @@
                     p.vy = -Math.abs(p.vy) * .42;
                     p.vx *= .82;
                     p.bounces += 1;
-                    if (p.bounces >= 3) { finishShot(); return; }
+                    if (p.bounces >= 3) {
+                        if (visualOnly) {
+                            s.projectile = null;
+                            updateHud();
+                        } else {
+                            finishShot();
+                        }
+                        return;
+                    }
                 }
                 if (p.x - p.r < 0) { p.x = p.r; p.vx = Math.abs(p.vx) * .45; }
                 if (p.x + p.r > W) { p.x = W - p.r; p.vx = -Math.abs(p.vx) * .45; }
                 if (p.y - p.r < 0) { p.y = p.r; p.vy = Math.abs(p.vy) * .45; }
 
-                for (const piece of s.pieces) {
-                    if (!piece.alive || piece.owner === p.owner) continue;
-                    const dx = piece.x - p.x, dy = piece.y - p.y;
-                    if (dx * dx + dy * dy < (piece.r + p.r) * (piece.r + p.r)) {
-                        piece.alive = false;
-                        addBits(piece.x, piece.y, colors[piece.owner]);
-                        finishShot();
-                        return;
+                if (!visualOnly) {
+                    for (const piece of s.pieces) {
+                        if (!piece.alive || piece.owner === p.owner) continue;
+                        const dx = piece.x - p.x, dy = piece.y - p.y;
+                        if (dx * dx + dy * dy < (piece.r + p.r) * (piece.r + p.r)) {
+                            piece.alive = false;
+                            addBits(piece.x, piece.y, colors[piece.owner]);
+                            finishShot();
+                            return;
+                        }
                     }
                 }
                 if (p.age > 6.5 || p.x < -80 || p.x > W + 80 || p.y > H + 80) {
-                    finishShot();
+                    if (visualOnly) {
+                        s.projectile = null;
+                        updateHud();
+                    } else {
+                        finishShot();
+                    }
                     return;
                 }
             }
@@ -1957,6 +2029,9 @@
     const roomCreate = $('#pg-room-create');
     const roomQuick = $('#pg-room-quick');
     const roomQuickCancel = $('#pg-room-quick-cancel');
+    const quickTitle = $('#pg-quick-title');
+    const quickStatus = $('#pg-quick-status');
+    const quickRadar = $('.pg-room-radar', roomSearch);
     const roomJoinForm = $('#pg-room-join-form');
     const roomJoin = roomJoinForm.querySelector('button[type="submit"]');
     const roomStart = $('#pg-room-start');
@@ -2036,7 +2111,7 @@
         return info.players.length >= config.minPlayers && info.players.length <= config.maxPlayers;
     }
 
-    function playerCard(info, id, index) {
+    function playerCard(info, id, index, showHost = true) {
         const profile = normalizeGameProfile(info.profiles?.[id]);
         const item = document.createElement('li');
         item.className = 'pg-player-chip';
@@ -2052,10 +2127,12 @@
         name.className = 'pg-player-name';
         name.textContent = profile.name || 'Player ' + (index + 1);
         name.title = name.textContent;
-        line.append(name, membershipBadge(profile));
+        line.append(name);
+        const badge = membershipBadge(profile);
+        if (badge) line.append(badge);
         copy.append(line);
         const tags = [];
-        if (id === info.hostId) tags.push('host');
+        if (showHost && id === info.hostId) tags.push('host');
         if (id === info.selfId) tags.push('you');
         if (tags.length) {
             const tagRow = document.createElement('span');
@@ -2097,7 +2174,7 @@
         }
         target.replaceChildren();
         session.ctx.info.players.forEach((id, index) => {
-            target.append(playerCard(session.ctx.info, id, index));
+            target.append(playerCard(session.ctx.info, id, index, !session.quick));
         });
         target.hidden = target.children.length === 0;
     }
@@ -2108,9 +2185,14 @@
         dialogGameId = gameId;
         onlineTitle.textContent = config.title;
         onlineIntro.textContent = config.intro;
+        roomClose.hidden = false;
         roomChooser.hidden = false;
         roomLobby.hidden = true;
         roomSearch.hidden = true;
+        quickTitle.textContent = 'Looking for another player…';
+        quickStatus.textContent = "We'll pair you with the next person who picks quick match. Your game starts automatically.";
+        quickRadar.hidden = false;
+        roomQuickCancel.hidden = false;
         roomCodeInput.value = window.IYSPlaygroundRooms.normalizeCode(code);
         setRoomMessage(roomCodeInput.value ? 'Join room ' + roomCodeInput.value + ' to enter.' : '');
         setDialogBusy(false);
@@ -2120,21 +2202,25 @@
         const gameId = onlineSession?.gameId || dialogGameId;
         const config = onlineConfigs[gameId];
         if (!config) return;
+        const quick = Boolean(onlineSession?.quick);
+        roomClose.hidden = true;
         roomChooser.hidden = true;
         roomLobby.hidden = false;
         roomSearch.hidden = true;
         roomCodeView.textContent = info.code;
         roomYou.textContent = info.selfIndex >= 0
-            ? 'You are ' + playerNameFor(info, info.selfIndex) + (info.isHost ? ' · host' : '')
+            ? 'You are ' + playerNameFor(info, info.selfIndex) + (info.isHost && !quick ? ' · host' : '')
             : '';
         roomPlayers.replaceChildren();
         info.players.forEach((id, index) => {
-            roomPlayers.append(playerCard(info, id, index));
+            roomPlayers.append(playerCard(info, id, index, !quick));
         });
 
         const count = info.players.length;
         if (info.locked) {
             roomStatus.textContent = 'Game in progress.';
+        } else if (quick) {
+            roomStatus.textContent = 'Match found — starting the game…';
         } else if (info.isHost) {
             if (gameId === 'chalk') {
                 roomStatus.textContent = count === 2 ? 'Both players are here.' : 'Waiting for the second player…';
@@ -2146,7 +2232,7 @@
         } else {
             roomStatus.textContent = 'Waiting for the host to start…';
         }
-        roomStart.hidden = !info.isHost;
+        roomStart.hidden = quick || !info.isHost;
         roomStart.disabled = !canStartOnline(info, config);
         roomStart.textContent = config.startLabel;
     }
@@ -2155,9 +2241,29 @@
         const config = onlineConfigs[dialogGameId];
         if (!config) return;
         onlineIntro.textContent = 'One random player, one quick game. No room code needed.';
+        roomClose.hidden = false;
         roomChooser.hidden = true;
         roomLobby.hidden = true;
         roomSearch.hidden = false;
+        quickTitle.textContent = 'Looking for another player…';
+        quickStatus.textContent = "We'll pair you with the next person who picks quick match. Your game starts automatically.";
+        quickRadar.hidden = false;
+        roomQuickCancel.hidden = false;
+        setRoomMessage('');
+        setDialogBusy(true);
+    }
+
+    function renderQuickMatched() {
+        if (!onlineConfigs[dialogGameId]) return;
+        onlineIntro.textContent = 'One random player, one quick game. No room code needed.';
+        roomClose.hidden = false;
+        roomChooser.hidden = true;
+        roomLobby.hidden = true;
+        roomSearch.hidden = false;
+        quickTitle.textContent = 'Match found — starting…';
+        quickStatus.textContent = 'You are paired. The game starts automatically for both players.';
+        quickRadar.hidden = true;
+        roomQuickCancel.hidden = true;
         setRoomMessage('');
         setDialogBusy(true);
     }
@@ -2168,15 +2274,18 @@
                 const session = onlineSession;
                 if (!session || session.room.code !== info.code) return;
                 session.ctx.info = info;
-                if (!session.started) renderRoomLobby(info);
-                else renderOnlineRoster(session);
+                if (session.started) renderOnlineRoster(session);
+                else if (!session.quick) renderRoomLobby(info);
             },
             onEvent(kind, payload) { handleOnlineRoomEvent(kind, payload); },
             onHostLeft() { handleHostLeft(); },
             onPlayerLeave() {
                 const session = onlineSession;
                 if (!session || !session.ctx.info.isHost) return;
-                endOnlineSession('A player left, so the room closed.', { hostAbort: true });
+                endOnlineSession(
+                    session.quick ? 'Your partner left, so the match closed.' : 'A player left, so the room closed.',
+                    { hostAbort: true },
+                );
             },
             onError(message) {
                 if (onlineSession) showNotice(message);
@@ -2189,7 +2298,15 @@
         getSelfProfile();
         if (onlineSession) {
             if (!onlineDialog.open) onlineDialog.showModal();
-            renderRoomLobby(onlineSession.ctx.info);
+            if (onlineSession.quick) {
+                if (onlineSession.started) {
+                    if (onlineDialog.open) onlineDialog.close();
+                } else {
+                    renderQuickMatched();
+                }
+            } else {
+                renderRoomLobby(onlineSession.ctx.info);
+            }
             return;
         }
         renderRoomChooser(gameId, code);
@@ -2234,7 +2351,8 @@
         games[session.gameId]?.online?.abort?.();
         (async () => {
             if (options.hostAbort && session.ctx.info.isHost) {
-                try { await session.room.hostSend('room-abort', { message: message || 'The online room closed.' }); } catch { /* room is closing */ }
+                const closeMessage = message || (session.quick ? 'The match closed.' : 'The online room closed.');
+                try { await session.room.hostSend('room-abort', { message: closeMessage }); } catch { /* room is closing */ }
             }
             try { await session.room.leave(); } catch { /* already gone */ }
             if (message) showNotice(message);
@@ -2358,7 +2476,7 @@
             clearInviteQuery();
             room.arm?.();
             if (onlineSession !== session || session.started) return;
-            renderRoomLobby(session.ctx.info);
+            renderQuickMatched();
             if (session.ctx.info.isHost) startOnlineFromLobby();
         }).catch((error) => {
             if (quickSession !== search || request !== roomRequestId) return;
@@ -2395,7 +2513,7 @@
         if (!session || !payload) return;
         if (kind === 'room-abort') {
             if (payload.from !== session.ctx.info.hostId) return;
-            endOnlineSession(payload.message || 'The online room closed.', {});
+            endOnlineSession(payload.message || (session.quick ? 'The match closed.' : 'The online room closed.'), {});
             return;
         }
         if (!session.started && (kind === 'telephone-start' || kind === 'chalk-state')) {
@@ -2410,7 +2528,7 @@
 
     function handleHostLeft() {
         if (!onlineSession) return;
-        endOnlineSession('The host closed the room.', {});
+        endOnlineSession(onlineSession.quick ? 'Your partner left, so the match closed.' : 'The host closed the room.', {});
     }
 
     async function copyInviteLink() {

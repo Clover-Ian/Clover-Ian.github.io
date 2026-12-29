@@ -18,7 +18,7 @@
 
     const GAME_SCRIPTS = [
         'playground-rooms.js?v=20261229g',
-        'playground.js?v=20261229h',
+        'playground.js?v=20261229i',
     ];
 
     let ready = false;
