@@ -206,6 +206,12 @@
         const restartBtn = $('#paper-restart');
         const W = 1000, H = 600, R = 20, GRAVITY = 1500, FLOOR = 535;
         const launch = { x: 145, y: 445 };
+        const BIN_WIDTH = 165;
+        const BIN_MIN_LEFT = 528;
+        const BIN_MAX_LEFT = 808;
+        // The scoring zone inside the rim is 133px wide. A bigger move means the
+        // same release point cannot score in two consecutive spots.
+        const BIN_MIN_SHIFT = 140;
         const bin = { left: 650, right: 815, top: 305, bottom: 530 };
         let s = null;
         let raf = 0;
@@ -215,6 +221,31 @@
 
         const bestLabel = () => bestStore.read('paper') ? 'Best ' + bestStore.read('paper') : 'Best —';
         bestEl.textContent = bestStore.read('paper') || '—';
+
+        function chooseBinLeft(previous) {
+            if (previous === null) {
+                return BIN_MIN_LEFT + Math.floor(Math.random() * (BIN_MAX_LEFT - BIN_MIN_LEFT + 1));
+            }
+            const spans = [];
+            const lowEnd = Math.min(BIN_MAX_LEFT, previous - BIN_MIN_SHIFT);
+            if (lowEnd >= BIN_MIN_LEFT) spans.push([BIN_MIN_LEFT, lowEnd]);
+            const highStart = Math.max(BIN_MIN_LEFT, previous + BIN_MIN_SHIFT);
+            if (highStart <= BIN_MAX_LEFT) spans.push([highStart, BIN_MAX_LEFT]);
+            const total = spans.reduce((sum, [lo, hi]) => sum + (hi - lo + 1), 0);
+            let pick = Math.floor(Math.random() * total);
+            for (const [lo, hi] of spans) {
+                const count = hi - lo + 1;
+                if (pick < count) return lo + pick;
+                pick -= count;
+            }
+            return BIN_MIN_LEFT;
+        }
+
+        function moveBin(keepDistance = false) {
+            const left = chooseBinLeft(keepDistance ? bin.left : null);
+            bin.left = left;
+            bin.right = left + BIN_WIDTH;
+        }
 
         function showFlash(text, ms = 850) {
             flashEl.textContent = text;
@@ -232,6 +263,7 @@
                 previous: { x: launch.x, y: launch.y },
                 trail: [], bits: [], settleAt: 0, age: 0,
             };
+            moveBin(false);
             scoreEl.textContent = '0';
             shotsEl.textContent = '5';
             bestEl.textContent = bestStore.read('paper') || '—';
@@ -290,6 +322,7 @@
             s.age = 0;
             s.settleAt = 0;
             s.aim = null;
+            moveBin(true);
         }
 
         function step(dt) {
@@ -565,7 +598,7 @@
 
         return {
             start, stop,
-            debug: { state: () => s, throwAt, resetGame },
+            debug: { state: () => s, throwAt, resetGame, bin: () => ({ ...bin }) },
         };
     }
 
