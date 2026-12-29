@@ -66,6 +66,38 @@
         return [...values].map((value) => value.toString(16).padStart(8, '0')).join('');
     }
 
+    function normalizeProfile(profile) {
+        const source = profile && typeof profile === 'object' ? profile : {};
+        const tier = String(source.tier || '').toLowerCase();
+        let avatar = '';
+        const rawAvatar = String(source.avatar || '').trim();
+        if (rawAvatar) {
+            try {
+                const url = new URL(rawAvatar, location.href);
+                if (url.protocol === 'https:' || url.protocol === 'http:') avatar = url.href.slice(0, 2048);
+            } catch { /* use the initials avatar instead */ }
+        }
+        return {
+            name: String(source.name || '').trim().slice(0, 48),
+            avatar,
+            tier: ['vip', 'svip', 'iysvip'].includes(tier) ? tier : '',
+        };
+    }
+
+    function profileFromPresence(presence) {
+        const metas = [];
+        if (Array.isArray(presence?.metas)) metas.push(...presence.metas);
+        if (Array.isArray(presence)) metas.push(...presence);
+        if (presence?.profile) metas.push(presence);
+        for (let i = metas.length - 1; i >= 0; i -= 1) {
+            if (metas[i]?.profile) {
+                const profile = normalizeProfile(metas[i].profile);
+                if (profile.name) return profile;
+            }
+        }
+        return null;
+    }
+
     function releaseClient(client, channel) {
         if (!client || !channel) return;
         try {
@@ -77,11 +109,12 @@
         }
     }
 
-    function openRoom({ create, gameId, code, maxPlayers, handlers }) {
+    function openRoom({ create, gameId, code, maxPlayers, handlers, profile }) {
         return ensureSdk().then(() => new Promise((resolve, reject) => {
             const client = makeClient();
             const isHost = Boolean(create);
             const selfId = makeClientId();
+            const selfProfile = normalizeProfile(profile);
             const roomCode = isHost ? makeCode() : normalizeCode(code);
             if (isHost && !crypto.getRandomValues) throw new Error('This browser cannot create a room.');
             if (!roomCode || roomCode.length !== CODE_LENGTH) {
@@ -108,6 +141,8 @@
             let joinTimer = 0;
             let eventsArmed = false;
             const queuedEvents = [];
+            let profiles = {};
+            if (isHost) profiles[selfId] = selfProfile;
 
             const room = {
                 code: roomCode,
@@ -117,6 +152,7 @@
                 hostId,
                 players: roster.slice(),
                 selfIndex: isHost ? 0 : -1,
+                profiles: { ...profiles },
                 locked: false,
                 full: false,
                 maxPlayers,
@@ -135,6 +171,7 @@
                     isHost,
                     hostId,
                     players: roster.slice(),
+                    profiles: { ...profiles },
                     selfIndex: roster.indexOf(selfId),
                     locked,
                     full,
@@ -144,6 +181,7 @@
 
             function syncRoomFields() {
                 room.players = roster.slice();
+                room.profiles = { ...profiles };
                 room.selfIndex = roster.indexOf(selfId);
                 room.hostId = hostId;
                 room.locked = locked;
@@ -157,7 +195,10 @@
                 channel.send({
                     type: 'broadcast',
                     event: 'room-lobby',
-                    payload: { from: selfId, players: roster.slice(), locked, full, maxPlayers },
+                    payload: {
+                        from: selfId, players: roster.slice(), profiles: { ...profiles },
+                        locked, full, maxPlayers,
+                    },
                 }).catch(() => {});
                 handlers.onLobby?.(info());
             }
@@ -168,7 +209,21 @@
 
             function syncHostPresence() {
                 if (!isHost || left || !subscribed) return;
-                const ids = presenceIds();
+                const presence = channel.presenceState() || {};
+                const ids = new Set(Object.keys(presence));
+                const seenProfiles = {};
+                for (const id of ids) {
+                    const found = profileFromPresence(presence[id]);
+                    if (found) seenProfiles[id] = found;
+                }
+                function refreshProfiles() {
+                    const next = {};
+                    for (const id of roster) {
+                        next[id] = (id === selfId ? selfProfile : null)
+                            || seenProfiles[id] || profiles[id] || { name: '', avatar: '', tier: '' };
+                    }
+                    profiles = next;
+                }
                 if (!locked) {
                     roster = roster.filter((id) => ids.has(id));
                     if (!roster.includes(selfId)) roster.unshift(selfId);
@@ -176,6 +231,7 @@
                         if (roster.length >= maxPlayers) break;
                         if (!roster.includes(id)) roster.push(id);
                     }
+                    refreshProfiles();
                     publishLobby();
                 } else {
                     let lost = false;
@@ -184,6 +240,9 @@
                             lost = true;
                             handlers.onPlayerLeave?.(id);
                         }
+                    }
+                    for (const id of roster) {
+                        if (seenProfiles[id]) profiles[id] = seenProfiles[id];
                     }
                     if (!lost) publishLobby();
                 }
@@ -221,6 +280,15 @@
                 roster = Array.isArray(payload.players) ? payload.players.slice() : [];
                 locked = Boolean(payload.locked);
                 full = Boolean(payload.full);
+                const incoming = payload.profiles && typeof payload.profiles === 'object' ? payload.profiles : {};
+                const nextProfiles = {};
+                for (const id of roster) {
+                    const received = normalizeProfile(incoming[id]);
+                    nextProfiles[id] = received.name
+                        ? received
+                        : (id === selfId ? selfProfile : { name: '', avatar: '', tier: '' });
+                }
+                profiles = nextProfiles;
                 syncRoomFields();
                 const included = roster.includes(selfId);
                 if (!joined) {
@@ -312,7 +380,7 @@
 
             channel.subscribe(async (status) => {
                 if (status === 'SUBSCRIBED') {
-                    try { await channel.track({ host: isHost }); } catch { /* presence will retry */ }
+                    try { await channel.track({ host: isHost, profile: selfProfile }); } catch { /* presence will retry */ }
                     subscribed = true;
                     if (isHost) {
                         syncHostPresence();
@@ -342,7 +410,7 @@
      * client IDs are paired off; the lower ID in each pair opens a normal
      * two-player room and advertises its room code to its partner only.
      */
-    function quickMatch({ gameId, handlers = {} }) {
+    function quickMatch({ gameId, handlers = {}, profile }) {
         let settle = null;
         const promise = new Promise((resolve, reject) => { settle = { resolve, reject }; });
         if (!gameId) {
@@ -523,6 +591,7 @@
                 gameId,
                 maxPlayers: 2,
                 handlers: quickRoomHandlers(attempt),
+                profile,
             }).then((room) => {
                 if (settled || attempt !== attemptNumber || phase !== 'hosting') {
                     try { room.leave(); } catch { /* already gone */ }
@@ -576,6 +645,7 @@
                 gameId,
                 code,
                 handlers: quickRoomHandlers(attempt),
+                profile,
             }).then((room) => {
                 if (settled || attempt !== attemptNumber || phase !== 'joining') {
                     try { room.leave(); } catch { /* already gone */ }
@@ -681,11 +751,11 @@
     }
 
     window.IYSPlaygroundRooms = {
-        createRoom({ gameId, maxPlayers = 8, handlers = {} }) {
-            return openRoom({ create: true, gameId, maxPlayers, handlers });
+        createRoom({ gameId, maxPlayers = 8, handlers = {}, profile }) {
+            return openRoom({ create: true, gameId, maxPlayers, handlers, profile });
         },
-        joinRoom({ gameId, code, handlers = {} }) {
-            return openRoom({ create: false, gameId, code, handlers });
+        joinRoom({ gameId, code, handlers = {}, profile }) {
+            return openRoom({ create: false, gameId, code, handlers, profile });
         },
         quickMatch,
         normalizeCode,

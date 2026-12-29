@@ -10,7 +10,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
-    <link rel="stylesheet" href="playground.css?v=20261229c">
+    <script src="account-boot.js?v=1"></script>
+    <link rel="stylesheet" href="playground.css?v=20261229f">
 </head>
 <body class="pg-auth-locked">
 <a class="pg-skip" href="#pg-main">Skip to the games</a>
@@ -20,14 +21,14 @@
         <a class="pg-brand" href="index.html" aria-label="IYS home">IYS</a>
         <span class="pg-brand-slash" aria-hidden="true">/</span>
         <span class="pg-brand-product">Playground</span>
-        <nav class="pg-nav" aria-label="IYS navigation">
-            <a href="IYS Lab.html">IYS Lab</a>
-            <a href="IYS Website.html">IYS Website</a>
+        <nav class="pg-nav nav-links" aria-label="IYS navigation">
+            <span class="nav-main">
+                <a href="IYS Lab.html">IYS Lab</a>
+                <a href="IYS Website.html">IYS Website</a>
+            </span>
+            <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+            <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
         </nav>
-        <div class="pg-account" id="pg-account" hidden>
-            <span class="pg-account-name" id="pg-account-name"></span>
-            <button class="pg-account-signout" type="button" id="pg-account-signout">Sign out</button>
-        </div>
     </div>
 </header>
 
@@ -223,6 +224,7 @@
             <h2 id="telephone-title">Doodle Telephone</h2>
             <p class="pg-game-sub">Draw, guess, draw the guess. Nobody sees the whole chain until the end.</p>
         </header>
+        <ul class="pg-online-roster" id="phone-online-roster" aria-label="Players in this online game" hidden></ul>
         <div class="pg-phone-panel" id="phone-setup">
             <h3>How many players?</h3>
             <div class="pg-segmented" role="group" aria-label="Number of players">
@@ -295,10 +297,11 @@
                 <button class="pg-btn pg-btn-small" type="button" id="chalk-online-open">Play online</button>
             </div>
         </header>
+        <ul class="pg-online-roster" id="chalk-online-roster" aria-label="Players in this online game" hidden></ul>
         <div class="pg-hud">
-            <div class="pg-stat"><span>Player 1 · shots</span><strong id="chalk-shots-1">5</strong></div>
+            <div class="pg-stat"><span id="chalk-shots-label-1">Player 1 · shots</span><strong id="chalk-shots-1">5</strong></div>
             <div class="pg-turn" id="chalk-turn">Player 1's turn</div>
-            <div class="pg-stat"><span>Player 2 · shots</span><strong id="chalk-shots-2">5</strong></div>
+            <div class="pg-stat"><span id="chalk-shots-label-2">Player 2 · shots</span><strong id="chalk-shots-2">5</strong></div>
         </div>
         <div class="pg-canvas-wrap"><canvas id="chalk-canvas" width="1000" height="600" aria-label="Chalk Wars aim and fire game"></canvas><div class="pg-flash" id="chalk-flash" aria-live="polite"></div></div>
         <div class="pg-game-foot"><p>Player 1 fires from the left; Player 2 from the right. Hit the other player's chalks.</p><button class="pg-btn pg-btn-small" type="button" id="chalk-restart">New match</button></div>
@@ -397,6 +400,8 @@
 
 <script src="supabase.js?v=20261116d" defer></script>
 <script src="supabase-config.js?v=20261116d" defer></script>
-<script src="playground-auth.js?v=20261229d" defer></script>
+<script src="license.js?v=20261224a" defer></script>
+<script src="account-nav.js?v=20261223b" defer></script>
+<script src="playground-auth.js?v=20261229g" defer></script>
 </body>
 </html>

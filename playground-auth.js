@@ -14,14 +14,11 @@
     const signInLink = document.getElementById('pg-auth-signin');
     const signUpLink = document.getElementById('pg-auth-signup');
     const retryButton = document.getElementById('pg-auth-retry');
-    const account = document.getElementById('pg-account');
-    const accountName = document.getElementById('pg-account-name');
-    const signOutButton = document.getElementById('pg-account-signout');
     const client = window.iysSupabase;
 
     const GAME_SCRIPTS = [
-        'playground-rooms.js?v=20261229e',
-        'playground.js?v=20261229e',
+        'playground-rooms.js?v=20261229g',
+        'playground.js?v=20261229h',
     ];
 
     let ready = false;
@@ -100,19 +97,6 @@
         ]);
     }
 
-    function nameFor(user) {
-        const display = String(user?.user_metadata?.display_name || '').trim();
-        return display || String(user?.email || '').trim() || 'IYS account';
-    }
-
-    function showAccount(user) {
-        const name = nameFor(user);
-        accountName.textContent = name;
-        accountName.title = user?.email || name;
-        signOutButton.setAttribute('aria-label', `Sign out of ${name}`);
-        account.hidden = false;
-    }
-
     async function unlock(session) {
         const user = session?.user;
         if (!user) {
@@ -136,7 +120,6 @@
                 showSignedOut();
                 return;
             }
-            showAccount(latest.data.session.user);
         } catch (error) {
             console.error('[playground] Could not confirm the account after loading.', error);
             showCheckProblem();
@@ -168,27 +151,16 @@
         }
     }
 
-    function wireSignOut() {
-        signOutButton.addEventListener('click', async () => {
-            if (reloading) return;
-            reloading = true;
-            signOutButton.disabled = true;
-            signOutButton.textContent = 'Signing out…';
-            try { await client.auth.signOut({ scope: 'local' }); } catch { /* local storage is still cleared */ }
-            try {
-                localStorage.removeItem('iys.account.cache');
-                sessionStorage.removeItem('iys.nav.synced');
-            } catch { /* storage can be unavailable */ }
-            try { account.hidden = true; } catch { /* page is leaving */ }
-            window.location.reload();
-        });
-    }
-
     function wireGateLinks() {
         const here = returnPath();
         const next = `?next=${encodeURIComponent(here)}`;
         signInLink.href = `IYS Account Sign In.html${next}`;
         signUpLink.href = `IYS Account Sign Up.html${next}`;
+        document.querySelectorAll('.pg-nav .account-nav-link').forEach((link) => {
+            const href = link.getAttribute('href') || '';
+            if (href.includes('IYS Account Sign Up.html')) link.href = `IYS Account Sign Up.html${next}`;
+            else if (href.includes('IYS Account Sign In.html')) link.href = `IYS Account Sign In.html${next}`;
+        });
         retryButton.addEventListener('click', () => window.location.reload());
     }
 
@@ -201,14 +173,16 @@
 
     preserveLockedStyles();
     wireGateLinks();
-    wireSignOut();
 
     if (client?.auth?.onAuthStateChange) {
         try {
             client.auth.onAuthStateChange((event) => {
                 if (event === 'SIGNED_OUT' && ready && !reloading) {
                     reloading = true;
-                    window.location.reload();
+                    // The shared account menu signs out and navigates to the
+                    // homepage. Give that navigation priority; a sign-out from
+                    // another tab still brings this page back to the gate.
+                    setTimeout(() => window.location.reload(), 500);
                 }
             });
         } catch { /* the initial session check still gates the page */ }
