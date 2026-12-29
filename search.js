@@ -3,6 +3,7 @@
   const PAGES = [
     ['IYS AI', 'IYS AI.html', 'ai chat models assistant'],
     ['IYS Arcade', 'IYS Arcade.html', 'reaction click typing numbers sequence aim circle leaderboard'],
+    ['IYS Playground', 'IYS Playground.html', 'paper ball threes teacher turned around doodle telephone chalk wars colour trap games playground'],
     ['IYM', 'IYM.html', 'autoclicker mouse'],
     ['IYM AutoClicker', 'IYM AutoClicker.html', 'mouse clicker safety click positions timing'],
     ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html', 'pro app'],

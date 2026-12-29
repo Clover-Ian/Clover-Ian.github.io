@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFF7E2">
+    <meta name="description" content="IYS Playground — five quick browser games for the ten minutes between lessons: Paper Ball Threes, Teacher Turned Around, Doodle Telephone, Chalk Wars and Colour Trap.">
+    <title>IYS Playground</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+    <link rel="icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+    <link rel="stylesheet" href="playground.css?v=20261229a">
+</head>
+<body>
+<a class="pg-skip" href="#pg-main">Skip to the games</a>
+
+<header class="pg-header">
+    <div class="pg-header-inner">
+        <a class="pg-brand" href="index.html" aria-label="IYS home">IYS</a>
+        <span class="pg-brand-slash" aria-hidden="true">/</span>
+        <span class="pg-brand-product">Playground</span>
+        <nav class="pg-nav" aria-label="IYS navigation">
+            <a href="IYS Arcade.html">IYS Arcade</a>
+            <a href="IYS Website.html">IYS Website</a>
+        </nav>
+    </div>
+</header>
+
+<main id="pg-main" tabindex="-1">
+    <section id="pg-lobby" class="pg-lobby" aria-labelledby="pg-title">
+        <header class="pg-hero">
+            <div class="pg-hero-copy">
+                <p class="pg-kicker">Recess · 5 games · No downloads</p>
+                <h1 class="pg-title" id="pg-title">
+                    <span class="pg-title-iys">IYS</span>
+                    <span class="pg-title-big">Playground</span>
+                </h1>
+                <p class="pg-lede">Five little games for the ten minutes between lessons. Pick one and play — best scores stay on this device.</p>
+            </div>
+            <div class="pg-hero-deco" aria-hidden="true">
+                <span class="pg-sticker pg-sticker--sun">+3</span>
+                <span class="pg-sticker pg-sticker--blue">✦</span>
+                <span class="pg-sticker pg-sticker--pink">:)</span>
+                <svg class="pg-hero-squiggle" viewBox="0 0 320 100" fill="none" aria-hidden="true"><path d="M5 73c28-72 50 26 77-18s47 30 73-11 46 28 73-14 45 30 87 6" stroke="#171923" stroke-width="5" stroke-linecap="round"/></svg>
+            </div>
+        </header>
+
+        <div class="pg-ticker" aria-hidden="true">
+            <div class="pg-ticker-track">
+                <span>Paper Ball Threes</span><b>✦</b><span>Teacher Turned Around</span><b>✦</b><span>Doodle Telephone</span><b>✦</b><span>Chalk Wars</span><b>✦</b><span>Colour Trap</span><b>✦</b><span>Best scores stay on this device</span><b>✦</b>
+                <span>Paper Ball Threes</span><b>✦</b><span>Teacher Turned Around</span><b>✦</b><span>Doodle Telephone</span><b>✦</b><span>Chalk Wars</span><b>✦</b><span>Colour Trap</span><b>✦</b><span>Best scores stay on this device</span><b>✦</b>
+            </div>
+        </div>
+
+        <div class="pg-pick-row">
+            <h2>Pick a game</h2>
+            <p>One screen. One minute. Go.</p>
+        </div>
+
+        <div class="pg-grid">
+            <button class="pg-card pg-card--paper" type="button" data-open-game="paper">
+                <span class="pg-card-top"><span class="pg-num">01</span><span class="pg-pill">5 shots</span></span>
+                <span class="pg-card-art" aria-hidden="true">
+                    <svg viewBox="0 0 240 170" fill="none">
+                        <path d="M16 143c20-60 76-27 91-80" stroke="#171923" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round"/>
+                        <path d="M95 68c11-17 39-15 49 3s-1 31-16 36-30-2-36-17 0-16 3-22Z" fill="#FFFDF4" stroke="#171923" stroke-width="5"/>
+                        <path d="m112 62 12 19-20 9m30-7-16-12m-9 24 8 12" stroke="#171923" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M157 79h64l-8 67h-47l-9-67Z" fill="#64C9FF" stroke="#171923" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="M152 75h74v15h-74z" fill="#FFFDF4" stroke="#171923" stroke-width="5" rx="5"/>
+                        <path d="M173 106h30m-33 14h36m-31 13h26" stroke="#171923" stroke-width="4" stroke-linecap="round"/>
+                        <text x="167" y="39" fill="#171923" font-size="32" font-weight="900" font-family="Arial Rounded MT Bold, Arial, sans-serif">+3</text>
+                    </svg>
+                </span>
+                <span class="pg-card-body">
+                    <span class="pg-card-title">Paper Ball Threes</span>
+                    <span class="pg-card-desc">Flick a paper ball into the bin. Bounce, bank, repeat — every bucket is worth three.</span>
+                    <span class="pg-card-foot"><span>Solo · aim + bounce</span><span class="pg-best" data-best="paper">Best —</span></span>
+                </span>
+            </button>
+
+            <button class="pg-card pg-card--teacher" type="button" data-open-game="teacher">
+                <span class="pg-card-top"><span class="pg-num">02</span><span class="pg-pill">3 hearts</span></span>
+                <span class="pg-card-art" aria-hidden="true">
+                    <svg viewBox="0 0 240 170" fill="none">
+                        <rect x="18" y="20" width="160" height="105" rx="10" fill="#1E5C47" stroke="#171923" stroke-width="5"/>
+                        <path d="M39 48h65M39 67h48M39 86h57" stroke="#FFF7E2" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+                        <circle cx="157" cy="100" r="34" fill="#FFD9B2" stroke="#171923" stroke-width="5"/>
+                        <path d="M127 89c6-26 55-30 64 2-16-9-43-13-64-2Z" fill="#202536"/>
+                        <circle cx="148" cy="104" r="3.5" fill="#171923"/><circle cx="170" cy="104" r="3.5" fill="#171923"/>
+                        <path d="M150 119c8 5 16 5 23-1" stroke="#171923" stroke-width="4" stroke-linecap="round"/>
+                        <path d="m203 39 5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1 5-12Z" fill="#FFD83D" stroke="#171923" stroke-width="4" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="pg-card-body">
+                    <span class="pg-card-title">Teacher Turned Around</span>
+                    <span class="pg-card-desc">Scribble while the teacher writes. Let go before they turn — or lose a heart.</span>
+                    <span class="pg-card-foot"><span>Solo · hold + release</span><span class="pg-best" data-best="teacher">Best —</span></span>
+                </span>
+            </button>
+
+            <button class="pg-card pg-card--telephone" type="button" data-open-game="telephone">
+                <span class="pg-card-top"><span class="pg-num">03</span><span class="pg-pill">2–4 players</span></span>
+                <span class="pg-card-art" aria-hidden="true">
+                    <svg viewBox="0 0 240 170" fill="none">
+                        <rect x="26" y="26" width="127" height="112" rx="14" fill="#FFFDF4" stroke="#171923" stroke-width="5" transform="rotate(-6 26 26)"/>
+                        <path d="M48 74c18-39 29 29 47-6 14-25 31 29 42-11" stroke="#7B61FF" stroke-width="7" stroke-linecap="round"/>
+                        <path d="m149 103 35-20 7 13-34 21-16 1 8-15Z" fill="#FF6682" stroke="#171923" stroke-width="5" stroke-linejoin="round"/>
+                        <path d="m188 84 20-6 4 12-19 8-5-14Z" fill="#171923"/>
+                        <circle cx="214" cy="33" r="8" fill="#FFD83D" stroke="#171923" stroke-width="4"/>
+                        <path d="M33 150h87" stroke="#171923" stroke-width="4" stroke-linecap="round" stroke-dasharray="5 9"/>
+                    </svg>
+                </span>
+                <span class="pg-card-body">
+                    <span class="pg-card-title">Doodle Telephone</span>
+                    <span class="pg-card-desc">One device, passed around. Draw a prompt, guess a drawing, draw the guess — then see where the chain went.</span>
+                    <span class="pg-card-foot"><span>Pass &amp; play</span><span class="pg-best">No scores · just wrong</span></span>
+                </span>
+            </button>
+
+            <button class="pg-card pg-card--chalk" type="button" data-open-game="chalk">
+                <span class="pg-card-top"><span class="pg-num">04</span><span class="pg-pill">2 players</span></span>
+                <span class="pg-card-art" aria-hidden="true">
+                    <svg viewBox="0 0 240 170" fill="none">
+                        <rect x="18" y="17" width="207" height="139" rx="15" fill="#1E5C47" stroke="#171923" stroke-width="5"/>
+                        <path d="m43 113 15-54 19 5-15 53-19 9v-13Z" fill="#FFFDF4" stroke="#171923" stroke-width="4"/>
+                        <path d="m92 111 14-58 20 5-14 57-20 10v-14Z" fill="#FFB8D5" stroke="#171923" stroke-width="4"/>
+                        <circle cx="163" cy="89" r="18" fill="#FFD83D" stroke="#171923" stroke-width="4"/>
+                        <path d="M160 69v-9m18 14 7-7m3 22h10m-15 15 8 7m-28 0-7 7m-3-29h-9" stroke="#FFD83D" stroke-width="5" stroke-linecap="round"/>
+                        <path d="m203 40 4 10 11 1-9 7 3 12-9-7-11 7 3-12-9-7 11-1 6-10Z" fill="#FFFDF4" stroke="#171923" stroke-width="3"/>
+                    </svg>
+                </span>
+                <span class="pg-card-body">
+                    <span class="pg-card-title">Chalk Wars</span>
+                    <span class="pg-card-desc">A two-player chalkboard duel. Drag to aim, release to fire, and knock out every chalk on the other side.</span>
+                    <span class="pg-card-foot"><span>2 players · turn-based</span><span class="pg-best">First to 5 hits</span></span>
+                </span>
+            </button>
+
+            <button class="pg-card pg-card--color" type="button" data-open-game="color">
+                <span class="pg-card-top"><span class="pg-num">05</span><span class="pg-pill">30 seconds</span></span>
+                <span class="pg-card-art" aria-hidden="true">
+                    <svg viewBox="0 0 240 170" fill="none">
+                        <rect x="22" y="26" width="198" height="118" rx="22" fill="#FFFDF4" stroke="#171923" stroke-width="5"/>
+                        <text x="48" y="102" fill="#2A7BF5" font-size="50" font-weight="900" font-family="Arial Rounded MT Bold, Arial, sans-serif">RED</text>
+                        <circle cx="171" cy="56" r="21" fill="#FF5967" stroke="#171923" stroke-width="4"/>
+                        <path d="m160 101 17 19 26-31" stroke="#16A465" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M33 18 44 11l11 7-4 12H38l-5-12Z" fill="#FFD83D" stroke="#171923" stroke-width="4" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="pg-card-body">
+                    <span class="pg-card-title">Colour Trap</span>
+                    <span class="pg-card-desc">Read the ink, not the word. Pick the colour of the letters before the thirty seconds run out.</span>
+                    <span class="pg-card-foot"><span>Solo · speed test</span><span class="pg-best" data-best="color">Best —</span></span>
+                </span>
+            </button>
+        </div>
+
+        <p class="pg-lobby-foot">Five games, one desk. <a href="IYS Arcade.html">Train your reflexes in IYS Arcade →</a></p>
+    </section>
+
+    <!-- 01 · Paper Ball Threes -->
+    <section class="pg-game" data-game="paper" hidden aria-labelledby="paper-title">
+        <header class="pg-game-head">
+            <button class="pg-back" type="button" data-back>← All games</button>
+            <p class="pg-game-kicker">01 · Paper + gravity</p>
+            <h2 id="paper-title">Paper Ball Threes</h2>
+            <p class="pg-game-sub">Drag to aim and release to throw. Five shots — every bucket is worth three points.</p>
+        </header>
+        <div class="pg-hud">
+            <div class="pg-stat"><span>Score</span><strong id="paper-score">0</strong></div>
+            <div class="pg-stat"><span>Shots left</span><strong id="paper-shots">5</strong></div>
+            <div class="pg-stat"><span>Best</span><strong id="paper-best">—</strong></div>
+        </div>
+        <div class="pg-canvas-wrap"><canvas id="paper-canvas" width="1000" height="600" aria-label="Paper ball aim and throw game"></canvas><div class="pg-flash" id="paper-flash" aria-live="polite"></div></div>
+        <div class="pg-game-foot"><p>Tip: aim a little high — the ball drops.</p><button class="pg-btn pg-btn-small" type="button" id="paper-restart">Restart</button></div>
+    </section>
+
+    <!-- 02 · Teacher Turned Around -->
+    <section class="pg-game" data-game="teacher" hidden aria-labelledby="teacher-title">
+        <header class="pg-game-head">
+            <button class="pg-back" type="button" data-back>← All games</button>
+            <p class="pg-game-kicker">02 · Hold your nerve</p>
+            <h2 id="teacher-title">Teacher Turned Around</h2>
+            <p class="pg-game-sub">Hold to scribble while the teacher is writing. Let go before they turn — or lose a heart.</p>
+        </header>
+        <div class="pg-hud">
+            <div class="pg-stat"><span>Hearts</span><strong id="teacher-hearts">♥ ♥ ♥</strong></div>
+            <div class="pg-stat"><span>Doodle</span><strong id="teacher-percent">0%</strong></div>
+            <div class="pg-stat"><span>Best</span><strong id="teacher-best">—</strong></div>
+        </div>
+        <div class="pg-meter" aria-hidden="true"><i id="teacher-meter"></i></div>
+        <div class="pg-canvas-wrap"><canvas id="teacher-canvas" width="1000" height="600" aria-label="Teacher at the blackboard"></canvas><div class="pg-flash" id="teacher-flash" aria-live="polite"></div></div>
+        <div class="pg-game-foot"><p id="teacher-status">Press Start lesson to begin.</p><div class="pg-button-row"><button class="pg-btn" type="button" id="teacher-start">Start lesson</button><button class="pg-btn pg-btn-hold" type="button" id="teacher-hold">Hold to scribble</button></div></div>
+    </section>
+
+    <!-- 03 · Doodle Telephone -->
+    <section class="pg-game" data-game="telephone" hidden aria-labelledby="telephone-title">
+        <header class="pg-game-head">
+            <button class="pg-back" type="button" data-back>← All games</button>
+            <p class="pg-game-kicker">03 · Pass the device</p>
+            <h2 id="telephone-title">Doodle Telephone</h2>
+            <p class="pg-game-sub">Draw, guess, draw the guess. Nobody sees the whole chain until the end.</p>
+        </header>
+        <div class="pg-phone-panel" id="phone-setup">
+            <h3>How many players?</h3>
+            <div class="pg-segmented" role="group" aria-label="Number of players">
+                <button type="button" data-players="2" class="is-selected">2</button>
+                <button type="button" data-players="3">3</button>
+                <button type="button" data-players="4">4</button>
+            </div>
+            <p>Pass one device around the room. Player 1 draws a secret prompt; Player 2 guesses it; Player 3 draws that guess… and so on.</p>
+            <button class="pg-btn" type="button" id="phone-start">Start a chain →</button>
+        </div>
+        <div class="pg-phone-panel pg-phone-pass" id="phone-pass" hidden>
+            <p class="pg-phone-label">Pass the device to</p>
+            <h3 id="phone-pass-name">Player 2</h3>
+            <p id="phone-pass-note">Keep the screen hidden until it is your turn.</p>
+            <button class="pg-btn" type="button" id="phone-ready">It's mine — show me →</button>
+        </div>
+        <div class="pg-phone-panel" id="phone-draw" hidden>
+            <p class="pg-phone-label" id="phone-draw-label">Player 1 · draw this</p>
+            <h3 id="phone-draw-prompt">—</h3>
+            <div class="pg-draw-tools" aria-label="Drawing tools">
+                <button type="button" class="pg-swatch is-selected" data-color="#171923" style="--swatch:#171923" aria-label="Black"></button>
+                <button type="button" class="pg-swatch" data-color="#FF5967" style="--swatch:#FF5967" aria-label="Coral"></button>
+                <button type="button" class="pg-swatch" data-color="#2A7BF5" style="--swatch:#2A7BF5" aria-label="Blue"></button>
+                <button type="button" class="pg-swatch" data-color="#16A465" style="--swatch:#16A465" aria-label="Green"></button>
+                <button type="button" class="pg-swatch" data-color="#7B61FF" style="--swatch:#7B61FF" aria-label="Purple"></button>
+                <button type="button" class="pg-swatch" data-color="#F0A000" style="--swatch:#F0A000" aria-label="Orange"></button>
+                <span class="pg-tool-gap"></span>
+                <button type="button" class="pg-tool" id="phone-undo">Undo</button>
+                <button type="button" class="pg-tool" id="phone-clear">Clear</button>
+            </div>
+            <canvas id="phone-canvas" width="900" height="520" aria-label="Doodle drawing canvas"></canvas>
+            <div class="pg-phone-actions"><button class="pg-btn" type="button" id="phone-done">Done drawing →</button></div>
+        </div>
+        <div class="pg-phone-panel" id="phone-guess" hidden>
+            <p class="pg-phone-label" id="phone-guess-label">Player 2 · what is this?</p>
+            <div class="pg-guess-frame"><img id="phone-guess-img" alt="The previous player's drawing"></div>
+            <form class="pg-guess-form" id="phone-guess-form"><label for="phone-guess-input">Your guess</label><div class="pg-guess-row"><input id="phone-guess-input" type="text" maxlength="70" autocomplete="off" spellcheck="false" placeholder="What did they draw?"><button class="pg-btn" type="submit">Send guess →</button></div></form>
+        </div>
+        <div class="pg-phone-panel" id="phone-reveal" hidden>
+            <p class="pg-phone-label">The chain</p>
+            <h3 id="phone-reveal-title">Here is what happened.</h3>
+            <div id="phone-chain" class="pg-chain"></div>
+            <div class="pg-phone-actions"><button class="pg-btn" type="button" id="phone-again">Play another chain →</button></div>
+        </div>
+    </section>
+
+    <!-- 04 · Chalk Wars -->
+    <section class="pg-game" data-game="chalk" hidden aria-labelledby="chalk-title">
+        <header class="pg-game-head">
+            <button class="pg-back" type="button" data-back>← All games</button>
+            <p class="pg-game-kicker">04 · Two-player chalkboard duel</p>
+            <h2 id="chalk-title">Chalk Wars</h2>
+            <p class="pg-game-sub">Take turns. Drag to aim, release to fire. Knock out all five of the other player's chalks — you have five shots each.</p>
+        </header>
+        <div class="pg-hud">
+            <div class="pg-stat"><span>Player 1 · shots</span><strong id="chalk-shots-1">5</strong></div>
+            <div class="pg-turn" id="chalk-turn">Player 1's turn</div>
+            <div class="pg-stat"><span>Player 2 · shots</span><strong id="chalk-shots-2">5</strong></div>
+        </div>
+        <div class="pg-canvas-wrap"><canvas id="chalk-canvas" width="1000" height="600" aria-label="Chalk Wars aim and fire game"></canvas><div class="pg-flash" id="chalk-flash" aria-live="polite"></div></div>
+        <div class="pg-game-foot"><p>Player 1 fires from the left; Player 2 from the right. Hit the other player's chalks.</p><button class="pg-btn pg-btn-small" type="button" id="chalk-restart">New match</button></div>
+    </section>
+
+    <!-- 05 · Colour Trap -->
+    <section class="pg-game" data-game="color" hidden aria-labelledby="color-title">
+        <header class="pg-game-head">
+            <button class="pg-back" type="button" data-back>← All games</button>
+            <p class="pg-game-kicker">05 · Say what you see</p>
+            <h2 id="color-title">Colour Trap</h2>
+            <p class="pg-game-sub">Do not read the word. Choose the colour it is printed in. Thirty seconds — as many as you can.</p>
+        </header>
+        <div class="pg-hud">
+            <div class="pg-stat"><span>Score</span><strong id="color-score">0</strong></div>
+            <div class="pg-stat"><span>Time</span><strong id="color-time">30.0</strong></div>
+            <div class="pg-stat"><span>Best</span><strong id="color-best">—</strong></div>
+        </div>
+        <div class="pg-color-field">
+            <p class="pg-color-prompt">Choose the <strong>INK</strong> colour</p>
+            <div class="pg-color-word" id="color-word" aria-live="polite">READY</div>
+            <div class="pg-color-grid" id="color-grid"></div>
+            <p class="pg-color-feedback" id="color-feedback" aria-live="polite">Press start when you are ready.</p>
+        </div>
+        <div class="pg-game-foot"><p>Tap the colour, not the meaning of the word.</p><button class="pg-btn" type="button" id="color-start">Start 30 seconds</button></div>
+    </section>
+</main>
+
+<footer class="pg-footer">
+    <p>IYS Playground · for the ten minutes between lessons.</p>
+    <p><a href="IYS Arcade.html">IYS Arcade</a> · <a href="IYS Website.html">IYS Website</a></p>
+</footer>
+
+<script src="playground.js?v=20261229a"></script>
+</body>
+</html>

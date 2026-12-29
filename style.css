@@ -8668,3 +8668,14 @@ html.is-searching { overflow: hidden; }
     color: var(--muted);
     flex: none;
 }
+
+/* IYS Playground added one more top-level link: drop the centered nav sooner
+   so it cannot collide with the account buttons on 1100–1280px windows. */
+@media (max-width: 1280px) {
+    .site-header .navigation .nav-main {
+        position: static;
+        top: auto;
+        transform: none;
+        gap: 16px;
+    }
+}
