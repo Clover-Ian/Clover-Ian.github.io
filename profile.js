@@ -51,7 +51,7 @@
   const wanted = new URLSearchParams(location.search).get('tab');
   const alias = { pro: 'license', licence: 'license', key: 'license' };
   const initial = alias[(wanted || '').toLowerCase()] || (wanted || '').toLowerCase();
-  let current = ['account', 'ai', 'license', 'danger'].includes(initial) ? initial : 'account';
+  let current = ['account', 'ai', 'language', 'license', 'danger'].includes(initial) ? initial : 'account';
 
   tabs.forEach((tab) => {
     tab.addEventListener('click', () => {

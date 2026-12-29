@@ -46,9 +46,24 @@
     <script src="license.js?v=20261224a" defer></script>
     <script src="account-nav.js?v=20261223b" defer></script>
     <script src="messages.js?v=20261116e" defer></script>
-    <script src="profile.js?v=20261227b" defer></script>
+    <script src="profile.js?v=20261229a" defer></script>
     <script src="ai-assistant.js?v=20261227c" defer></script>
     <script src="presence.js?v=20261219.2033" defer></script>
+    <style>
+        .profile-language-select {
+            width: 100%;
+            max-width: 380px;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--ink);
+            font: inherit;
+            font-size: 14px;
+        }
+        .profile-language-select:focus { outline: 3px solid rgb(138 191 255 / 35%); outline-offset: 2px; }
+    </style>
+    <script src="site-language.js?v=20261229a" defer></script>
 </head>
 <body class="corner-background profile-page">
     <header class="site-header">
@@ -76,6 +91,7 @@
             <aside class="profile-tabs" aria-label="Account sections">
                 <button type="button" class="profile-tab is-active" data-tab="account">Account</button>
                 <button type="button" class="profile-tab" data-tab="ai">AI</button>
+                <button type="button" class="profile-tab" data-tab="language">Language</button>
                 <button type="button" class="profile-tab" data-tab="license">Membership</button>
                 <button type="button" class="profile-tab profile-tab--danger" data-tab="danger">Danger zone</button>
             </aside>
@@ -203,6 +219,31 @@
                     </form>
 
                     <p class="profile-status" data-status="ai"></p>
+                </section>
+
+
+                <section class="profile-panel" data-panel="language">
+                    <h2>Language</h2>
+                    <p class="profile-note">Choose the language used on the IYS website. Your choice is saved to your IYS account and follows you to other devices.</p>
+                    <div class="profile-block">
+                        <h3>Website language</h3>
+                        <label class="profile-label" for="language-select">Language</label>
+                        <select class="profile-language-select" id="language-select" data-language-select aria-describedby="language-detail">
+                            <option value="auto">Follow system</option>
+                            <option value="en">English</option>
+                            <option value="zh-Hans">简体中文</option>
+                            <option value="zh-Hant">繁體中文</option>
+                            <option value="ja">日本語</option>
+                            <option value="ko">한국어</option>
+                            <option value="de">Deutsch</option>
+                            <option value="es">Español</option>
+                            <option value="fr">Français</option>
+                            <option value="it">Italiano</option>
+                            <option value="pt-BR">Português</option>
+                        </select>
+                        <p class="profile-note" id="language-detail">Follow system uses the language your device is set to.</p>
+                        <p class="profile-status" data-status="language" role="status"></p>
+                    </div>
                 </section>
 
 

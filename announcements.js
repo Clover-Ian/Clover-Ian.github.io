@@ -8,7 +8,8 @@
   const CACHE_KEY = 'iys.announcements.v1';
 
   function stamp(iso) {
-    return new Date(iso).toLocaleDateString('en-GB', {
+    const pageLanguage = document.documentElement.lang || 'en-GB';
+    return new Date(iso).toLocaleDateString(pageLanguage === 'en' ? 'en-GB' : pageLanguage, {
       day: 'numeric', month: 'short', year: 'numeric',
     });
   }
@@ -48,8 +49,11 @@
     return bar;
   }
 
+  let lastItems = null;
+
   function paint(items) {
     if (!Array.isArray(items) || !items.length) return false;
+    lastItems = items;
     const main = document.querySelector('main');
     if (!main) return false;
 
@@ -110,4 +114,6 @@
     // 已经显示了旧内容，后台静默刷新
     fetchAnnouncements().catch(() => {});
   }
+
+  document.addEventListener('iys-languagechange', () => { if (lastItems) paint(lastItems); });
 })();
