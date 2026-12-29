@@ -247,14 +247,6 @@
             ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(0, FLOOR + 18); ctx.lineTo(W, FLOOR + 18); ctx.stroke();
 
-            // Paper arrows point at the bin.
-            ctx.save();
-            ctx.strokeStyle = 'rgba(23,32,42,.22)';
-            ctx.lineWidth = 3;
-            ctx.setLineDash([3, 12]);
-            ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(221, 330); ctx.quadraticCurveTo(400, 200, 603, 275); ctx.stroke();
-            ctx.restore();
         }
 
         function drawBin() {
@@ -323,35 +315,6 @@
             ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(-2, 4); ctx.lineTo(11, 0); ctx.stroke();
             ctx.restore();
 
-            if (s.phase === 'aiming' && s.aim) drawAim(s.aim);
-        }
-
-        function drawAim(pointer) {
-            const dx = pointer.x - launch.x, dy = pointer.y - launch.y;
-            const len = Math.hypot(dx, dy);
-            if (len < 18) return;
-            const scaled = Math.min(len, 250) / len;
-            let x = launch.x, y = launch.y, vx = dx * scaled * 5.8, vy = dy * scaled * 5.8;
-            ctx.save();
-            ctx.fillStyle = '#17202a';
-            for (let i = 0; i < 52; i += 1) {
-                for (let k = 0; k < 2; k += 1) {
-                    vy += GRAVITY * .022;
-                    x += vx * .022;
-                    y += vy * .022;
-                }
-                if (y > FLOOR - R || x > W + 20) break;
-                ctx.globalAlpha = .72 - i * .009;
-                ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.restore();
-            // an arrow from the ball toward the hand
-            ctx.save();
-            ctx.strokeStyle = '#FF6846';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([8, 7]);
-            ctx.beginPath(); ctx.moveTo(launch.x, launch.y); ctx.lineTo(pointer.x, pointer.y); ctx.stroke();
-            ctx.restore();
         }
 
         function drawBits() {
@@ -732,8 +695,7 @@
             if (now >= s.nextAt) {
                 if (s.teacher === 'back') {
                     s.teacher = 'turning';
-                    s.nextAt = now + 620;
-                    statusEl.textContent = 'Teacher is turning… let go!';
+                    s.nextAt = now + 380;
                 } else if (s.teacher === 'turning') {
                     s.teacher = 'looking';
                     s.nextAt = now + rand(900, 1450);
@@ -818,7 +780,7 @@
 
         function drawTeacher(now) {
             const isLooking = s.teacher === 'looking';
-            const isTurning = s.teacher === 'turning';
+            const showFace = isLooking || s.teacher === 'turning';
             const cx = 660, hy = 330;
             ctx.save();
             // torso
@@ -828,7 +790,7 @@
             ctx.quadraticCurveTo(cx, 372, cx + 78, 408);
             ctx.lineTo(cx + 92, 535);
             ctx.closePath();
-            ctx.fillStyle = isLooking ? '#435780' : '#344767';
+            ctx.fillStyle = showFace ? '#435780' : '#344767';
             ctx.fill();
             ctx.strokeStyle = '#17202a';
             ctx.lineWidth = 6;
@@ -837,7 +799,7 @@
             ctx.beginPath(); ctx.moveTo(cx - 27, 395); ctx.lineTo(cx, 430); ctx.lineTo(cx + 27, 395);
             ctx.strokeStyle = '#FFF7E2'; ctx.lineWidth = 5; ctx.stroke();
             ctx.beginPath();
-            if (isLooking) {
+            if (showFace) {
                 // face
                 ctx.arc(cx, hy, 72, 0, Math.PI * 2);
                 ctx.fillStyle = '#FFD3A8'; ctx.fill();
@@ -875,18 +837,6 @@
             }
             ctx.restore();
 
-            if (isTurning) {
-                ctx.save();
-                ctx.fillStyle = '#FF6846';
-                ctx.strokeStyle = '#17202a';
-                ctx.lineWidth = 4;
-                ctx.beginPath(); ctx.arc(cx + 106, 256, 27, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#FFF7E2';
-                ctx.font = '900 38px ' + fonts.round;
-                ctx.textAlign = 'center';
-                ctx.fillText('!', cx + 106, 270);
-                ctx.restore();
-            }
         }
 
         function draw() {
@@ -989,17 +939,68 @@
         const swatches = $$('.pg-swatch', root);
         const W = 900, H = 520;
         const prompts = [
-            'a cat wearing sunglasses', 'a teacher on a skateboard', 'a shark eating homework',
-            'a snowman at the beach', 'a robot watering a flower', 'a fish riding a bicycle',
-            'a dog doing homework', 'a ghost with bubble tea', 'a rocket full of pencils',
-            'a dinosaur playing piano', 'a snail delivering mail', 'a rabbit with a jetpack',
-            'a giant bowl of noodles', 'a penguin at the dentist', 'a castle made of books',
-            'a whale with a garden on its back', 'a duck in a raincoat', 'a pizza wearing a hat',
-            'a monkey taking a selfie', 'a bus with wings', 'a broccoli playing football',
-            'a unicorn eating pancakes', 'a detective cat with a magnifying glass',
-            'a pancake holding a balloon', 'a tiny dragon baking bread',
+            { text: 'a cat wearing sunglasses', keywords: [['cat', 'kitty', 'kitten'], ['sunglasses', 'sun glasses', 'glasses', 'shades']] },
+            { text: 'a teacher on a skateboard', keywords: [['teacher', 'instructor'], ['skateboard', 'skate board']] },
+            { text: 'a shark eating homework', keywords: [['shark'], ['homework', 'home work', 'assignment']] },
+            { text: 'a snowman at the beach', keywords: [['snowman', 'snow man'], ['beach']] },
+            { text: 'a robot watering a flower', keywords: [['robot'], ['flower']] },
+            { text: 'a fish riding a bicycle', keywords: [['fish'], ['bicycle', 'bike', 'cycle']] },
+            { text: 'a dog doing homework', keywords: [['dog', 'puppy'], ['homework', 'home work', 'assignment']] },
+            { text: 'a ghost with bubble tea', keywords: [['ghost'], ['bubble tea', 'boba']] },
+            { text: 'a rocket full of pencils', keywords: [['rocket'], ['pencil']] },
+            { text: 'a dinosaur playing piano', keywords: [['dinosaur'], ['piano']] },
+            { text: 'a snail delivering mail', keywords: [['snail'], ['mail', 'letter', 'post']] },
+            { text: 'a rabbit with a jetpack', keywords: [['rabbit', 'bunny'], ['jetpack', 'jet pack']] },
+            { text: 'a giant bowl of noodles', keywords: [['bowl'], ['noodle']] },
+            { text: 'a penguin at the dentist', keywords: [['penguin'], ['dentist']] },
+            { text: 'a castle made of books', keywords: [['castle'], ['book']] },
+            { text: 'a whale with a garden on its back', keywords: [['whale'], ['garden']] },
+            { text: 'a duck in a raincoat', keywords: [['duck'], ['raincoat', 'rain coat']] },
+            { text: 'a pizza wearing a hat', keywords: [['pizza'], ['hat', 'cap']] },
+            { text: 'a monkey taking a selfie', keywords: [['monkey', 'ape'], ['selfie', 'photo', 'picture', 'self portrait']] },
+            { text: 'a bus with wings', keywords: [['bus'], ['wing']] },
+            { text: 'a broccoli playing football', keywords: [['broccoli'], ['football', 'soccer']] },
+            { text: 'a unicorn eating pancakes', keywords: [['unicorn'], ['pancake']] },
+            { text: 'a detective cat with a magnifying glass', keywords: [['detective', 'inspector'], ['cat', 'kitty', 'kitten'], ['magnifying glass', 'magnifier']] },
+            { text: 'a pancake holding a balloon', keywords: [['pancake'], ['balloon']] },
+            { text: 'a tiny dragon baking bread', keywords: [['dragon'], ['bread']] },
         ];
-        let s = { players: 3, phase: 'setup', turn: 0, prompt: '', steps: [], color: '#171923' };
+
+        function stemWord(word) {
+            if (word.length > 4 && word.endsWith('ies')) return word.slice(0, -3) + 'y';
+            if (word.length > 4 && /(?:ses|xes|zes|ches|shes)$/.test(word)) return word.slice(0, -2);
+            if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
+            return word;
+        }
+
+        function normalizedWords(text) {
+            return String(text || '').toLowerCase()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-z0-9]+/g, ' ')
+                .trim().split(/\s+/).filter(Boolean).map(stemWord);
+        }
+
+        function hasKeyword(words, phrase) {
+            const target = normalizedWords(phrase);
+            if (!target.length) return false;
+            for (let i = 0; i <= words.length - target.length; i += 1) {
+                let same = true;
+                for (let j = 0; j < target.length; j += 1) {
+                    if (words[i + j] !== target[j]) { same = false; break; }
+                }
+                if (same) return true;
+            }
+            return false;
+        }
+
+        function promptMatched(text, groups) {
+            const words = normalizedWords(text);
+            if (!words.length || !groups?.length) return false;
+            const hits = groups.filter((group) => group.some((phrase) => hasKeyword(words, phrase))).length;
+            return hits >= Math.min(2, groups.length);
+        }
+
+        let s = { players: 3, phase: 'setup', turn: 0, prompt: '', keywords: [], steps: [], color: '#171923' };
         let drawing = false;
         let undoStack = [];
         let lastPoint = null;
@@ -1015,7 +1016,7 @@
             });
         }
         function showSetup() {
-            s.phase = 'setup'; s.turn = 0; s.steps = [];
+            s.phase = 'setup'; s.turn = 0; s.prompt = ''; s.keywords = []; s.steps = [];
             setSelectedPlayerCount();
             setPanel('phone-setup');
         }
@@ -1097,9 +1098,14 @@
             });
             const last = s.steps[s.steps.length - 1];
             if (last && last.type === 'guess') {
-                revealTitle.textContent = last.text.toLowerCase() === s.prompt.toLowerCase()
-                    ? 'Straight through — nailed it!'
-                    : 'Somewhere in there, something got lost.';
+                const exact = last.text.trim().toLowerCase() === s.prompt.trim().toLowerCase();
+                if (promptMatched(last.text, s.keywords)) {
+                    revealTitle.textContent = exact
+                        ? 'Straight through — nailed it!'
+                        : 'Close enough — the idea survived!';
+                } else {
+                    revealTitle.textContent = 'Somewhere in there, something got lost.';
+                }
             } else {
                 revealTitle.textContent = 'Here is what happened.';
             }
@@ -1161,7 +1167,8 @@
             });
         });
         startBtn.addEventListener('click', () => {
-            s.prompt = pick(prompts); s.turn = 0; s.steps = [];
+            const chosen = pick(prompts);
+            s.prompt = chosen.text; s.keywords = chosen.keywords; s.turn = 0; s.steps = [];
             showPass();
         });
         readyBtn.addEventListener('click', () => {
@@ -1188,14 +1195,14 @@
             start() {
                 drawing = false;
                 undoStack = [];
-                if (!s || !s.players) s = { players: 3, phase: 'setup', turn: 0, prompt: '', steps: [], color: '#171923' };
+                if (!s || !s.players) s = { players: 3, phase: 'setup', turn: 0, prompt: '', keywords: [], steps: [], color: '#171923' };
                 // Preserve the chosen player count for another chain; reset the rest.
                 s.turn = 0; s.steps = []; s.prompt = '';
                 showSetup();
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
             },
             stop() { drawing = false; lastPoint = null; },
-            debug: { state: () => s, showDraw, showGuess, showReveal },
+            debug: { state: () => s, showDraw, showGuess, showReveal, matches: (text) => promptMatched(text, s.keywords) },
         };
     }
 
@@ -1412,28 +1419,6 @@
             ctx.restore();
         }
 
-        function drawAim() {
-            if (!s.aim || s.phase !== 'aim') return;
-            const v = aimVector(s.aim);
-            const l = launch[s.turn];
-            if (!v) return;
-            ctx.save();
-            ctx.fillStyle = '#FFF7E2';
-            let x = l.x, y = l.y, vx = v.vx, vy = v.vy;
-            for (let i = 0; i < 40; i += 1) {
-                for (let k = 0; k < 2; k += 1) { vy += GRAVITY * .017; x += vx * .017; y += vy * .017; }
-                if (y > FLOOR || x < -20 || x > W + 20) break;
-                ctx.globalAlpha = .85 - i * .016;
-                ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-            }
-            ctx.globalAlpha = 1;
-            ctx.strokeStyle = colors[s.turn];
-            ctx.lineWidth = 3;
-            ctx.setLineDash([5, 8]);
-            ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(s.aim.x, s.aim.y); ctx.stroke();
-            ctx.restore();
-        }
-
         function draw() {
             drawBackground();
             drawTitle();
@@ -1447,7 +1432,6 @@
                 ctx.strokeStyle = '#17202a'; ctx.lineWidth = 3; ctx.stroke();
                 ctx.restore();
             }
-            drawAim();
             for (const b of s.bits) {
                 ctx.save(); ctx.globalAlpha = clamp(b.life * 2, 0, 1);
                 ctx.translate(b.x, b.y); ctx.rotate(b.spin); ctx.fillStyle = b.color;
