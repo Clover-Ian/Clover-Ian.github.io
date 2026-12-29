@@ -7,6 +7,9 @@
     'use strict';
 
     const PREFIX = 'iys-playground-room-v1-';
+    const QUICK_PREFIX = 'iys-playground-quick-v1-';
+    const QUICK_HELLO_MS = 700;
+    const QUICK_PEER_TTL_MS = 4200;
     const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     const CODE_LENGTH = 5;
     const ASSET_VERSION = '20261116d';
@@ -63,6 +66,17 @@
         return [...values].map((value) => value.toString(16).padStart(8, '0')).join('');
     }
 
+    function releaseClient(client, channel) {
+        if (!client || !channel) return;
+        try {
+            client.removeChannel(channel).then(() => {
+                try { client.realtime.disconnect(); } catch { /* already gone */ }
+            }).catch(() => {});
+        } catch {
+            try { client.realtime.disconnect(); } catch { /* already gone */ }
+        }
+    }
+
     function openRoom({ create, gameId, code, maxPlayers, handlers }) {
         return ensureSdk().then(() => new Promise((resolve, reject) => {
             const client = makeClient();
@@ -92,6 +106,8 @@
             let hostGone = false;
             let knownPresence = new Set();
             let joinTimer = 0;
+            let eventsArmed = false;
+            const queuedEvents = [];
 
             const room = {
                 code: roomCode,
@@ -108,6 +124,7 @@
                 hostSend,
                 lock,
                 leave,
+                arm,
             };
 
             function info() {
@@ -238,6 +255,16 @@
                 return send(kind, payload);
             }
 
+            // A quick match starts the game the instant both players are in the
+            // room. Keep early game events (especially the first turn/state)
+            // until the page has attached its game controller to this room.
+            function arm() {
+                if (eventsArmed || left) return;
+                eventsArmed = true;
+                const queued = queuedEvents.splice(0);
+                for (const item of queued) handlers.onEvent?.(item.kind, item.payload);
+            }
+
             async function lock(value) {
                 if (!isHost || left) return;
                 locked = Boolean(value);
@@ -273,7 +300,12 @@
             });
             channel.on('broadcast', { event: 'room-message' }, (message) => {
                 if (left || !message?.payload) return;
-                handlers.onEvent?.(message.payload.kind, message.payload);
+                const item = { kind: message.payload.kind, payload: message.payload };
+                if (!eventsArmed) {
+                    if (queuedEvents.length < 100) queuedEvents.push(item);
+                    return;
+                }
+                handlers.onEvent?.(item.kind, item.payload);
             });
 
             if (!isHost) joinTimer = setTimeout(() => failJoin(new Error('Room not found. Check the code and try again.')), 6500);
@@ -303,6 +335,351 @@
         }));
     }
 
+    /*
+     * Quick match puts every searcher into one broadcast channel per game.
+     * Searchers announce themselves with a short heartbeat, so stale Realtime
+     * presence entries can never be mistaken for a waiting player. Sorted
+     * client IDs are paired off; the lower ID in each pair opens a normal
+     * two-player room and advertises its room code to its partner only.
+     */
+    function quickMatch({ gameId, handlers = {} }) {
+        let settle = null;
+        const promise = new Promise((resolve, reject) => { settle = { resolve, reject }; });
+        if (!gameId) {
+            const error = new Error('Quick match needs a game.');
+            return { promise: Promise.reject(error), cancel() {} };
+        }
+
+        let settled = false;
+        let attemptNumber = 0;
+        let phase = 'idle';
+        let connectionErrors = 0;
+        const selfId = makeClientId();
+        const peers = new Map();
+        let queueClient = null;
+        let queueChannel = null;
+        let expectedHostId = '';
+        let currentRoom = null;
+        let sendInviteTimer = 0;
+        let hostWaitTimer = 0;
+        let inviteWaitTimer = 0;
+        let retryTimer = 0;
+        let helloTimer = 0;
+        let peerTimer = 0;
+        let pairTimer = 0;
+
+        function clearTimers() {
+            clearTimeout(sendInviteTimer);
+            clearTimeout(hostWaitTimer);
+            clearTimeout(inviteWaitTimer);
+            clearTimeout(retryTimer);
+            clearTimeout(helloTimer);
+            clearTimeout(peerTimer);
+            clearTimeout(pairTimer);
+            sendInviteTimer = 0;
+            hostWaitTimer = 0;
+            inviteWaitTimer = 0;
+            retryTimer = 0;
+            helloTimer = 0;
+            peerTimer = 0;
+            pairTimer = 0;
+        }
+
+        function releaseQueue() {
+            const client = queueClient;
+            const channel = queueChannel;
+            queueClient = null;
+            queueChannel = null;
+            releaseClient(client, channel);
+        }
+
+        function announceLeaving() {
+            const channel = queueChannel;
+            if (!channel) return;
+            try {
+                channel.send({
+                    type: 'broadcast',
+                    event: 'quick-leave',
+                    payload: { gameId, from: selfId },
+                }).catch(() => {});
+            } catch { /* the heartbeat timeout will also clear us */ }
+        }
+
+        function dispose(leaveRoom = false) {
+            announceLeaving();
+            clearTimers();
+            releaseQueue();
+            if (leaveRoom && currentRoom) {
+                const room = currentRoom;
+                currentRoom = null;
+                try { room.leave(); } catch { /* already gone */ }
+            }
+        }
+
+        function finishWith(room) {
+            if (settled) {
+                try { room.leave(); } catch { /* already gone */ }
+                return;
+            }
+            settled = true;
+            announceLeaving();
+            clearTimers();
+            releaseQueue();
+            currentRoom = null;
+            settle.resolve(room);
+        }
+
+        function failWith(error) {
+            if (settled) return;
+            settled = true;
+            dispose(true);
+            settle.reject(error);
+        }
+
+        function retrySoon(attempt, delay = 900) {
+            clearTimeout(retryTimer);
+            retryTimer = setTimeout(() => {
+                if (!settled && attempt === attemptNumber) beginAttempt();
+            }, delay);
+        }
+
+        function schedulePairing() {
+            if (pairTimer || settled || phase !== 'searching') return;
+            const attempt = attemptNumber;
+            pairTimer = setTimeout(() => {
+                pairTimer = 0;
+                if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+                const ids = [...peers.keys(), selfId].sort();
+                const index = ids.indexOf(selfId);
+                if (index < 0) return;
+                if (index % 2 === 0) {
+                    expectedHostId = '';
+                    clearTimeout(inviteWaitTimer);
+                    inviteWaitTimer = 0;
+                    const partner = ids[index + 1];
+                    if (partner) startHosting(attempt, partner);
+                } else {
+                    waitForHost(attempt, ids[index - 1]);
+                }
+            }, 60);
+        }
+
+        function startDiscovery(attempt, channel) {
+            clearTimeout(helloTimer);
+            clearTimeout(peerTimer);
+            clearTimeout(pairTimer);
+            helloTimer = 0;
+            peerTimer = 0;
+            pairTimer = 0;
+            const hello = () => {
+                if (settled || attempt !== attemptNumber || queueChannel !== channel) return;
+                if (phase !== 'searching' && phase !== 'hosting') return;
+                channel.send({
+                    type: 'broadcast',
+                    event: 'quick-hello',
+                    payload: { gameId, from: selfId },
+                }).catch(() => {});
+                helloTimer = setTimeout(hello, QUICK_HELLO_MS);
+            };
+            const prune = () => {
+                if (settled || attempt !== attemptNumber || queueChannel !== channel) return;
+                const cutoff = Date.now() - QUICK_PEER_TTL_MS;
+                let changed = false;
+                for (const [id, seen] of peers) {
+                    if (seen < cutoff) {
+                        peers.delete(id);
+                        changed = true;
+                    }
+                }
+                if (changed) schedulePairing();
+                if (phase === 'searching' || phase === 'hosting') {
+                    peerTimer = setTimeout(prune, QUICK_HELLO_MS);
+                }
+            };
+            hello();
+            peerTimer = setTimeout(prune, QUICK_HELLO_MS);
+            schedulePairing();
+        }
+
+        function waitForHost(attempt, hostId) {
+            if (phase !== 'searching') return;
+            if (expectedHostId === hostId && inviteWaitTimer) return;
+            expectedHostId = hostId;
+            clearTimeout(inviteWaitTimer);
+            inviteWaitTimer = setTimeout(() => {
+                if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+                beginAttempt();
+            }, 6500);
+        }
+
+        function startHosting(attempt, partnerId) {
+            if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+            phase = 'hosting';
+            clearTimeout(inviteWaitTimer);
+            inviteWaitTimer = 0;
+
+            openRoom({
+                create: true,
+                gameId,
+                maxPlayers: 2,
+                handlers: quickRoomHandlers(attempt),
+            }).then((room) => {
+                if (settled || attempt !== attemptNumber || phase !== 'hosting') {
+                    try { room.leave(); } catch { /* already gone */ }
+                    return;
+                }
+                currentRoom = room;
+
+                function invite() {
+                    if (settled || attempt !== attemptNumber || phase !== 'hosting' || !queueChannel) return;
+                    queueChannel.send({
+                        type: 'broadcast',
+                        event: 'quick-invite',
+                        payload: {
+                            gameId,
+                            from: selfId,
+                            targetId: partnerId,
+                            code: room.code,
+                        },
+                    }).catch(() => {});
+                    sendInviteTimer = setTimeout(invite, 650);
+                }
+                invite();
+
+                hostWaitTimer = setTimeout(() => {
+                    if (settled || attempt !== attemptNumber || phase !== 'hosting') return;
+                    phase = 'searching';
+                    const stale = currentRoom;
+                    currentRoom = null;
+                    if (stale) {
+                        try { stale.leave(); } catch { /* already gone */ }
+                    }
+                    beginAttempt();
+                }, 10000);
+            }).catch(() => {
+                if (settled || attempt !== attemptNumber) return;
+                // Keep the queue frozen until the retry replaces this attempt.
+                // Otherwise a discovery update could open a second host room.
+                phase = 'retrying';
+                retrySoon(attempt, 1100);
+            });
+        }
+
+        function joinQuickRoom(attempt, hostId, code) {
+            if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+            phase = 'joining';
+            announceLeaving();
+            clearTimers();
+            releaseQueue();
+            openRoom({
+                create: false,
+                gameId,
+                code,
+                handlers: quickRoomHandlers(attempt),
+            }).then((room) => {
+                if (settled || attempt !== attemptNumber || phase !== 'joining') {
+                    try { room.leave(); } catch { /* already gone */ }
+                    return;
+                }
+                phase = 'matched';
+                finishWith(room);
+            }).catch(() => {
+                if (settled || attempt !== attemptNumber) return;
+                phase = 'searching';
+                retrySoon(attempt, 900);
+            });
+        }
+
+        function quickRoomHandlers(attempt) {
+            return {
+                onLobby(info) {
+                    handlers.onLobby?.(info);
+                    if (!settled && attempt === attemptNumber && phase === 'hosting' && info.players.length >= 2) {
+                        phase = 'matched';
+                        finishWith(currentRoom);
+                    }
+                },
+                onEvent(kind, payload) { handlers.onEvent?.(kind, payload); },
+                onHostLeft() { handlers.onHostLeft?.(); },
+                onPlayerLeave(id) { handlers.onPlayerLeave?.(id); },
+                onError(message) { handlers.onError?.(message); },
+            };
+        }
+
+        function beginAttempt() {
+            if (settled) return;
+            clearTimers();
+            releaseQueue();
+            phase = 'searching';
+            expectedHostId = '';
+            peers.clear();
+            const attempt = ++attemptNumber;
+            const client = makeClient();
+            const channel = client.channel(`${QUICK_PREFIX}${gameId}`, {
+                config: {
+                    broadcast: { self: false },
+                },
+            });
+            queueClient = client;
+            queueChannel = channel;
+
+            channel.on('broadcast', { event: 'quick-hello' }, (message) => {
+                if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+                const payload = message?.payload;
+                if (!payload || payload.gameId !== gameId) return;
+                if (typeof payload.from !== 'string' || !payload.from || payload.from === selfId) return;
+                peers.set(payload.from, Date.now());
+                schedulePairing();
+            });
+            channel.on('broadcast', { event: 'quick-invite' }, (message) => {
+                if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+                const payload = message?.payload;
+                if (!payload || payload.gameId !== gameId || payload.targetId !== selfId) return;
+                if (expectedHostId && payload.from !== expectedHostId) return;
+                if (typeof payload.from !== 'string' || !payload.from) return;
+                const code = normalizeCode(payload.code);
+                if (code.length !== CODE_LENGTH) return;
+                joinQuickRoom(attempt, payload.from, code);
+            });
+            channel.on('broadcast', { event: 'quick-leave' }, (message) => {
+                if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+                const payload = message?.payload;
+                if (!payload || payload.gameId !== gameId) return;
+                if (typeof payload.from !== 'string' || !payload.from || payload.from === selfId) return;
+                if (peers.delete(payload.from)) schedulePairing();
+            });
+            channel.subscribe((status) => {
+                // Once a guest accepts an invite (or a host opens its room), the
+                // queue channel is only being torn down. A late status callback
+                // must not fail a room that is already connecting.
+                if (settled || attempt !== attemptNumber || phase !== 'searching') return;
+                if (status === 'SUBSCRIBED') {
+                    connectionErrors = 0;
+                    startDiscovery(attempt, channel);
+                } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    connectionErrors += 1;
+                    if (connectionErrors >= 3) {
+                        failWith(new Error('Quick match is unavailable right now. Check your connection and try again.'));
+                    } else if (phase === 'searching') {
+                        retrySoon(attempt, 900 * connectionErrors);
+                    }
+                }
+            });
+        }
+
+        function cancel() {
+            if (settled) return;
+            settled = true;
+            dispose(true);
+            const error = new Error('Quick match canceled.');
+            error.name = 'AbortError';
+            settle.reject(error);
+        }
+
+        beginAttempt();
+        return { promise, cancel };
+    }
+
     window.IYSPlaygroundRooms = {
         createRoom({ gameId, maxPlayers = 8, handlers = {} }) {
             return openRoom({ create: true, gameId, maxPlayers, handlers });
@@ -310,6 +687,7 @@
         joinRoom({ gameId, code, handlers = {} }) {
             return openRoom({ create: false, gameId, code, handlers });
         },
+        quickMatch,
         normalizeCode,
         codeLength: CODE_LENGTH,
     };

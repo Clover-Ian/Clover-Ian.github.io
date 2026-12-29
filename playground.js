@@ -1786,12 +1786,12 @@
     const onlineConfigs = {
         telephone: {
             title: 'Doodle Telephone',
-            intro: 'Play from separate devices. Create a room, share the link, and the host can start with 2–8 players.',
+            intro: 'Play from separate devices. Create a room for 2–8 players, or quick match with one random player.',
             minPlayers: 2, maxPlayers: 8, startLabel: 'Start a chain →',
         },
         chalk: {
             title: 'Chalk Wars',
-            intro: 'Play this duel on two devices. One person creates a room; the other joins with the code.',
+            intro: 'Play this duel on two devices. Create a private room for a friend, or quick match with a random opponent.',
             minPlayers: 2, maxPlayers: 2, startLabel: 'Start the duel →',
         },
     };
@@ -1800,6 +1800,7 @@
     const onlineIntro = $('#pg-room-intro');
     const roomChooser = $('#pg-room-chooser');
     const roomLobby = $('#pg-room-lobby');
+    const roomSearch = $('#pg-room-search');
     const roomCodeInput = $('#pg-room-code-input');
     const roomCodeView = $('#pg-room-code-view');
     const roomStatus = $('#pg-room-status');
@@ -1807,6 +1808,8 @@
     const roomPlayers = $('#pg-room-players');
     const roomMessage = $('#pg-room-message');
     const roomCreate = $('#pg-room-create');
+    const roomQuick = $('#pg-room-quick');
+    const roomQuickCancel = $('#pg-room-quick-cancel');
     const roomJoinForm = $('#pg-room-join-form');
     const roomJoin = roomJoinForm.querySelector('button[type="submit"]');
     const roomStart = $('#pg-room-start');
@@ -1816,6 +1819,7 @@
     const onlineOpenButtons = $$('[id$="-online-open"]');
     const noticeEl = $('#pg-notice');
     let onlineSession = null;
+    let quickSession = null;
     let dialogGameId = null;
     let roomRequestId = 0;
     let noticeTimer = 0;
@@ -1836,12 +1840,22 @@
     function setDialogBusy(busy) {
         onlineDialog.dataset.busy = busy ? '1' : '0';
         roomCreate.disabled = busy;
+        roomQuick.disabled = busy;
         roomJoin.disabled = busy;
         roomCodeInput.disabled = busy;
     }
 
     function setOnlineButtons(disabled) {
         onlineOpenButtons.forEach((button) => { button.disabled = disabled; });
+    }
+
+    function stopQuickSearch() {
+        const search = quickSession;
+        if (!search) return false;
+        quickSession = null;
+        roomRequestId += 1;
+        try { search.controller?.cancel?.(); } catch { /* already stopping */ }
+        return true;
     }
 
     function clearInviteQuery() {
@@ -1879,6 +1893,7 @@
         onlineIntro.textContent = config.intro;
         roomChooser.hidden = false;
         roomLobby.hidden = true;
+        roomSearch.hidden = true;
         roomCodeInput.value = window.IYSPlaygroundRooms.normalizeCode(code);
         setRoomMessage(roomCodeInput.value ? 'Join room ' + roomCodeInput.value + ' to enter.' : '');
         setDialogBusy(false);
@@ -1890,6 +1905,7 @@
         if (!config) return;
         roomChooser.hidden = true;
         roomLobby.hidden = false;
+        roomSearch.hidden = true;
         roomCodeView.textContent = info.code;
         roomYou.textContent = info.selfIndex >= 0
             ? 'You are Player ' + (info.selfIndex + 1) + (info.isHost ? ' · host' : '')
@@ -1935,6 +1951,17 @@
         roomStart.textContent = config.startLabel;
     }
 
+    function renderQuickSearch() {
+        const config = onlineConfigs[dialogGameId];
+        if (!config) return;
+        onlineIntro.textContent = 'One random player, one quick game. No room code needed.';
+        roomChooser.hidden = true;
+        roomLobby.hidden = true;
+        roomSearch.hidden = false;
+        setRoomMessage('');
+        setDialogBusy(true);
+    }
+
     function onlineRoomHandlers() {
         return {
             onLobby(info) {
@@ -1974,6 +2001,12 @@
             endOnlineSession('', {});
             return;
         }
+        if (stopQuickSearch()) {
+            setDialogBusy(false);
+            if (onlineDialog.open) onlineDialog.close();
+            clearInviteQuery();
+            return;
+        }
         roomRequestId += 1;
         setDialogBusy(false);
         if (onlineDialog.open) onlineDialog.close();
@@ -1983,6 +2016,8 @@
     function endOnlineSession(message = '', options = {}) {
         const session = onlineSession;
         if (!session) {
+            stopQuickSearch();
+            setDialogBusy(false);
             if (onlineDialog.open) onlineDialog.close();
             return;
         }
@@ -2018,11 +2053,15 @@
                 room.leave();
                 return;
             }
-            onlineSession = { gameId, room, ctx: makeOnlineContext(room), started: false };
+            const session = { gameId, room, ctx: makeOnlineContext(room), started: false, quick: false };
+            onlineSession = session;
             setDialogBusy(false);
             setOnlineButtons(true);
             setRoomMessage('');
-            renderRoomLobby(onlineSession.ctx.info);
+            clearInviteQuery();
+            room.arm?.();
+            if (onlineSession !== session || session.started) return;
+            renderRoomLobby(session.ctx.info);
         } catch (error) {
             if (request !== roomRequestId) return;
             setDialogBusy(false);
@@ -2052,17 +2091,70 @@
                 room.leave();
                 return;
             }
-            onlineSession = { gameId, room, ctx: makeOnlineContext(room), started: false };
+            const session = { gameId, room, ctx: makeOnlineContext(room), started: false, quick: false };
+            onlineSession = session;
             setDialogBusy(false);
             setOnlineButtons(true);
             setRoomMessage('');
             clearInviteQuery();
-            renderRoomLobby(onlineSession.ctx.info);
+            room.arm?.();
+            if (onlineSession !== session || session.started) return;
+            renderRoomLobby(session.ctx.info);
         } catch (error) {
             if (request !== roomRequestId) return;
             setDialogBusy(false);
             setRoomMessage(error?.message || 'Could not join that room.', true);
         }
+    }
+
+    function startQuickMatch() {
+        if (onlineSession || quickSession || onlineDialog.dataset.busy === '1') return;
+        const gameId = dialogGameId;
+        if (!onlineConfigs[gameId]) return;
+        const request = ++roomRequestId;
+        renderQuickSearch();
+
+        let controller;
+        try {
+            controller = window.IYSPlaygroundRooms.quickMatch({
+                gameId, handlers: onlineRoomHandlers(),
+            });
+        } catch (error) {
+            setDialogBusy(false);
+            renderRoomChooser(gameId);
+            setRoomMessage(error?.message || 'Could not start quick match.', true);
+            return;
+        }
+
+        const search = { gameId, request, controller };
+        quickSession = search;
+        controller.promise.then((room) => {
+            if (quickSession !== search || request !== roomRequestId || !onlineDialog.open) {
+                if (quickSession === search) quickSession = null;
+                try { room.leave(); } catch { /* already gone */ }
+                return;
+            }
+            quickSession = null;
+            const session = {
+                gameId, room, ctx: makeOnlineContext(room), started: false, quick: true,
+            };
+            onlineSession = session;
+            setDialogBusy(false);
+            setOnlineButtons(true);
+            setRoomMessage('');
+            clearInviteQuery();
+            room.arm?.();
+            if (onlineSession !== session || session.started) return;
+            renderRoomLobby(session.ctx.info);
+            if (session.ctx.info.isHost) startOnlineFromLobby();
+        }).catch((error) => {
+            if (quickSession !== search || request !== roomRequestId) return;
+            quickSession = null;
+            if (error?.name === 'AbortError') return;
+            setDialogBusy(false);
+            renderRoomChooser(gameId);
+            setRoomMessage(error?.message || 'Could not start quick match. Check your connection and try again.', true);
+        });
     }
 
     async function startOnlineFromLobby() {
@@ -2138,6 +2230,12 @@
         button.addEventListener('click', () => openOnlineDialog(id));
     });
     roomCreate.addEventListener('click', createOnlineRoom);
+    roomQuick.addEventListener('click', startQuickMatch);
+    roomQuickCancel.addEventListener('click', () => {
+        if (!stopQuickSearch()) return;
+        setDialogBusy(false);
+        renderRoomChooser(dialogGameId);
+    });
     roomJoinForm.addEventListener('submit', (event) => {
         event.preventDefault();
         joinOnlineRoom(roomCodeInput.value);

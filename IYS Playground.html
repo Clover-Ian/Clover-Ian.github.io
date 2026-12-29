@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#FFF7E2">
-    <meta name="description" content="IYS Playground — five quick browser games for the ten minutes between lessons. Doodle Telephone and Chalk Wars can also be played online with friends.">
+    <meta name="description" content="IYS Playground — five quick browser games for IYS account holders. Play solo, or quick-match and play Doodle Telephone and Chalk Wars online with friends.">
     <title>IYS Playground</title>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
     <link rel="icon" href="favicon.ico">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
-    <link rel="stylesheet" href="playground.css?v=20261229b">
+    <link rel="stylesheet" href="playground.css?v=20261229c">
 </head>
-<body>
+<body class="pg-auth-locked">
 <a class="pg-skip" href="#pg-main">Skip to the games</a>
 
 <header class="pg-header">
@@ -24,8 +24,29 @@
             <a href="IYS Lab.html">IYS Lab</a>
             <a href="IYS Website.html">IYS Website</a>
         </nav>
+        <div class="pg-account" id="pg-account" hidden>
+            <span class="pg-account-name" id="pg-account-name"></span>
+            <button class="pg-account-signout" type="button" id="pg-account-signout">Sign out</button>
+        </div>
     </div>
 </header>
+
+<section class="pg-auth-gate" id="pg-auth-gate" aria-labelledby="pg-auth-title">
+    <div class="pg-auth-card">
+        <span class="pg-auth-shape pg-auth-shape--sun" aria-hidden="true">+3</span>
+        <span class="pg-auth-shape pg-auth-shape--sky" aria-hidden="true">✦</span>
+        <p class="pg-kicker">IYS Playground</p>
+        <h1 id="pg-auth-title">Sign in to play.</h1>
+        <p class="pg-auth-lede" id="pg-auth-lede">The games and online rooms are for IYS account holders. Sign in once and we'll bring you straight back here.</p>
+        <p class="pg-auth-status" id="pg-auth-status" role="status" aria-live="polite">Checking your IYS account…</p>
+        <div class="pg-auth-actions" id="pg-auth-actions" hidden>
+            <a class="pg-btn" id="pg-auth-signin" href="IYS Account Sign In.html">Sign in</a>
+            <a class="pg-btn pg-btn-quiet" id="pg-auth-signup" href="IYS Account Sign Up.html">Create an account</a>
+        </div>
+        <button class="pg-auth-retry" id="pg-auth-retry" type="button" hidden>Try again</button>
+        <noscript><p class="pg-auth-status">JavaScript is needed to check your account. <a href="IYS Account Sign In.html">Sign in</a> or <a href="IYS Account Sign Up.html">create an account</a>.</p></noscript>
+    </div>
+</section>
 
 <main id="pg-main" tabindex="-1">
     <section id="pg-lobby" class="pg-lobby" aria-labelledby="pg-title">
@@ -36,7 +57,7 @@
                     <span class="pg-title-iys">IYS</span>
                     <span class="pg-title-big">Playground</span>
                 </h1>
-                <p class="pg-lede">Five little games for the ten minutes between lessons. Pick one and play, or start an online room for Doodle Telephone and Chalk Wars. Solo best scores stay on this device.</p>
+                <p class="pg-lede">Five little games for the ten minutes between lessons. Play solo, or get paired online for Doodle Telephone and Chalk Wars. Solo best scores stay on this device.</p>
             </div>
             <div class="pg-hero-deco" aria-hidden="true">
                 <span class="pg-sticker pg-sticker--sun">+3</span>
@@ -55,7 +76,7 @@
 
         <div class="pg-pick-row">
             <h2>Pick a game</h2>
-            <p>No downloads. No accounts. Go.</p>
+            <p>No downloads. Pick a game. Go.</p>
         </div>
 
         <div class="pg-grid">
@@ -314,6 +335,13 @@
         <p class="pg-room-intro" id="pg-room-intro"></p>
 
         <div class="pg-room-chooser" id="pg-room-chooser">
+            <div class="pg-room-choice pg-room-choice--quick">
+                <div class="pg-room-quick-copy">
+                    <h3>Quick match</h3>
+                    <p>Get paired with one random player. No code needed — we'll start as soon as you're both in.</p>
+                </div>
+                <button class="pg-btn" type="button" id="pg-room-quick">Find a player</button>
+            </div>
             <div class="pg-room-choice">
                 <h3>Create a room</h3>
                 <p>Start one and send the invite link to everyone playing.</p>
@@ -328,6 +356,16 @@
                         <button class="pg-btn" type="submit">Join</button>
                     </div>
                 </form>
+            </div>
+        </div>
+
+        <div class="pg-room-search" id="pg-room-search" hidden>
+            <p class="pg-phone-label">Quick match</p>
+            <h3 id="pg-quick-title">Looking for another player…</h3>
+            <p class="pg-room-search-copy" id="pg-quick-status">We'll pair you with the next person who picks quick match. Your game starts automatically.</p>
+            <div class="pg-room-radar" aria-hidden="true"><span></span><span></span><b>?</b></div>
+            <div class="pg-room-actions">
+                <button class="pg-btn pg-btn-quiet" type="button" id="pg-room-quick-cancel">Cancel search</button>
             </div>
         </div>
 
@@ -357,7 +395,8 @@
     <p><a href="IYS Lab.html">IYS Lab</a> · <a href="IYS Website.html">IYS Website</a></p>
 </footer>
 
-<script src="playground-rooms.js?v=20261229a"></script>
-<script src="playground.js?v=20261229d"></script>
+<script src="supabase.js?v=20261116d" defer></script>
+<script src="supabase-config.js?v=20261116d" defer></script>
+<script src="playground-auth.js?v=20261229d" defer></script>
 </body>
 </html>
