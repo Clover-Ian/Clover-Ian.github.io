@@ -93,7 +93,7 @@
       title: 'Website',
       columns: [
         { heading: 'IYS Website', links: [
-          ['IYS Arcade', 'IYS Arcade.html'],
+          ['IYS Lab', 'IYS Lab.html'],
           ['IYS Playground', 'IYS Playground.html'],
           ['IYS Critters', 'IYS Critters.html'],
           ['IYS Community', 'IYS Community Home.html'],

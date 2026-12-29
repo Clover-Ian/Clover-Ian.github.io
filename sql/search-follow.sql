@@ -1,5 +1,7 @@
 -- 搜索 + 关注 + 公开资料
 
+-- allow_follow is a legacy compatibility column. Following is always allowed;
+-- follow_user no longer reads this flag and set_allow_follow has been removed.
 alter table public.profiles
     add column if not exists allow_follow boolean not null default true;
 
@@ -68,8 +70,6 @@ language plpgsql
 security definer
 set search_path = public, auth
 as $$
-declare
-    allowed boolean;
 begin
     if auth.uid() is null then
         return jsonb_build_object('ok', false, 'reason', 'signin');
@@ -77,10 +77,8 @@ begin
     if p_target = auth.uid() then
         return jsonb_build_object('ok', false, 'reason', 'self');
     end if;
-
-    select allow_follow into allowed from public.profiles where id = p_target;
-    if allowed is distinct from true then
-        return jsonb_build_object('ok', false, 'reason', 'closed');
+    if not exists (select 1 from auth.users where id = p_target) then
+        return jsonb_build_object('ok', false, 'reason', 'not-found');
     end if;
 
     insert into public.follows (follower, followee)
@@ -111,28 +109,6 @@ $$;
 
 grant execute on function public.follow_user(uuid) to authenticated;
 grant execute on function public.unfollow_user(uuid) to authenticated;
-
--- 设置是否允许被关注
-create or replace function public.set_allow_follow(p_allow boolean)
-returns boolean
-language plpgsql
-security definer
-set search_path = public, auth
-as $$
-begin
-    if auth.uid() is null then
-        return false;
-    end if;
-
-    update public.profiles
-       set allow_follow = coalesce(p_allow, true)
-     where id = auth.uid();
-
-    return true;
-end;
-$$;
-
-grant execute on function public.set_allow_follow(boolean) to authenticated;
 
 -- 公开资料 + 统计
 create or replace function public.public_profile(p_username text)

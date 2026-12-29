@@ -10,7 +10,12 @@ language is not English. Keys are normalised English text from HTML text nodes,
   signed-in visitors, in Supabase user metadata (`website_language`). `auto`
   means follow the browser/device language.
 - The Settings → Language tab is on `IYS Account Profile.html`; the global
-  runtime is loaded by every page.
+  runtime is loaded by every site page. The old `IYS Arcade.html` URL is now
+  only a redirect to `IYS Lab.html`.
 - Current packs are machine-translated. Edit values here to improve wording;
-  product names (IYS, IYS PDF, IYS Playground, IYM, macOS) are intentionally
+  product names (IYS, IYS Lab, IYS PDF, IYS Playground, IYM, macOS) are intentionally
   kept untranslated.
+- Language names in the Settings language picker are endonyms (English,
+  简体中文, Deutsch, …) and are marked `notranslate`; they never change with
+  the selected interface language. `Follow system` is the only translated
+  label in that control.

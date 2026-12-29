@@ -19,6 +19,7 @@
     const META_KEY = 'website_language';
     const scriptURL = document.currentScript?.src || new URL('site-language.js', location.href).href;
     const baseURL = new URL('.', scriptURL);
+    const assetVersion = new URL(scriptURL).searchParams.get('v') || '1';
     const SKIP_SELECTOR = 'script, style, noscript, code, kbd, pre, .notranslate';
     const ATTRIBUTES = ['placeholder', 'aria-label', 'title', 'alt'];
 
@@ -98,7 +99,7 @@
         if (dictCode === code && dictCode !== 'en') return dict;
         if (dictPromise && pendingCode === code) return dictPromise;
         pendingCode = code;
-        dictPromise = fetch(new URL('i18n/' + code + '.json', baseURL), { cache: 'force-cache' })
+        dictPromise = fetch(new URL('i18n/' + code + '.json?v=' + encodeURIComponent(assetVersion), baseURL), { cache: 'force-cache' })
             .then((response) => response.ok ? response.json() : {})
             .catch(() => ({}));
         try {
@@ -205,6 +206,94 @@
         document.querySelectorAll('[data-language-select]').forEach((select) => {
             if (select.value !== pref) select.value = pref;
         });
+        document.querySelectorAll('[data-language-picker]').forEach((picker) => {
+            paintLanguagePicker(picker, pref);
+        });
+    }
+
+    function paintLanguagePicker(picker, pref = readPreference()) {
+        const trigger = picker.querySelector('[data-language-trigger]');
+        const label = picker.querySelector('[data-language-current]');
+        const options = [...picker.querySelectorAll('[data-language-option]')];
+
+        if (trigger) {
+            trigger.setAttribute('aria-expanded', picker.classList.contains('is-open') ? 'true' : 'false');
+        }
+        options.forEach((option) => {
+            const selected = option.dataset.languageOption === pref;
+            option.setAttribute('aria-selected', selected ? 'true' : 'false');
+            option.classList.toggle('is-selected', selected);
+            option.tabIndex = -1;
+        });
+
+        if (!label) return;
+        if (pref === 'auto') {
+            label.textContent = translated('Follow system');
+            label.classList.remove('notranslate');
+            label.setAttribute('lang', languageInfo(currentCode).html);
+        } else {
+            label.textContent = languageInfo(pref).label;
+            label.classList.add('notranslate');
+            label.setAttribute('lang', languageInfo(pref).html);
+        }
+    }
+
+    function closeLanguagePicker(picker, restoreFocus = false) {
+        const trigger = picker.querySelector('[data-language-trigger]');
+        const menu = picker.querySelector('[data-language-menu]');
+        picker.classList.remove('is-open');
+        if (menu) menu.hidden = true;
+        if (menu) {
+            menu.style.removeProperty('position');
+            menu.style.removeProperty('top');
+            menu.style.removeProperty('left');
+            menu.style.removeProperty('width');
+            menu.style.removeProperty('max-height');
+        }
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) trigger?.focus();
+    }
+
+    function positionLanguagePicker(picker) {
+        const trigger = picker.querySelector('[data-language-trigger]');
+        const menu = picker.querySelector('[data-language-menu]');
+        if (!trigger || !menu) return;
+
+        // Fixed positioning keeps the menu clear of the Settings panel's
+        // scroll container, including when the page is phone-width.
+        const gap = 8;
+        const margin = 12;
+        const rect = trigger.getBoundingClientRect();
+        const viewportWidth = window.innerWidth || document.documentElement.clientWidth;
+        const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+        const width = Math.min(rect.width, viewportWidth - margin * 2);
+        const below = viewportHeight - rect.bottom - gap - margin;
+        const above = rect.top - gap - margin;
+        const openUp = below < 200 && above > below;
+        const available = Math.min(420, openUp ? above : below);
+
+        menu.style.position = 'fixed';
+        menu.style.left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin)) + 'px';
+        menu.style.width = width + 'px';
+        menu.style.maxHeight = Math.max(120, available) + 'px';
+        const menuHeight = menu.offsetHeight;
+        const top = openUp
+            ? Math.max(margin, rect.top - gap - menuHeight)
+            : Math.min(rect.bottom + gap, Math.max(margin, viewportHeight - menuHeight - margin));
+        menu.style.top = top + 'px';
+    }
+
+    function openLanguagePicker(picker) {
+        const trigger = picker.querySelector('[data-language-trigger]');
+        const menu = picker.querySelector('[data-language-menu]');
+        if (!trigger || !menu) return;
+        menu.hidden = false;
+        picker.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        positionLanguagePicker(picker);
+        const options = [...menu.querySelectorAll('[data-language-option]')];
+        const selected = options.find((option) => option.getAttribute('aria-selected') === 'true') || options[0];
+        selected?.focus();
     }
 
     function setStatus(text) {
@@ -278,6 +367,74 @@
                 await setPreference(select.value, { sync: true });
             });
         });
+
+        document.querySelectorAll('[data-language-picker]').forEach((picker) => {
+            if (picker.dataset.languageBound === '1') return;
+            picker.dataset.languageBound = '1';
+            const trigger = picker.querySelector('[data-language-trigger]');
+            const menu = picker.querySelector('[data-language-menu]');
+            if (!trigger || !menu) return;
+
+            trigger.addEventListener('click', () => {
+                if (picker.classList.contains('is-open')) closeLanguagePicker(picker, true);
+                else openLanguagePicker(picker);
+            });
+
+            trigger.addEventListener('keydown', (event) => {
+                if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+                event.preventDefault();
+                openLanguagePicker(picker);
+            });
+
+            menu.addEventListener('click', (event) => {
+                const option = event.target.closest('[data-language-option]');
+                if (!option) return;
+                closeLanguagePicker(picker, true);
+                setPreference(option.dataset.languageOption, { sync: true });
+            });
+
+            menu.addEventListener('keydown', (event) => {
+                const options = [...menu.querySelectorAll('[data-language-option]')];
+                const index = options.indexOf(document.activeElement);
+                if (!options.length) return;
+
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    closeLanguagePicker(picker, true);
+                    return;
+                }
+
+                let nextIndex = null;
+                if (event.key === 'ArrowDown') nextIndex = (index + 1 + options.length) % options.length;
+                else if (event.key === 'ArrowUp') nextIndex = (index - 1 + options.length) % options.length;
+                else if (event.key === 'Home') nextIndex = 0;
+                else if (event.key === 'End') nextIndex = options.length - 1;
+                if (nextIndex === null) return;
+
+                event.preventDefault();
+                options[nextIndex].focus();
+            });
+
+            document.addEventListener('pointerdown', (event) => {
+                if (picker.classList.contains('is-open') && !picker.contains(event.target)) {
+                    closeLanguagePicker(picker);
+                }
+            });
+
+            picker.addEventListener('focusout', (event) => {
+                if (!picker.contains(event.relatedTarget)) closeLanguagePicker(picker);
+            });
+
+            const keepPickerPositioned = (event) => {
+                if (!picker.classList.contains('is-open')) return;
+                if (event?.type === 'scroll' && event.target && menu.contains(event.target)) return;
+                positionLanguagePicker(picker);
+            };
+            window.addEventListener('scroll', keepPickerPositioned, true);
+            window.addEventListener('resize', keepPickerPositioned);
+        });
+
+        refreshControls();
     }
 
     function start() {

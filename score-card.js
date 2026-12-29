@@ -40,7 +40,7 @@
 
     ctx.fillStyle = 'rgba(29,29,31,0.55)';
     ctx.font = `600 20px ${SANS}`;
-    ctx.fillText('IYS ARCADE', 70, 180);
+    ctx.fillText('IYS LAB', 70, 180);
 
     ctx.fillStyle = '#1d1d1f';
     ctx.font = `700 88px ${SERIF}`;
@@ -100,7 +100,7 @@
       canvas.toBlob((blob) => {
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `iys-arcade-${data.test.toLowerCase().replace(/\s+/g, '-')}.png`;
+        link.download = `iys-lab-${data.test.toLowerCase().replace(/\s+/g, '-')}.png`;
         link.click();
         URL.revokeObjectURL(link.href);
       }, 'image/png');

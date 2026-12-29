@@ -229,7 +229,7 @@
         sequence: (v) => `level ${v}`, aim: (v) => `${Math.round(v)} ms`,
         circle: (v) => `${v} pts`,
       };
-      sections.push(activitySection('Arcade bests', arcade.map((score) => activityRow(`
+      sections.push(activitySection('IYS Lab bests', arcade.map((score) => activityRow(`
           <strong>${esc(names[score.test] || score.test)}</strong>
           <span class="activity-sub">${esc((values[score.test] || String)(score.value))}</span>`,
           score.created_at))));
@@ -316,11 +316,6 @@
       return;
     }
 
-    if (!data.allow_follow) {
-      say('This account is not accepting followers.');
-      return;
-    }
-
     let following = false;
     try {
       const { data: mine } = await client.rpc('my_following');
@@ -344,9 +339,7 @@
         } else {
           const { data: result } = await client.rpc('follow_user', { p_target: data.id });
           if (result?.ok === false) {
-            say(result.reason === 'closed'
-              ? 'This account is not accepting followers.'
-              : 'Could not follow this account.', true);
+            say('Could not follow this account.', true);
             return;
           }
           following = true;
