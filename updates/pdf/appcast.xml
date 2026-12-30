@@ -19,7 +19,7 @@
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.1.1/updates/pdf/IYS-PDF_v4.1.1_macOS_Arm64.zip"
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@908443a56cd9365971503e3f458cda6e2d5509e1/updates/pdf/IYS-PDF_v4.1.1_macOS_Arm64.zip"
                        length="3762207" type="application/octet-stream"
                        sparkle:edSignature="C06/UsdHSuCjmdUsw7y+kMG2f8JLe9/rBun2cXaDHMZm8tUSS3Vi5ZelguHNLkC/RXFMYjYzvnIHKzUpo7/6Dw==" />
         </item>
