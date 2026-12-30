@@ -4019,14 +4019,15 @@ body.theme-dark .site-header {
     border-bottom-color: rgb(255 255 255 / 10%);
 }
 
+/* 深色页只改品牌和主导航；账号区（Inbox 图标、账号胶囊、下拉菜单）全站保持同一套颜色。 */
 body.theme-dark .brand,
-body.theme-dark .nav-links a,
+body.theme-dark .nav-links .nav-main a,
 body.theme-dark .mega-link,
 body.theme-dark .mega-link-name {
     color: #f5f5f7;
 }
 
-body.theme-dark .nav-links a:hover,
+body.theme-dark .nav-links .nav-main a:hover,
 body.theme-dark .mega-link:hover .mega-link-name {
     color: #fff;
 }
@@ -4137,34 +4138,6 @@ body.theme-dark .announcement-bar {
 
 body.theme-dark .announcement-text {
     color: rgb(255 255 255 / 70%);
-}
-
-/* 深色页：导航里的 Inbox / 头像必须看得见 */
-body.theme-dark .nav-inbox {
-    background: rgb(255 255 255 / 10%);
-    border-color: rgb(255 255 255 / 22%);
-    color: #fff;
-}
-
-body.theme-dark .nav-inbox:hover {
-    background: rgb(255 255 255 / 18%);
-    border-color: #fff;
-}
-
-body.theme-dark .nav-inbox svg {
-    stroke: currentColor;
-}
-
-body.theme-dark .account-nav-user,
-body.theme-dark .account-nav-link.account-nav-user {
-    background: rgb(255 255 255 / 10%);
-    border-color: rgb(255 255 255 / 22%);
-    color: #fff;
-}
-
-body.theme-dark .account-nav-avatar,
-body.theme-dark .account-nav-user img {
-    background: rgb(255 255 255 / 16%);
 }
 
 /* 深色页对比度稍微提一点 */
@@ -8668,4 +8641,3 @@ html.is-searching { overflow: hidden; }
     color: var(--muted);
     flex: none;
 }
-
