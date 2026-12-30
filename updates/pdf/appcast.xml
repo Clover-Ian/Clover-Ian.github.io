@@ -3,26 +3,25 @@
     <channel>
         <title>IYS PDF</title>
         <item>
-            <title>4.0.6</title>
-            <pubDate>Sun, 27 Dec 2026 12:55:15 +0800</pubDate>
-            <sparkle:version>69</sparkle:version>
-            <sparkle:shortVersionString>4.0.6</sparkle:shortVersionString>
+            <title>4.1.1</title>
+            <pubDate>Wed, 30 Dec 2026 15:43:37 +0800</pubDate>
+            <sparkle:version>80</sparkle:version>
+            <sparkle:shortVersionString>4.1.1</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
             <description><![CDATA[
-<h2>IYS PDF 4.0.6</h2>
-<h3>Page number field</h3>
+<h2>IYS PDF 4.1.1</h2>
+<h3>QR code scanning</h3>
 <ul>
-<li>Fixed the intermittent grey selection that could remain after pressing Return.</li>
-<li>The page number now uses a plain Text view in the same rounded input-box style while resting, and only swaps to the editable TextField while you are typing. After Return it swaps back immediately, so no stale AppKit field-editor selection can be painted.</li>
-<li>This replaces the timing-dependent cleanup from 4.0.5, which could work in one run and leave the selection in another.</li>
-<li>Typing a page number, Return, clicking elsewhere, invalid input handling and the stable digit baseline from 4.0.4 all remain unchanged.</li>
+<li>Fixed a bug where a QR code in an image dragged into an open PDF (or inserted with ⇧⌘I) could not be found by Scan QR Code until the file had been saved and flattened into a new PDF.</li>
+<li>Scan QR Code now renders the page as it is currently displayed: the original PDF page plus any unsaved marks on it, including inserted images, text and shapes.</li>
+<li>QR codes already in the PDF, plus Copy and Open Link, are unchanged.</li>
 </ul>
 <h3>Requirements</h3>
 <p>macOS 26 or later and Apple Silicon (arm64).</p>
 ]]></description>
-            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.0.6/updates/pdf/IYS-PDF_v4.0.6_macOS_Arm64.zip"
-                       length="3665666" type="application/octet-stream"
-                       sparkle:edSignature="WtUrVAa65JVklapR57xECkc92e8V+I/2dGzdbu1/l6//LwC966EAdgNv/xp10GFOyan//u9n8Cifg0cdQQBlDg==" />
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@v4.1.1/updates/pdf/IYS-PDF_v4.1.1_macOS_Arm64.zip"
+                       length="3853063" type="application/octet-stream"
+                       sparkle:edSignature="itdCclHOUXr36musPTfE9bQNSbZ+yV61NCXwcNqOVjMA4ufIgCF0ffeLCHG1PIP2L8q4O3MOb+A5zXskTStfCQ==" />
         </item>
     </channel>
 </rss>
