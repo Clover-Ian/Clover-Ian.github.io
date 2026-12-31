@@ -164,6 +164,14 @@
     color: #003a86;
 }
 
+.swc-promo .swc-promo-cta {
+    min-height: 54px;
+    padding: 15px 30px;
+    font-size: 18px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgb(0 28 80 / 28%);
+}
+
 .swc-promo .text-link {
     color: #fff;
 }
