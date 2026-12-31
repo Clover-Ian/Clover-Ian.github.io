@@ -11,13 +11,18 @@
     const MAX_LABELS = 5;
 
     const ICON_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-    const ICON_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+    const ICON_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.icns'];
     const ICON_MIME = {
         '.png': 'image/png',
         '.jpg': 'image/jpeg',
         '.jpeg': 'image/jpeg',
         '.webp': 'image/webp',
         '.gif': 'image/gif',
+        '.icns': 'image/icns',
+    };
+    const ICNS_SIZES = {
+        icp4: 16, icp5: 32, icp6: 64, ic07: 128, ic08: 256, ic09: 512, ic10: 1024,
+        ic11: 32, ic12: 64, ic13: 256, ic14: 512, ic04: 16, ic05: 32,
     };
     const SOFTWARE_EXTENSIONS = [
         '.tar.gz', '.tgz', '.zip', '.dmg', '.pkg', '.exe', '.msi', '.apk',
@@ -144,6 +149,55 @@
     function extensionOf(filename, extensions) {
         const lower = String(filename || '').toLowerCase();
         return extensions.find((extension) => lower.endsWith(extension)) || '';
+    }
+
+    /**
+     * Browsers cannot show an .icns inside an <img>, so pull the largest
+     * PNG/JPEG preview out of the ICNS container and use that as the icon.
+     */
+    async function convertIcnsToImage(file) {
+        const buffer = await file.arrayBuffer();
+        if (buffer.byteLength < 8) throw new Error('This ICNS file is too short.');
+        const view = new DataView(buffer);
+        const magic = String.fromCharCode(view.getUint8(0), view.getUint8(1), view.getUint8(2), view.getUint8(3));
+        if (magic !== 'icns') throw new Error('This file is not an ICNS icon.');
+        const declared = view.getUint32(4, false);
+        const total = Math.min(buffer.byteLength, declared || buffer.byteLength);
+        const isPng = (bytes) => bytes.length >= 8
+            && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
+            && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+        const isJpeg = (bytes) => bytes.length >= 3
+            && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+        let best = null;
+        let offset = 8;
+        while (offset + 8 <= total) {
+            const type = String.fromCharCode(
+                view.getUint8(offset), view.getUint8(offset + 1),
+                view.getUint8(offset + 2), view.getUint8(offset + 3),
+            );
+            const length = view.getUint32(offset + 4, false);
+            if (length < 8 || offset + length > buffer.byteLength) break;
+            const bytes = new Uint8Array(buffer, offset + 8, length - 8);
+            let ext = '';
+            let mime = '';
+            if (isPng(bytes)) { ext = '.png'; mime = 'image/png'; }
+            else if (isJpeg(bytes)) { ext = '.jpg'; mime = 'image/jpeg'; }
+            if (ext) {
+                const dimension = ICNS_SIZES[type] || 0;
+                if (!best || dimension > best.dimension
+                    || (dimension === best.dimension && bytes.byteLength > best.bytes.byteLength)) {
+                    best = { bytes, ext, mime, dimension };
+                }
+            }
+            offset += length;
+        }
+        if (!best) throw new Error('This ICNS file has no PNG or JPEG preview.');
+        const base = String(file.name || 'icon').replace(/\.icns$/i, '') || 'icon';
+        const converted = new File([best.bytes], `${base}${best.ext}`, {
+            type: best.mime,
+            lastModified: Date.now(),
+        });
+        return { source: file, file: converted, ext: best.ext, type: best.mime };
     }
 
     function initialOf(name) {
@@ -560,6 +614,7 @@
         const fileHint = $('#swFileName');
         const submitButton = $('#swSubmit');
         const fields = [iconInput, nameInput, introInput, repoInput, fileInput].filter(Boolean);
+        let iconPrepared = null;
 
         const setMessage = (text, kind = '') => {
             if (!message) return;
@@ -584,6 +639,7 @@
             if (nameCount && nameInput) nameCount.textContent = `${nameInput.value.length}/${NAME_MAX}`;
         };
         const clearIconPreview = () => {
+            iconPrepared = null;
             if (iconObjectURL) {
                 URL.revokeObjectURL(iconObjectURL);
                 iconObjectURL = null;
@@ -599,10 +655,31 @@
         });
 
         if (iconInput && iconPreview) {
-            iconInput.addEventListener('change', () => {
+            iconInput.addEventListener('change', async () => {
                 clearIconPreview();
+                iconInput.classList.remove('is-invalid');
+                if (message && message.dataset.kind === 'error') setMessage('');
                 const file = iconInput.files && iconInput.files[0];
                 if (!file) return;
+                const ext = extensionOf(file.name, ICON_EXTENSIONS);
+                if (ext === '.icns') {
+                    iconPreview.textContent = 'Reading ICNS…';
+                    try {
+                        const converted = await convertIcnsToImage(file);
+                        if (!iconInput.files || iconInput.files[0] !== file) return;
+                        iconPrepared = converted;
+                        iconObjectURL = URL.createObjectURL(converted.file);
+                        const image = new Image();
+                        image.src = iconObjectURL;
+                        image.alt = '';
+                        iconPreview.replaceChildren(image);
+                    } catch {
+                        if (!iconInput.files || iconInput.files[0] !== file) return;
+                        iconPreview.textContent = 'Could not read ICNS';
+                        fail('That ICNS file could not be read. Choose a different icon or a PNG.', iconInput);
+                    }
+                    return;
+                }
                 if (!String(file.type).startsWith('image/')) {
                     iconPreview.textContent = 'Not an image';
                     return;
@@ -650,9 +727,10 @@
                 fail(`The icon is too large. Choose an image under ${formatBytes(ICON_MAX)}.`, iconInput);
                 return;
             }
-            const iconExt = extensionOf(iconFile.name, ICON_EXTENSIONS);
-            if (!iconExt || (iconFile.type && !ICON_TYPES.includes(iconFile.type))) {
-                fail('The icon must be a PNG, JPG, WebP or GIF image.', iconInput);
+            const sourceIconExt = extensionOf(iconFile.name, ICON_EXTENSIONS);
+            const isIcns = sourceIconExt === '.icns';
+            if (!sourceIconExt || (!isIcns && iconFile.type && !ICON_TYPES.includes(iconFile.type))) {
+                fail('The icon must be a PNG, JPG, WebP, GIF or ICNS image.', iconInput);
                 return;
             }
             if (!name) {
@@ -701,6 +779,27 @@
                 }
             }
 
+            let uploadIcon = iconFile;
+            let uploadIconExt = sourceIconExt;
+            let uploadIconType = iconFile.type || ICON_MIME[sourceIconExt] || 'application/octet-stream';
+            if (isIcns) {
+                try {
+                    const prepared = iconPrepared && iconPrepared.source === iconFile
+                        ? iconPrepared
+                        : await convertIcnsToImage(iconFile);
+                    uploadIcon = prepared.file;
+                    uploadIconExt = prepared.ext;
+                    uploadIconType = prepared.type;
+                } catch {
+                    fail('That ICNS file could not be read. Choose a different icon or a PNG.', iconInput);
+                    return;
+                }
+                if (uploadIcon.size > ICON_MAX) {
+                    fail(`The icon is too large. Choose an image under ${formatBytes(ICON_MAX)}.`, iconInput);
+                    return;
+                }
+            }
+
             submitting = true;
             const previousLabel = submitButton?.textContent;
             if (submitButton) {
@@ -709,14 +808,13 @@
             }
             setMessage('Uploading your icon…', 'info');
             const id = uid();
-            const iconPath = `${currentUser.id}/${id}/icon${iconExt}`;
+            const iconPath = `${currentUser.id}/${id}/icon${uploadIconExt}`;
             let downloadPath = null;
             try {
-                const iconType = iconFile.type || ICON_MIME[iconExt] || 'application/octet-stream';
-                const iconUpload = await client.storage.from(BUCKET).upload(iconPath, iconFile, {
+                const iconUpload = await client.storage.from(BUCKET).upload(iconPath, uploadIcon, {
                     upsert: false,
                     cacheControl: '3600',
-                    contentType: iconType,
+                    contentType: uploadIconType,
                 });
                 if (iconUpload.error) throw iconUpload.error;
 
