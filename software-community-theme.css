@@ -350,6 +350,13 @@ body.swc-site .swc-field input[type="file"]:focus-visible {
 
 /* ---------- small screens ---------- */
 
+/* Match the main site's menu bar: it goes full-width with 16px side padding. */
+@media (max-width: 1080px) {
+    .swc-header-inner {
+        width: calc(100% - 32px);
+    }
+}
+
 @media (max-width: 700px) {
     .content-width,
     .swc-header-inner,
