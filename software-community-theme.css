@@ -149,8 +149,7 @@ h3 {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    width: calc(100% - 96px);
-    max-width: 1180px;
+    width: min(var(--content-width), calc(100% - 48px));
     min-height: 54px;
     margin: 0 auto;
     padding: 10px 0;
@@ -349,13 +348,6 @@ body.swc-site .swc-field input[type="file"]:focus-visible {
 }
 
 /* ---------- small screens ---------- */
-
-/* Match the main site's menu bar: it goes full-width with 16px side padding. */
-@media (max-width: 1080px) {
-    .swc-header-inner {
-        width: calc(100% - 32px);
-    }
-}
 
 @media (max-width: 700px) {
     .content-width,
