@@ -1119,7 +1119,8 @@
     }
 
     .swc-topbar-actions {
-        align-items: flex-start;
+        align-items: flex-end;
+        align-self: flex-end;
     }
 }
 
