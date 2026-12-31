@@ -4,7 +4,7 @@
     const TABLE = 'software_submissions';
     const BUCKET = 'software-submissions';
     const ICON_MAX = 2 * 1024 * 1024;
-    const FILE_MAX = 80 * 1024 * 1024;
+    const FILE_MAX = 500 * 1024 * 1024;
     const NAME_MAX = 60;
     const INTRO_MAX = 800;
     const LABEL_MAX = 24;

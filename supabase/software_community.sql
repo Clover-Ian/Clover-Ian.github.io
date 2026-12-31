@@ -70,9 +70,9 @@ grant insert, update on public.software_submissions to authenticated;
 
 -- Private bucket: reviewers can sign pending files, the public can only sign
 -- files that belong to an approved submission, and owners can sign their own
--- pending files. 80 MiB mirrors the existing community-media bucket.
+-- pending files. Uploads can be up to 500 MiB.
 insert into storage.buckets (id, name, public, file_size_limit)
-values ('software-submissions', 'software-submissions', false, 83886080)
+values ('software-submissions', 'software-submissions', false, 524288000)
 on conflict (id) do update
     set public = false,
         file_size_limit = excluded.file_size_limit;
