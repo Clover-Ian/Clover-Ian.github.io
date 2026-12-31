@@ -4,7 +4,7 @@
     const TABLE = 'software_submissions';
     const BUCKET = 'software-submissions';
     const ICON_MAX = 2 * 1024 * 1024;
-    const FILE_MAX = 500 * 1024 * 1024;
+    const FILE_MAX = 50 * 1024 * 1024;
     const NAME_MAX = 60;
     const INTRO_MAX = 800;
     const LABEL_MAX = 24;
@@ -116,6 +116,9 @@
         const message = String(error?.message || '');
         if (missingTable(error)) return 'IYS Software Community is still being set up. Please try again soon.';
         if (/bucket not found/i.test(message)) return 'Uploads are not open yet. Please try again soon.';
+        if (/exceeded the maximum allowed size|payload too large|entity too large/i.test(message)) {
+            return 'This file is larger than the current upload limit. Try a smaller file, or host it on GitHub Releases and paste the link instead.';
+        }
         if (error?.status === 401 || /JWT|not authenticated/i.test(message)) return 'Please sign in again and try once more.';
         if (/row-level security|permission denied/i.test(message)) return 'This action is not allowed for this account.';
         return message || fallback || 'Something went wrong. Please try again.';
@@ -756,7 +759,7 @@
             let fileExt = '';
             if (softwareFile) {
                 if (softwareFile.size > FILE_MAX) {
-                    fail(`The software file is too large. The limit is ${formatBytes(FILE_MAX)}.`, fileInput);
+                    fail(`The software file is too large. The limit is ${formatBytes(FILE_MAX)}. Host bigger files on GitHub Releases and paste the link above.`, fileInput);
                     return;
                 }
                 fileExt = extensionOf(softwareFile.name, SOFTWARE_EXTENSIONS);
