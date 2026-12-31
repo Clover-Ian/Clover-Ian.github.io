@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* 首帧就固定导航位置，避免样式表加载前的闪动 */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+</style>
+
+    <script src="search.js?v=20261229b" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Submit your own software to the IYS community shelf. Browse and download apps that IYS has tested and approved.">
+    <title>IYS Software Community</title>
+    <link rel="icon" type="image/png" href="IYS Software.png">
+    <link rel="apple-touch-icon" href="IYS Software.png">
+    <link rel="stylesheet" href="style.css?v=20261230a">
+    <link rel="stylesheet" href="software-community.css?v=20261231a">
+    <script src="version-check.js?v=20261221.0850"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261224a" defer></script>
+    <script src="account-nav.js?v=20261223b" defer></script>
+    <script src="ai-assistant.js?v=20261229b" defer></script>
+    <script src="mega-menu.js?v=20261229c" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="announcements.js?v=20261229b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
+    <script src="software-community.js?v=20261231a" defer></script>
+</head>
+<body class="corner-background">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links"><span class="nav-main">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a href="IYS Software.html">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a href="IYS Website.html" data-mega="explore">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Membership</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main">
+        <section class="page-hero swc-hero">
+            <svg class="swc-hero-mark" viewBox="0 0 120 120" role="img" aria-label="Community software shelf">
+                <rect x="14" y="14" width="92" height="92" rx="28" fill="#e6f2ff"/>
+                <rect x="30" y="58" width="60" height="32" rx="10" fill="#fff" stroke="#06c" stroke-width="3"/>
+                <path d="M60 84V42M46 56l14-14 14 14" fill="none" stroke="#06c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="94" cy="26" r="10" fill="#ffd76a"/>
+                <path d="M94 21v10M89 26h10" fill="none" stroke="#7a4b00" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+            <p class="eyebrow">Software · Community</p>
+            <h1>Software, made by everyone.</h1>
+            <p class="hero-copy">Made something? Put it on the IYS shelf. Every submission is tested by IYS before it appears here. Your icon, name, introduction and at least one label are required; a repository link or installer is optional.</p>
+            <div class="swc-hero-actions">
+                <a class="swc-button swc-button--primary swc-button--large" href="#submit">Submit your software</a>
+                <a class="text-link" href="#shelf">Browse the shelf <span aria-hidden="true">↓</span></a>
+            </div>
+            <p class="swc-hero-note">Free to submit. Free to browse. Nothing is published until IYS has tested it.</p>
+        </section>
+
+        <section class="swc-section content-width" id="shelf" aria-labelledby="swcShelfTitle">
+            <div class="swc-section-head">
+                <div>
+                    <p class="eyebrow">The shelf</p>
+                    <h2 id="swcShelfTitle">Published software</h2>
+                </div>
+                <p>Made by the community, checked by IYS. Newest additions appear first.</p>
+            </div>
+            <div class="swc-shelf" id="softwareShelf" aria-live="polite">
+                <p class="swc-loading">Loading community software…</p>
+            </div>
+        </section>
+
+        <section class="swc-submit-section" id="submit" aria-labelledby="swcSubmitTitle">
+            <div class="content-width swc-submit-grid">
+                <div class="swc-submit-copy">
+                    <p class="eyebrow">Submit</p>
+                    <h2 id="swcSubmitTitle">Put your software on the shelf.</h2>
+                    <p>Share an app you built, a small tool, a game, or something you made just because it was fun. An introduction on its own is fine; you can also add a repository and an installer.</p>
+                    <ol class="swc-steps">
+                        <li><strong>You submit.</strong> Add the required icon, name, introduction and labels. Pick a repository link, an installer, or both if you have them.</li>
+                        <li><strong>IYS tests it.</strong> The submission stays private while it waits for review. Pending files are not publicly downloadable.</li>
+                        <li><strong>It goes on the shelf.</strong> After approval, the listing appears here and anyone can browse it, follow its link, or download it from the site.</li>
+                    </ol>
+                    <a class="text-link swc-admin-link" id="swAdminLink" href="IYS Software Review.html" hidden>Open the review queue <span aria-hidden="true">→</span></a>
+                </div>
+
+                <div class="swc-form-panel">
+                    <p class="swc-message" id="swAuthLoading">Checking your account…</p>
+                    <p class="swc-message" id="swSetupNotice" hidden>Submissions are being set up. Check back soon.</p>
+
+                    <div class="swc-gate" id="swSignInGate" hidden>
+                        <p class="eyebrow">One small step</p>
+                        <h3>Sign in to submit</h3>
+                        <p>Submissions are tied to your IYS account so you can see which ones are waiting, published or not published.</p>
+                        <a class="swc-button swc-button--primary swc-button--large" href="IYS Account Sign In.html?next=IYS%20Software%20Community.html%23submit">Sign in to submit</a>
+                        <p class="swc-hint" style="margin-top:14px">New here? <a href="IYS Account Sign Up.html?next=IYS%20Software%20Community.html%23submit">Create an IYS account</a>.</p>
+                    </div>
+
+                    <form class="swc-form" id="softwareForm" novalidate hidden>
+                        <div class="swc-icon-row">
+                            <label class="swc-field" for="swIcon">
+                                <span>Software icon <span class="swc-req">*</span></span>
+                                <input id="swIcon" name="icon" type="file" accept="image/png,image/jpeg,image/webp,image/gif" required>
+                                <span class="swc-hint">PNG, JPG, WebP or GIF, up to 2 MB.</span>
+                            </label>
+                            <div class="swc-icon-preview" id="swIconPreview" aria-hidden="true">Icon preview</div>
+                        </div>
+
+                        <label class="swc-field" for="swName">
+                            <span>Name <span class="swc-req">*</span></span>
+                            <input id="swName" name="name" type="text" maxlength="60" autocomplete="off" required>
+                            <span class="swc-hint"><span id="swNameCount">0/60</span></span>
+                        </label>
+
+                        <fieldset class="swc-field swc-labels">
+                            <legend>Labels <span class="swc-req">*</span></legend>
+                            <div class="swc-chip-row" id="swPresets"></div>
+                            <div class="swc-custom-label">
+                                <input id="swCustomLabel" type="text" maxlength="24" placeholder="Add your own label" aria-label="Add a custom label" autocomplete="off">
+                                <button type="button" class="swc-button" id="swAddLabel">Add label</button>
+                            </div>
+                            <div class="swc-selected-labels" id="swSelectedLabels" aria-live="polite"></div>
+                            <p class="swc-hint" id="swLabelCount">Choose 1–5 labels; use the list or add your own.</p>
+                        </fieldset>
+
+                        <label class="swc-field" for="swIntro">
+                            <span>Introduction <span class="swc-req">*</span></span>
+                            <textarea id="swIntro" name="intro" rows="5" maxlength="800" required></textarea>
+                            <span class="swc-hint"><span id="swIntroCount">0</span>/800</span>
+                        </label>
+
+                        <label class="swc-field" for="swRepo">
+                            <span>Repository or project link</span>
+                            <input id="swRepo" name="repo" type="url" inputmode="url" placeholder="https://github.com/you/your-software" autocomplete="off">
+                            <span class="swc-hint">Optional. GitHub, GitLab, your own site — any http(s) link.</span>
+                        </label>
+
+                        <label class="swc-field" for="swFile">
+                            <span>Software file</span>
+                            <input id="swFile" name="file" type="file" accept=".zip,.dmg,.pkg,.exe,.msi,.apk,.appimage,.deb,.rpm,.7z,.rar,.tar.gz,.tgz,.gz,.tar">
+                            <span class="swc-hint">Optional. One installer or archive, up to 80 MB. <span id="swFileName">No file selected.</span></span>
+                        </label>
+
+                        <div class="swc-form-actions">
+                            <button type="submit" class="swc-button swc-button--primary swc-button--large" id="swSubmit">Submit for review</button>
+                            <span class="swc-hint">Only upload software you made and have the right to share. By submitting you confirm that it is your work.</span>
+                        </div>
+                        <p class="swc-message" id="swFormMessage" role="status" aria-live="polite"></p>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="swc-section swc-section--bottom content-width" id="my-submissions" aria-labelledby="swcMineTitle" hidden>
+            <div class="swc-section-head">
+                <div>
+                    <p class="eyebrow">Your shelf</p>
+                    <h2 id="swcMineTitle">Your submissions</h2>
+                </div>
+                <p>Only you and the reviewer can see submissions before they are published.</p>
+            </div>
+            <div class="swc-mine-list" id="softwareMine" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Questions or feedback? <a href="mailto:iys-ian@outlook.com">Email IYS</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
