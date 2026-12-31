@@ -5,6 +5,12 @@
       "repo": "Clover-Ian/IYS-PDF",
       "releases": [
         {
+          "tag": "v4.1.1",
+          "file": "IYS-PDF_v4.1_macOS_Arm64.dmg",
+          "size": 20000256,
+          "url": "https://github.com/Clover-Ian/IYS-PDF/releases/download/v4.1.1/IYS-PDF_v4.1_macOS_Arm64.dmg"
+        },
+        {
           "tag": "v4.0.5",
           "file": "IYS-PDF_v4.0.5_macOS_Arm64.dmg",
           "size": 20000256,
