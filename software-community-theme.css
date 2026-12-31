@@ -269,9 +269,14 @@ body.swc-site .swc-chip:hover {
 }
 
 body.swc-site .swc-chip.is-selected {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--swc-accent), var(--swc-accent-strong));
+    border-color: #14213d;
+    background: #14213d;
     color: #fff;
+}
+
+body.swc-site .swc-chip.is-selected:hover {
+    border-color: #24395f;
+    background: #24395f;
 }
 
 body.swc-site .swc-tag {
