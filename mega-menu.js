@@ -50,6 +50,9 @@
           ['IYS Archiver Pro', 'IYS Archiver Pro.html'],
           ['IYM AutoClicker Pro', 'IYM AutoClicker Pro.html'],
         ] },
+        { heading: 'Community', links: [
+          ['IYS Software Community', 'IYS Software Community.html'],
+        ] },
       ],
     },
     studio: {
@@ -97,6 +100,7 @@
           ['IYS Playground', 'IYS Playground.html'],
           ['IYS Critters', 'IYS Critters.html'],
           ['IYS Community', 'IYS Community Home.html'],
+          ['IYS Software Community', 'IYS Software Community.html'],
           ['IYS macOS Guides', 'IYS macOS Guides Home.html'],
         ] },
       ],

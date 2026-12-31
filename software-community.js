@@ -713,7 +713,26 @@
         return $('#swCustomLabel');
     }
 
+    function initSubmitDrawer() {
+        const toggle = $('#swSubmitToggle');
+        const panel = $('#submit');
+        if (!toggle || !panel) return;
+        const setOpen = (open) => {
+            panel.hidden = !open;
+            toggle.setAttribute('aria-expanded', String(open));
+        };
+        toggle.addEventListener('click', () => setOpen(panel.hidden));
+        const openFromHash = () => {
+            if (location.hash !== '#submit') return;
+            setOpen(true);
+            window.setTimeout(() => panel.scrollIntoView({ block: 'start', behavior: 'smooth' }), 40);
+        };
+        openFromHash();
+        window.addEventListener('hashchange', openFromHash);
+    }
+
     function initCommunityPage() {
+        initSubmitDrawer();
         initLabelPicker();
         initForm();
         updateAdminLink();

@@ -38,6 +38,61 @@
     font-size: 13px;
 }
 
+/* ---------- top of the community website ---------- */
+
+.swc-topbar {
+    padding: 38px 0 26px;
+}
+
+.swc-topbar-inner {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+}
+
+.swc-topbar-copy {
+    max-width: 760px;
+}
+
+.swc-topbar-copy h1 {
+    margin: 0 0 15px;
+}
+
+.swc-topbar-lead {
+    max-width: 720px;
+    margin: 0;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.65;
+}
+
+.swc-topbar-actions {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.swc-topbar-actions .swc-admin-link {
+    margin-top: 0;
+}
+
+.swc-submit-toggle {
+    min-width: 148px;
+}
+
+.swc-submit-drawer {
+    padding-top: 24px;
+    scroll-margin-top: 78px;
+}
+
+.swc-submit-drawer .swc-form-panel {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
 /* ---------- featured band on the Software page ---------- */
 
 .swc-promo {
@@ -62,9 +117,10 @@
 .swc-promo-inner {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    grid-template-columns: minmax(0, 760px);
     align-items: center;
-    gap: 52px;
+    justify-content: center;
+    gap: 0;
 }
 
 .swc-promo .eyebrow {
@@ -998,6 +1054,8 @@
 }
 
 .swc-hero [hidden],
+.swc-topbar [hidden],
+.swc-submit-drawer[hidden],
 .swc-promo [hidden],
 .swc-section[hidden],
 .swc-submit-section [hidden],
@@ -1038,6 +1096,16 @@
         flex-direction: column;
         gap: 10px;
     }
+
+    .swc-topbar-inner {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .swc-topbar-actions {
+        align-items: flex-start;
+    }
 }
 
 @media (max-width: 760px) {
@@ -1047,6 +1115,10 @@
 
     .swc-hero {
         padding: 54px 20px 46px;
+    }
+
+    .swc-topbar {
+        padding-top: 40px;
     }
 
     .swc-submit-section {
