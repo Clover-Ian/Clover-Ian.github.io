@@ -172,6 +172,13 @@
     box-shadow: 0 10px 24px rgb(0 28 80 / 28%);
 }
 
+.swc-promo p.swc-promo-note {
+    margin-top: 18px;
+    color: rgb(255 255 255 / 90%);
+    font-size: 16px;
+    line-height: 1.55;
+}
+
 .swc-promo .text-link {
     color: #fff;
 }
