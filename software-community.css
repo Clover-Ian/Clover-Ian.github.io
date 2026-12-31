@@ -412,6 +412,29 @@
     -webkit-line-clamp: 6;
 }
 
+.swc-card-intro.is-expanded {
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: unset;
+}
+
+.swc-more {
+    align-self: flex-start;
+    margin: -10px 0 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.swc-more:hover {
+    text-decoration: underline;
+}
+
 .swc-actions {
     display: flex;
     flex-wrap: wrap;
@@ -982,6 +1005,8 @@
 .swc-form[hidden],
 .swc-gate[hidden],
 .swc-card[hidden],
+.swc-card [hidden],
+.swc-more[hidden],
 .swc-admin-link[hidden],
 .swc-toast[hidden] {
     display: none !important;

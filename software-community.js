@@ -226,8 +226,22 @@
                     </div>
                 </div>
                 <p class="swc-card-intro">${esc(row.intro || '')}</p>
+                <button type="button" class="swc-more" data-card-more aria-expanded="false" hidden>Read more</button>
                 ${actions.length ? `<div class="swc-actions">${actions.join('')}</div>` : ''}
             </article>`;
+    }
+
+    function updateCardExpanders(root = document) {
+        root.querySelectorAll('#softwareShelf .swc-card').forEach((card) => {
+            const intro = card.querySelector('.swc-card-intro');
+            const button = card.querySelector('[data-card-more]');
+            if (!intro || !button) return;
+            if (intro.classList.contains('is-expanded')) {
+                button.hidden = false;
+                return;
+            }
+            button.hidden = intro.scrollHeight <= intro.clientHeight + 1;
+        });
     }
 
     function miniMarkup(row) {
@@ -314,6 +328,7 @@
             }
             rows = await createIconUrls(rows);
             shelf.innerHTML = rows.map(cardMarkup).join('');
+            updateCardExpanders(shelf);
         } catch (error) {
             console.warn('[software community] shelf', error);
             shelf.innerHTML = missingTable(error)
@@ -969,6 +984,24 @@
                 button.disabled = false;
                 button.textContent = previous;
             });
+        });
+
+        document.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-card-more]');
+            if (!button) return;
+            const card = button.closest('.swc-card');
+            const intro = card?.querySelector('.swc-card-intro');
+            if (!intro) return;
+            const expanded = !intro.classList.contains('is-expanded');
+            intro.classList.toggle('is-expanded', expanded);
+            button.setAttribute('aria-expanded', String(expanded));
+            button.textContent = expanded ? 'Show less' : 'Read more';
+        });
+
+        let resizeTimer = 0;
+        window.addEventListener('resize', () => {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(() => updateCardExpanders(), 150);
         });
 
         if (preview) renderPromoPreview();
