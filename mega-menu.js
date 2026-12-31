@@ -90,6 +90,9 @@
         { heading: 'Developer', links: [
           ['Photo URL Pro', 'IYS Pro.html#developer'],
         ] },
+        { heading: 'Community', links: [
+          ['IYS Software Community', 'IYS Software Community.html'],
+        ] },
       ],
     },
     website: {

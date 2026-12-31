@@ -40,7 +40,6 @@
     <link rel="icon" type="image/png" href="IYS Software.png">
     <link rel="apple-touch-icon" href="IYS Software.png">
     <link rel="stylesheet" href="style.css?v=20261230a">
-    <link rel="stylesheet" href="software-community.css?v=20261231e">
     <style>
     .custom-software-section {
         padding: 0 0 60px;
@@ -79,6 +78,25 @@
         margin-top: 6px;
     }
 
+    .hero-community-action {
+        margin: 30px 0 14px;
+    }
+
+    .hero-community-action .button-link {
+        padding: 15px 30px;
+        font-size: 18px;
+        font-weight: 600;
+        box-shadow: 0 12px 28px rgb(0 102 204 / 22%);
+    }
+
+    .hero-community-note {
+        max-width: 640px;
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
     @media (max-width: 700px) {
         .custom-software-card {
             padding: 34px 24px;
@@ -91,7 +109,7 @@
     <script src="license.js?v=20261224a" defer></script>
     <script src="account-nav.js?v=20261223b" defer></script>
     <script src="ai-assistant.js?v=20261229b" defer></script>
-    <script src="mega-menu.js?v=20261231b" defer></script>
+    <script src="mega-menu.js?v=20261231c" defer></script>
     <script src="download-activity.js?v=20261222a" defer></script>
     <script src="download.js?v=20261223b" defer></script>
     <script src="presence.js?v=20261219.2033" defer></script>
@@ -126,20 +144,8 @@
             <p class="eyebrow">Designed for macOS</p>
             <h1>Software, made thoughtfully.</h1>
             <p class="hero-copy">Explore the tools we are building at IYS.</p>
-        </section>
-
-        <section class="swc-promo" id="community-software" aria-labelledby="swcPromoTitle">
-            <div class="swc-promo-inner content-width">
-                <div class="swc-promo-copy">
-                    <p class="eyebrow">IYS Software Community</p>
-                    <h2 id="swcPromoTitle">Made by you. Tested by IYS.</h2>
-                    <p>Open the Community website, then use <strong>Submit</strong> at the top right to send it in. IYS tests every submission before it appears on the shelf.</p>
-                    <div class="swc-promo-actions">
-                        <a class="swc-button swc-button--light swc-promo-cta" href="IYS Software Community.html">Submit your software <span aria-hidden="true">→</span></a>
-                    </div>
-                    <p class="swc-promo-note">Browse software made by others and download it — or upload your own software for free.</p>
-                </div>
-            </div>
+            <p class="hero-community-action"><a class="button-link" href="IYS Software Community.html">Submit your software <span aria-hidden="true">→</span></a></p>
+            <p class="hero-community-note">Browse and download software made by others — or upload your own for free.</p>
         </section>
 
         <section class="product-section content-width" id="iym-autoclicker">
