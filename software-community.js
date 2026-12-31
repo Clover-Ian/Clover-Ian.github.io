@@ -323,7 +323,7 @@
         try {
             let rows = await fetchPublished(60);
             if (!rows.length) {
-                shelf.innerHTML = '<p class="swc-empty">No community software has been published yet. Be the first to put yours on the shelf.<br><a class="swc-button swc-button--primary" href="#submit">Submit your software</a></p>';
+                shelf.innerHTML = '<p class="swc-empty">No community software has been published yet. Be the first to put yours on the shelf — use the Submit button at the top of this page.</p>';
                 return;
             }
             rows = await createIconUrls(rows);
