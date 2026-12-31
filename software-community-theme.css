@@ -11,7 +11,7 @@
     --blue: #315bff;
     --surface: #f4f7ff;
     --line: #d8e2f4;
-    --content-width: 1100px;
+    --content-width: 1040px;
     --swc-accent: #315bff;
     --swc-accent-strong: #6a4cff;
     --swc-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -149,10 +149,11 @@ h3 {
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    width: min(var(--content-width), calc(100% - 48px));
-    min-height: 62px;
+    width: calc(100% - 96px);
+    max-width: 1180px;
+    min-height: 54px;
     margin: 0 auto;
-    padding: 12px 0;
+    padding: 10px 0;
 }
 
 .swc-brand {
@@ -160,20 +161,25 @@ h3 {
     align-items: center;
     gap: 11px;
     color: var(--ink);
-    text-decoration: none;
 }
 
 .swc-brand:hover {
-    color: var(--ink);
     text-decoration: none;
 }
 
 .swc-brand-iys {
+    color: var(--ink);
     font-family: var(--swc-display);
     font-size: 27px;
     font-weight: 700;
     letter-spacing: -0.07em;
     line-height: 1;
+    text-decoration: none;
+}
+
+.swc-brand-iys:hover {
+    color: var(--muted);
+    text-decoration: none;
 }
 
 .swc-brand-slash {
