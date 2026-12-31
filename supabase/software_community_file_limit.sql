@@ -6,3 +6,8 @@
 update storage.buckets
    set file_size_limit = 524288000
  where id = 'software-submissions';
+
+-- Confirm the bucket now reports 524288000 (500 MiB).
+select id, file_size_limit
+  from storage.buckets
+ where id = 'software-submissions';
