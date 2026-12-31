@@ -109,7 +109,7 @@
 
     function friendlyError(error, fallback) {
         const message = String(error?.message || '');
-        if (missingTable(error)) return 'The community shelf is still being set up. Please try again soon.';
+        if (missingTable(error)) return 'IYS Software Community is still being set up. Please try again soon.';
         if (/bucket not found/i.test(message)) return 'Uploads are not open yet. Please try again soon.';
         if (error?.status === 401 || /JWT|not authenticated/i.test(message)) return 'Please sign in again and try once more.';
         if (/row-level security|permission denied/i.test(message)) return 'This action is not allowed for this account.';
@@ -271,7 +271,7 @@
         const empty = $('#swShelfNoMatches', shelf);
         if (empty) {
             empty.hidden = visible > 0;
-            if (visible === 0) empty.textContent = `Nothing on the shelf matches “${query}”. Try a different word.`;
+            if (visible === 0) empty.textContent = `No published software matches “${query}”. Try a different word.`;
         }
         if (count) {
             if (!query) count.textContent = `${shelfRows.length} published`;
@@ -350,21 +350,21 @@
         const preview = document.querySelector('[data-software-shelf-preview]');
         if (!preview) return;
         if (!client) {
-            preview.innerHTML = '<p class="swc-promo-empty">The community shelf is opening soon.</p>';
+            preview.innerHTML = '<p class="swc-promo-empty">IYS Software Community is opening soon.</p>';
             return;
         }
         const limit = Math.max(1, Number(preview.getAttribute('data-limit')) || 3);
         try {
             let rows = await fetchPublished(limit);
             if (!rows.length) {
-                preview.innerHTML = '<p class="swc-promo-empty">The shelf is open. Be the first to put your software on it.</p>';
+                preview.innerHTML = '<p class="swc-promo-empty">IYS Software Community is open. Be the first to share your software.</p>';
                 return;
             }
             rows = await createIconUrls(rows);
             preview.innerHTML = rows.map(miniMarkup).join('');
         } catch (error) {
             console.warn('[software community] preview', error);
-            preview.innerHTML = '<p class="swc-promo-empty">The community shelf is opening soon.</p>';
+            preview.innerHTML = '<p class="swc-promo-empty">IYS Software Community is opening soon.</p>';
         }
     }
 
@@ -399,8 +399,8 @@
             shelfRows = [];
             if (count) count.textContent = '';
             shelf.innerHTML = missingTable(error)
-                ? '<p class="swc-empty">The community shelf is being set up. Check back soon.</p>'
-                : '<p class="swc-empty">Could not load the community shelf right now. Please try again later.</p>';
+                ? '<p class="swc-empty">IYS Software Community is being set up. Check back soon.</p>'
+                : '<p class="swc-empty">Could not load community software right now. Please try again later.</p>';
         }
     }
 
@@ -754,7 +754,7 @@
                 if (fileHint) fileHint.textContent = 'No file selected.';
                 updateIntroCount();
                 updateNameCount();
-                setMessage('Submitted for review. It will appear on the shelf after IYS has tested it.', 'ok');
+                setMessage('Submitted for review. It will appear here after IYS has tested it.', 'ok');
                 await refreshMine();
             } catch (error) {
                 console.warn('[software community] submit', error);
@@ -996,7 +996,7 @@
                 if (!row) return;
                 if (action === 'reject') {
                     const question = row.status === 'approved'
-                        ? 'Remove this software from the public shelf?'
+                        ? 'Remove this software from the public listing?'
                         : 'Reject this submission?';
                     if (!window.confirm(question)) return;
                 }
@@ -1017,7 +1017,7 @@
                     ));
                     updateReviewCounts();
                     renderReviewList();
-                    showToast(nextStatus === 'approved' ? 'Published on the community shelf.' : 'Removed from the public shelf.', 'info');
+                    showToast(nextStatus === 'approved' ? 'Published in IYS Software Community.' : 'Removed from the public listing.', 'info');
                 } catch (error) {
                     console.warn('[software review] update', error);
                     setReviewMessage(id, friendlyError(error, 'Could not update this submission.'), 'error');
@@ -1031,7 +1031,7 @@
         const shelf = $('#softwareShelf');
         if (shelf) shelf.innerHTML = '<p class="swc-empty">The community service is unavailable right now. Please try again later.</p>';
         const preview = document.querySelector('[data-software-shelf-preview]');
-        if (preview) preview.innerHTML = '<p class="swc-promo-empty">The community shelf is opening soon.</p>';
+        if (preview) preview.innerHTML = '<p class="swc-promo-empty">IYS Software Community is opening soon.</p>';
         const loading = $('#swAuthLoading');
         if (loading) {
             loading.hidden = false;
