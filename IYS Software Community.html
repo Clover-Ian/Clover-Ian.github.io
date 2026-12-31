@@ -1,38 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <style>
-/* 首帧就固定导航位置，避免样式表加载前的闪动 */
-.site-header .navigation {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 54px;
-}
-.site-header .brand { display: inline-flex; align-items: center; }
-.site-header .nav-links {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 16px;
-    flex: 1 1 auto;
-}
-.site-header .navigation .nav-main {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    display: flex; align-items: center; gap: 26px; white-space: nowrap;
-}
-@media (max-width: 1080px) {
-    .site-header .navigation .nav-main {
-        position: static; top: auto; transform: none; gap: 16px;
-    }
-}
-</style>
-
-    <script src="search.js?v=20261229b" defer></script>
-    <script src="mobile-nav.js?v=2" defer></script>
-    <script src="season.js?v=2"></script>
-    <script src="account-boot.js?v=1"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Submit your own software to the IYS community shelf. Browse and download apps that IYS has tested and approved.">
@@ -41,45 +9,16 @@
     <link rel="apple-touch-icon" href="IYS Software.png">
     <link rel="stylesheet" href="style.css?v=20261230a">
     <link rel="stylesheet" href="software-community.css?v=20261231e">
-    <script src="version-check.js?v=20261221.0850"></script>
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
-    <script src="license.js?v=20261224a" defer></script>
-    <script src="account-nav.js?v=20261223b" defer></script>
-    <script src="ai-assistant.js?v=20261229b" defer></script>
-    <script src="mega-menu.js?v=20261231b" defer></script>
-    <script src="presence.js?v=20261219.2033" defer></script>
-    <script src="announcements.js?v=20261229b" defer></script>
-    <script src="messages.js?v=20261116e" defer></script>
-    <script src="scroll-center.js?v=20261126a" defer></script>
     <script src="software-community.js?v=20261231c" defer></script>
 </head>
 <body class="corner-background">
-    <header class="site-header">
-        <nav class="navigation" aria-label="Main navigation">
-            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
-            <div class="nav-links"><span class="nav-main">
-                <a href="IYS AI.html">IYS AI</a>
-                <a href="IYM.html">IYM</a>
-                <a href="IYS Software.html">Software</a>
-                <a href="IYS Studio.html">Studio</a>
-                <a href="IYS Website.html" data-mega="explore">Website</a>
-                <a href="IYS Developer.html">Developer</a>
-                <a href="IYS Limited.html">Limited</a>
-                <a href="IYS Pro.html">Membership</a>
-                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
-                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
-                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
-                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
-            </div>
-        </nav>
-    </header>
-
     <main id="main">
         <section class="swc-topbar" aria-labelledby="swcTopTitle">
             <div class="content-width swc-topbar-inner">
                 <div class="swc-topbar-copy">
-                    <p class="eyebrow">Software · Website</p>
+                    <p class="eyebrow">IYS Software Community</p>
                     <h1 id="swcTopTitle">Software, made by everyone.</h1>
                     <p class="swc-topbar-lead">Made something? Submit it here. IYS tests every submission before it appears on the shelf. Your icon, name, introduction and at least one label are required; a repository link or installer is optional.</p>
                 </div>
