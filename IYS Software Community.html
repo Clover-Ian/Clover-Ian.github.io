@@ -32,7 +32,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f1f5ff">
-    <meta name="description" content="Submit your own software to the IYS community shelf. Browse and download apps that IYS has tested and approved.">
+    <meta name="description" content="Browse software made by the IYS community and tested by IYS — or submit your own.">
     <title>IYS Software Community</title>
     <link rel="icon" type="image/png" href="IYS Software.png">
     <link rel="apple-touch-icon" href="IYS Software.png">
@@ -40,14 +40,14 @@
     <script src="mobile-nav.js?v=2" defer></script>
     <script src="account-boot.js?v=1"></script>
     <link rel="stylesheet" href="style.css?v=20261230a">
-    <link rel="stylesheet" href="software-community-theme.css?v=20261231e">
-    <link rel="stylesheet" href="software-community.css?v=20261231f">
+    <link rel="stylesheet" href="software-community-theme.css?v=20261231f">
+    <link rel="stylesheet" href="software-community.css?v=20261231g">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
     <script src="license.js?v=20261224a" defer></script>
     <script src="account-nav.js?v=20261223b" defer></script>
     <script src="messages.js?v=20261116e" defer></script>
-    <script src="software-community.js?v=20261231c" defer></script>
+    <script src="software-community.js?v=20261231d" defer></script>
 </head>
 <body class="swc-site">
     <header class="site-header">
@@ -67,7 +67,15 @@
                 <div class="swc-topbar-copy">
                     <p class="eyebrow">IYS Software Community</p>
                     <h1 id="swcTopTitle">Software, made by everyone.</h1>
-                    <p class="swc-topbar-lead">Made something? Submit it here. IYS tests every submission before it appears on the shelf. Your icon, name, introduction and at least one label are required; a repository link or installer is optional.</p>
+                    <p class="swc-topbar-lead">Browse software made by the IYS community — every submission is tested by IYS before it appears on the shelf. Search by name, label or description, and download what you like.</p>
+                    <div class="swc-browse" role="search" aria-label="Search published software">
+                        <div class="swc-browse-field">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.8 4.8"/></svg>
+                            <input id="swShelfSearch" type="search" placeholder="Search the shelf" autocomplete="off" spellcheck="false" aria-label="Search published software by name, label or description" aria-describedby="swShelfCount">
+                            <button type="button" class="swc-browse-clear" id="swShelfClear" hidden>Clear</button>
+                        </div>
+                        <p class="swc-browse-count" id="swShelfCount" role="status" aria-live="polite"></p>
+                    </div>
                 </div>
                 <div class="swc-topbar-actions">
                     <button type="button" class="swc-button swc-button--primary swc-button--large swc-submit-toggle" id="swSubmitToggle" aria-expanded="false" aria-controls="submit">Submit</button>

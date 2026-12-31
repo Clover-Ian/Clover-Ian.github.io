@@ -178,7 +178,7 @@ body.swc-site .swc-topbar-lead {
 
 body.swc-site .swc-submit-toggle {
     min-width: 156px;
-    box-shadow: 0 12px 28px rgb(49 91 255 / 28%);
+    box-shadow: 0 10px 24px rgb(20 33 61 / 16%);
 }
 
 /* ---------- footer ---------- */
@@ -237,18 +237,17 @@ body.swc-site .swc-button:hover {
 }
 
 body.swc-site .swc-button--primary {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--swc-accent), var(--swc-accent-strong));
-    box-shadow: 0 9px 22px rgb(49 91 255 / 24%);
+    border-color: #14213d;
+    background: #14213d;
+    box-shadow: 0 8px 20px rgb(20 33 61 / 16%);
     color: #fff;
 }
 
 body.swc-site .swc-button--primary:hover {
-    border-color: transparent;
-    background: linear-gradient(135deg, var(--swc-accent), var(--swc-accent-strong));
-    box-shadow: 0 12px 26px rgb(49 91 255 / 30%);
+    border-color: #24395f;
+    background: #24395f;
+    box-shadow: 0 10px 24px rgb(20 33 61 / 22%);
     color: #fff;
-    filter: brightness(0.96);
     transform: translateY(-1px);
 }
 

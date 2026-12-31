@@ -43,6 +43,7 @@
     let iconObjectURL = null;
     let reviewRows = [];
     let reviewFilter = 'pending';
+    let shelfRows = [];
 
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -207,6 +208,11 @@
             .join('');
     }
 
+    function searchTextOf(row) {
+        const tags = Array.isArray(row.tags) ? row.tags : [];
+        return [row.name, row.intro, ...tags].filter(Boolean).join(' ').toLowerCase();
+    }
+
     function cardMarkup(row) {
         const repo = safeHttpUrl(row.repo_url);
         const actions = [];
@@ -217,7 +223,7 @@
             actions.push(`<a class="swc-button swc-button--ghost" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">Repository <span aria-hidden="true">↗</span></a>`);
         }
         return `
-            <article class="swc-card">
+            <article class="swc-card" data-search="${esc(searchTextOf(row))}">
                 <div class="swc-card-head">
                     ${iconMarkup(row, 'swc-card-icon')}
                     <div class="swc-card-heading">
@@ -242,6 +248,56 @@
             }
             button.hidden = intro.scrollHeight <= intro.clientHeight + 1;
         });
+    }
+
+    function applyShelfSearch() {
+        const shelf = $('#softwareShelf');
+        const input = $('#swShelfSearch');
+        const clear = $('#swShelfClear');
+        const count = $('#swShelfCount');
+        if (!shelf) return;
+        const query = (input?.value || '').trim();
+        if (clear) clear.hidden = !query;
+        const cards = $$('.swc-card', shelf);
+        if (!cards.length) return;
+        const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+        let visible = 0;
+        cards.forEach((card) => {
+            const hay = card.dataset.search || '';
+            const match = terms.every((term) => hay.includes(term));
+            card.hidden = !match;
+            if (match) visible += 1;
+        });
+        const empty = $('#swShelfNoMatches', shelf);
+        if (empty) {
+            empty.hidden = visible > 0;
+            if (visible === 0) empty.textContent = `Nothing on the shelf matches “${query}”. Try a different word.`;
+        }
+        if (count) {
+            if (!query) count.textContent = `${shelfRows.length} published`;
+            else if (visible === 0) count.textContent = `No matches for “${query}”`;
+            else count.textContent = `${visible} of ${shelfRows.length} matched “${query}”`;
+        }
+    }
+
+    function initShelfSearch() {
+        const input = $('#swShelfSearch');
+        if (!input) return;
+        const clear = $('#swShelfClear');
+        input.addEventListener('input', applyShelfSearch);
+        input.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || !input.value) return;
+            event.preventDefault();
+            input.value = '';
+            applyShelfSearch();
+        });
+        if (clear) {
+            clear.addEventListener('click', () => {
+                input.value = '';
+                applyShelfSearch();
+                input.focus();
+            });
+        }
     }
 
     function miniMarkup(row) {
@@ -315,22 +371,33 @@
     async function renderShelf() {
         const shelf = $('#softwareShelf');
         if (!shelf) return;
+        const count = $('#swShelfCount');
+        const clear = $('#swShelfClear');
+        shelfRows = [];
         if (!client) {
             shelf.innerHTML = '<p class="swc-empty">The community service is unavailable right now. Please try again later.</p>';
+            if (count) count.textContent = '';
             return;
         }
         shelf.innerHTML = '<p class="swc-loading">Loading community software…</p>';
+        if (count) count.textContent = '';
         try {
             let rows = await fetchPublished(60);
             if (!rows.length) {
-                shelf.innerHTML = '<p class="swc-empty">No community software has been published yet. Be the first to put yours on the shelf — use the Submit button at the top of this page.</p>';
+                shelf.innerHTML = '<p class="swc-empty">No community software has been published yet. Check back soon.</p>';
+                if (clear) clear.hidden = true;
+                if (count) count.textContent = 'Nothing published yet';
                 return;
             }
             rows = await createIconUrls(rows);
-            shelf.innerHTML = rows.map(cardMarkup).join('');
+            shelfRows = rows;
+            shelf.innerHTML = rows.map(cardMarkup).join('') + '<p class="swc-empty" id="swShelfNoMatches" hidden></p>';
             updateCardExpanders(shelf);
+            applyShelfSearch();
         } catch (error) {
             console.warn('[software community] shelf', error);
+            shelfRows = [];
+            if (count) count.textContent = '';
             shelf.innerHTML = missingTable(error)
                 ? '<p class="swc-empty">The community shelf is being set up. Check back soon.</p>'
                 : '<p class="swc-empty">Could not load the community shelf right now. Please try again later.</p>';
@@ -735,6 +802,7 @@
         initSubmitDrawer();
         initLabelPicker();
         initForm();
+        initShelfSearch();
         updateAdminLink();
         (async () => {
             try {
