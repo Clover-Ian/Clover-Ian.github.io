@@ -1,6 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <style>
+/* 首帧就固定导航位置，避免样式表加载前的闪动 */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+</style>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f1f5ff">
@@ -8,21 +36,29 @@
     <title>IYS Software Community</title>
     <link rel="icon" type="image/png" href="IYS Software.png">
     <link rel="apple-touch-icon" href="IYS Software.png">
-    <link rel="stylesheet" href="software-community-theme.css?v=20261231d">
+    <script src="search.js?v=20261229b" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="account-boot.js?v=1"></script>
+    <link rel="stylesheet" href="style.css?v=20261230a">
+    <link rel="stylesheet" href="software-community-theme.css?v=20261231e">
     <link rel="stylesheet" href="software-community.css?v=20261231f">
     <script src="supabase.js?v=20261116d" defer></script>
     <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261224a" defer></script>
+    <script src="account-nav.js?v=20261223b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
     <script src="software-community.js?v=20261231c" defer></script>
 </head>
 <body class="swc-site">
-    <header class="swc-site-header">
-        <div class="swc-header-inner">
-            <div class="swc-brand">
-                <a class="swc-brand-iys" href="index.html" aria-label="IYS home">IYS</a>
-                <span class="swc-brand-slash" aria-hidden="true">/</span>
-                <span class="swc-brand-product">Software Community</span>
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links">
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
             </div>
-        </div>
+        </nav>
     </header>
 
     <main id="main">

@@ -1,7 +1,8 @@
 /* =========================================================
    IYS Software Community — standalone site theme
    Loaded only by IYS Software Community.html.
-   This site deliberately does not load the main IYS stylesheet.
+   The page shares the main IYS menu bar (style.css); everything
+   else on the page keeps this theme's own look.
    ========================================================= */
 
 :root {
@@ -132,74 +133,31 @@ h3 {
     text-transform: uppercase;
 }
 
-/* ---------- standalone community header ---------- */
+/* ---------- shared IYS menu bar ---------- */
 
-.swc-site-header {
-    position: sticky;
-    z-index: 50;
-    top: 0;
-    border-bottom: 1px solid rgb(20 33 61 / 12%);
-    background: rgb(242 246 255 / 82%);
-    -webkit-backdrop-filter: saturate(160%) blur(18px);
-    backdrop-filter: saturate(160%) blur(18px);
+/* Same menu bar as IYS Lab and IYS Community (style.css). Keep the main
+   site's palette and type inside it, so this theme's variables don't tint it. */
+.site-header {
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --blue: #06c;
+    --surface: #f5f5f7;
+    --line: #e8e8ed;
+    --content-width: 1040px;
+    font-family: "American Typewriter", "Chalkboard", "Chalkboard SE", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
 }
 
-.swc-header-inner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    width: min(var(--content-width), calc(100% - 48px));
-    min-height: 54px;
-    margin: 0 auto;
-    padding: 10px 0;
-}
-
-.swc-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 11px;
-    color: var(--ink);
-}
-
-.swc-brand:hover {
-    text-decoration: none;
-}
-
-.swc-brand-iys {
-    color: var(--ink);
-    font-family: var(--swc-display);
-    font-size: 27px;
-    font-weight: 700;
-    letter-spacing: -0.07em;
-    line-height: 1;
-    text-decoration: none;
-}
-
-.swc-brand-iys:hover {
-    color: var(--muted);
-    text-decoration: none;
-}
-
-.swc-brand-slash {
-    color: var(--muted);
-    font-size: 18px;
-    opacity: 0.55;
-}
-
-.swc-brand-product {
-    display: inline-block;
-    padding: 5px 11px 4px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--swc-accent), var(--swc-accent-strong));
-    box-shadow: 0 5px 14px rgb(49 91 255 / 26%);
-    color: #fff;
-    font-family: var(--swc-body);
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-    line-height: 1.25;
-    transform: rotate(-2deg);
+.search-overlay {
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --blue: #06c;
+    --surface: #f5f5f7;
+    --line: #e8e8ed;
+    font-family: "American Typewriter", "Chalkboard", "Chalkboard SE", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
 }
 
 /* ---------- page top ---------- */
@@ -351,27 +309,8 @@ body.swc-site .swc-field input[type="file"]:focus-visible {
 
 @media (max-width: 700px) {
     .content-width,
-    .swc-header-inner,
     .footer-inner {
         width: calc(100% - 32px);
-    }
-
-    .swc-header-inner {
-        min-height: 56px;
-        padding: 10px 0;
-    }
-
-    .swc-brand {
-        gap: 8px;
-    }
-
-    .swc-brand-iys {
-        font-size: 24px;
-    }
-
-    .swc-brand-product {
-        padding: 4px 9px;
-        font-size: 11.5px;
     }
 
     body.swc-site .swc-topbar {
