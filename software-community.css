@@ -567,9 +567,9 @@
 }
 
 .swc-comment-avatar {
-    width: 22px;
-    height: 22px;
-    font-size: 9px;
+    width: 24px;
+    height: 24px;
+    font-size: 9.5px;
 }
 
 .swc-author-avatar img,
@@ -769,29 +769,54 @@
 .swc-comment {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 9px 11px;
-    border-radius: 11px;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
     background: var(--surface);
     color: var(--muted);
     font-size: 13px;
     line-height: 1.5;
 }
 
-.swc-comment-body {
+.swc-comment-main {
     flex: 1;
     min-width: 0;
-    margin: 0;
-    overflow-wrap: anywhere;
 }
 
-.swc-comment-body strong {
+.swc-comment-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.swc-comment-author {
     color: var(--ink);
+    font-size: 13px;
     font-weight: 600;
+    line-height: 1.35;
+}
+
+.swc-comment-date {
+    color: #8b98b3;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.swc-comment-text {
+    margin: 0;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .swc-comment-form {
     display: flex;
+    align-items: stretch;
     gap: 8px;
     margin-top: 10px;
 }
@@ -799,14 +824,16 @@
 .swc-comment-form input {
     flex: 1 1 auto;
     min-width: 0;
-    min-height: 38px;
-    padding: 8px 12px;
+    height: 40px;
+    min-height: 0;
+    padding: 0 13px;
     border: 1px solid #cfd9ee;
     border-radius: 10px;
     background: #fff;
     color: var(--ink);
     font: inherit;
     font-size: 13px;
+    line-height: 1.4;
 }
 
 .swc-comment-form input::placeholder {
@@ -815,8 +842,9 @@
 
 .swc-comment-form .swc-button {
     flex: none;
-    min-height: 38px;
-    padding: 8px 14px;
+    height: 40px;
+    min-height: 0;
+    padding: 0 16px;
 }
 
 .swc-comment-signin {

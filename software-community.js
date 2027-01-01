@@ -323,7 +323,13 @@
         const commentItems = comments.map((comment) => `
             <div class="swc-comment">
                 ${avatarMarkup(comment.authorId, comment.author, 'swc-comment-avatar')}
-                <p class="swc-comment-body"><strong>${esc(comment.author || 'IYS member')}</strong> ${esc(comment.text || '')}</p>
+                <div class="swc-comment-main">
+                    <div class="swc-comment-head">
+                        <strong class="swc-comment-author">${esc(comment.author || 'IYS member')}</strong>
+                        ${comment.createdAt ? `<span class="swc-comment-date">${esc(formatDate(comment.createdAt))}</span>` : ''}
+                    </div>
+                    <p class="swc-comment-text">${esc(comment.text || '')}</p>
+                </div>
             </div>`).join('');
         const commentSummary = comments.length
             ? `${comments.length} comment${comments.length === 1 ? '' : 's'}`
@@ -619,6 +625,7 @@
                 authorId: comment.user_id,
                 author: names.get(comment.user_id) || (currentUser && comment.user_id === currentUser.id ? 'You' : 'IYS member'),
                 text: comment.body || '',
+                createdAt: comment.created_at || '',
             });
         });
         return rows.map((row) => {
