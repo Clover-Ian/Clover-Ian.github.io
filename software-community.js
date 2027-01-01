@@ -1165,7 +1165,13 @@
             button.disabled = true;
             button.textContent = 'Preparing…';
             createDownloadUrl(path, name).then((url) => {
-                window.location.assign(url);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = name || '';
+                link.rel = 'noopener';
+                document.body.append(link);
+                link.click();
+                link.remove();
             }).catch((error) => {
                 showToast(friendlyError(error, 'Could not prepare the download.'), 'error');
             }).finally(() => {
