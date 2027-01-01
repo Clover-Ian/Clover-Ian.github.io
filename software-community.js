@@ -38,7 +38,8 @@
         approved: 'Published',
         rejected: 'Not published',
     };
-    const PUBLIC_COLUMNS = 'id,name,intro,tags,icon_path,download_path,download_name,download_size,repo_url,created_at,reviewed_at';
+    const PUBLIC_COLUMNS = 'id,owner_id,name,intro,tags,icon_path,download_path,download_name,download_size,repo_url,created_at,reviewed_at';
+    const AVATAR_CACHE_VERSION = Date.now();
 
     let client = null;
     let currentUser = null;
@@ -49,6 +50,9 @@
     let reviewRows = [];
     let reviewFilter = 'pending';
     let shelfRows = [];
+    let shelfRenderSeq = 0;
+    const openShelfComments = new Set();
+    const pendingStars = new Set();
 
     const $ = (selector, root = document) => root.querySelector(selector);
     const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -207,6 +211,39 @@
         return String(name || '?').trim().charAt(0).toUpperCase() || '?';
     }
 
+    function signInHref() {
+        const here = location.pathname.split('/').pop() + location.search;
+        return `IYS Account Sign In.html?next=${encodeURIComponent(here)}`;
+    }
+
+    function avatarUrlFor(userId) {
+        if (!client || !userId) return null;
+        try {
+            const publicUrl = client.storage.from('avatars').getPublicUrl(`${userId}/avatar.jpg`).data?.publicUrl;
+            return publicUrl ? `${publicUrl}?v=${AVATAR_CACHE_VERSION}` : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function avatarMarkup(userId, name, className = 'swc-author-avatar') {
+        const url = avatarUrlFor(userId);
+        return `<span class="${className}" aria-hidden="true">${esc(initialOf(name))}${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : ''}</span>`;
+    }
+
+    async function fetchUserNames(ids) {
+        const names = new Map();
+        const unique = [...new Set(ids.filter(Boolean))];
+        for (let i = 0; i < unique.length; i += 400) {
+            const { data, error } = await client.rpc('leaderboard_names', { p_ids: unique.slice(i, i + 400) });
+            if (error) throw error;
+            (data || []).forEach((row) => {
+                if (row.user_id && row.name) names.set(row.user_id, row.name);
+            });
+        }
+        return names;
+    }
+
     function showToast(message, kind = 'info') {
         if (!document.body) return;
         let toast = $('.swc-toast');
@@ -267,7 +304,7 @@
 
     function searchTextOf(row) {
         const tags = Array.isArray(row.tags) ? row.tags : [];
-        return [row.name, row.intro, ...tags].filter(Boolean).join(' ').toLowerCase();
+        return [row.name, row.intro, ...tags, row._author].filter(Boolean).join(' ').toLowerCase();
     }
 
     function cardMarkup(row) {
@@ -279,8 +316,27 @@
         if (repo) {
             actions.push(`<a class="swc-button swc-button--ghost" href="${esc(repo)}" target="_blank" rel="noopener noreferrer">Repository <span aria-hidden="true">↗</span></a>`);
         }
+        const authorName = row._author || 'IYS member';
+        const liked = Boolean(row._liked);
+        const likes = Number(row._likes) || 0;
+        const comments = Array.isArray(row._comments) ? row._comments : [];
+        const commentItems = comments.map((comment) => `
+            <div class="swc-comment">
+                ${avatarMarkup(comment.authorId, comment.author, 'swc-comment-avatar')}
+                <p class="swc-comment-body"><strong>${esc(comment.author || 'IYS member')}</strong> ${esc(comment.text || '')}</p>
+            </div>`).join('');
+        const commentSummary = comments.length
+            ? `${comments.length} comment${comments.length === 1 ? '' : 's'}`
+            : (currentUser ? 'Add a comment' : 'Comments');
+        const commentsOpen = openShelfComments.has(row.id) ? ' open' : '';
+        const commentForm = currentUser
+            ? `<form class="swc-comment-form" data-software-comment-form="${esc(row.id)}">
+                    <input type="text" name="body" maxlength="400" placeholder="Write a comment…" required autocomplete="off" aria-label="Comment on ${esc(row.name || 'this software')}">
+                    <button type="submit" class="swc-button">Post</button>
+                </form>`
+            : `<p class="swc-comment-signin"><a href="${esc(signInHref())}">Sign in</a> to comment.</p>`;
         return `
-            <article class="swc-card" data-search="${esc(searchTextOf(row))}">
+            <article class="swc-card" data-software-id="${esc(row.id)}" data-search="${esc(searchTextOf(row))}">
                 <div class="swc-card-head">
                     ${iconMarkup(row, 'swc-card-icon')}
                     <div class="swc-card-heading">
@@ -288,9 +344,29 @@
                         <ul class="swc-tags">${tagsMarkup(row.tags)}</ul>
                     </div>
                 </div>
+                <div class="swc-card-byline">
+                    <span class="swc-author">
+                        ${avatarMarkup(row.owner_id, authorName)}
+                        <span class="swc-author-copy">by <span class="swc-author-name">${esc(authorName)}</span></span>
+                    </span>
+                    <button type="button" class="swc-star${liked ? ' is-starred' : ''}" data-software-star="${esc(row.id)}" data-software-star-name="${esc(row.name || 'this software')}" aria-pressed="${liked}" aria-label="${liked ? 'Remove star from' : 'Star'} ${esc(row.name || 'this software')}" title="${liked ? 'Starred' : 'Star'}">
+                        <span class="swc-star-glyph" aria-hidden="true">${liked ? '★' : '☆'}</span>
+                        <span class="swc-star-count" data-star-count>${likes}</span>
+                    </button>
+                </div>
                 <p class="swc-card-intro">${esc(row.intro || '')}</p>
                 <button type="button" class="swc-more" data-card-more aria-expanded="false" hidden>Read more</button>
                 ${actions.length ? `<div class="swc-actions">${actions.join('')}</div>` : ''}
+                <details class="swc-comments" data-comments-for="${esc(row.id)}"${commentsOpen}>
+                    <summary>
+                        <span class="swc-comment-label">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+                            ${esc(commentSummary)}
+                        </span>
+                    </summary>
+                    <div class="swc-comment-list">${commentItems}</div>
+                    ${commentForm}
+                </details>
             </article>`;
     }
 
@@ -304,6 +380,17 @@
                 return;
             }
             button.hidden = intro.scrollHeight <= intro.clientHeight + 1;
+        });
+    }
+
+    function bindShelfCommentDetails(root) {
+        root.querySelectorAll('details[data-comments-for]').forEach((details) => {
+            details.addEventListener('toggle', () => {
+                const id = details.getAttribute('data-comments-for');
+                if (!id) return;
+                if (details.open) openShelfComments.add(id);
+                else openShelfComments.delete(id);
+            });
         });
     }
 
@@ -357,6 +444,87 @@
         }
     }
 
+    function paintShelfStar(button, row) {
+        const liked = Boolean(row._liked);
+        const name = button.getAttribute('data-software-star-name') || 'this software';
+        button.classList.toggle('is-starred', liked);
+        button.setAttribute('aria-pressed', String(liked));
+        button.setAttribute('aria-label', `${liked ? 'Remove star from' : 'Star'} ${name}`);
+        button.title = liked ? 'Starred' : 'Star';
+        const glyph = button.querySelector('.swc-star-glyph');
+        if (glyph) glyph.textContent = liked ? '★' : '☆';
+        const count = button.querySelector('[data-star-count]');
+        if (count) count.textContent = String(Number(row._likes) || 0);
+    }
+
+    async function handleShelfStar(button) {
+        const id = button.getAttribute('data-software-star');
+        const row = shelfRows.find((item) => item.id === id);
+        if (!id || !row) return;
+        if (!currentUser) {
+            location.assign(signInHref());
+            return;
+        }
+        if (pendingStars.has(id)) return;
+        const wasLiked = Boolean(row._liked);
+        const previousLikes = Number(row._likes) || 0;
+        const nextLiked = !wasLiked;
+        row._liked = nextLiked;
+        row._likes = Math.max(0, previousLikes + (nextLiked ? 1 : -1));
+        paintShelfStar(button, row);
+        pendingStars.add(id);
+        try {
+            if (wasLiked) {
+                const { error } = await client.from('software_likes')
+                    .delete()
+                    .eq('submission_id', id)
+                    .eq('user_id', currentUser.id);
+                if (error) throw error;
+            } else {
+                const { error } = await client.from('software_likes').insert({
+                    submission_id: id,
+                    user_id: currentUser.id,
+                });
+                if (error) throw error;
+            }
+        } catch (error) {
+            row._liked = wasLiked;
+            row._likes = previousLikes;
+            paintShelfStar(button, row);
+            showToast(friendlyError(error, 'Could not update the star.'), 'error');
+        } finally {
+            pendingStars.delete(id);
+        }
+    }
+
+    async function handleShelfCommentSubmit(form) {
+        const id = form.getAttribute('data-software-comment-form');
+        const input = form.querySelector('input[name="body"]');
+        const text = (input?.value || '').trim();
+        if (!id || !text) return;
+        if (!currentUser) {
+            location.assign(signInHref());
+            return;
+        }
+        const submit = form.querySelector('button[type="submit"]');
+        if (submit) submit.disabled = true;
+        try {
+            const { error } = await client.from('software_comments').insert({
+                submission_id: id,
+                user_id: currentUser.id,
+                body: text,
+            });
+            if (error) throw error;
+            openShelfComments.add(id);
+            await renderShelf();
+            const nextInput = $(`#softwareShelf [data-software-comment-form="${id}"] input[name="body"]`);
+            if (nextInput) nextInput.focus();
+        } catch (error) {
+            showToast(friendlyError(error, 'Could not post the comment.'), 'error');
+            if (submit) submit.disabled = false;
+        }
+    }
+
     function miniMarkup(row) {
         const tags = (Array.isArray(row.tags) ? row.tags : []).slice(0, 2).map((tag) => esc(tag)).join(' · ');
         return `
@@ -398,6 +566,73 @@
         return Array.isArray(data) ? data : [];
     }
 
+    async function decorateShelfRows(rows) {
+        if (!Array.isArray(rows) || !rows.length) return [];
+        const ids = rows.map((row) => row.id);
+        let likes = [];
+        let comments = [];
+        try {
+            const { data, error } = await client.from('software_likes')
+                .select('submission_id,user_id')
+                .in('submission_id', ids)
+                .limit(5000);
+            if (error) throw error;
+            likes = Array.isArray(data) ? data : [];
+        } catch (error) {
+            console.warn('[software community] likes', error);
+        }
+        try {
+            const { data, error } = await client.from('software_comments')
+                .select('id,submission_id,user_id,body,created_at')
+                .in('submission_id', ids)
+                .order('created_at', { ascending: true })
+                .limit(5000);
+            if (error) throw error;
+            comments = Array.isArray(data) ? data : [];
+        } catch (error) {
+            console.warn('[software community] comments', error);
+        }
+        const names = new Map();
+        try {
+            const found = await fetchUserNames([
+                ...rows.map((row) => row.owner_id),
+                ...comments.map((comment) => comment.user_id),
+            ]);
+            found.forEach((value, key) => names.set(key, value));
+        } catch (error) {
+            console.warn('[software community] author names', error);
+        }
+        if (currentUser) {
+            const display = currentUser.user_metadata?.display_name || currentUser.user_metadata?.name || currentUser.email || 'You';
+            if (!names.has(currentUser.id)) names.set(currentUser.id, display);
+        }
+        const likesBy = new Map();
+        likes.forEach((like) => {
+            if (!likesBy.has(like.submission_id)) likesBy.set(like.submission_id, []);
+            likesBy.get(like.submission_id).push(like.user_id);
+        });
+        const commentsBy = new Map();
+        comments.forEach((comment) => {
+            if (!commentsBy.has(comment.submission_id)) commentsBy.set(comment.submission_id, []);
+            commentsBy.get(comment.submission_id).push({
+                id: comment.id,
+                authorId: comment.user_id,
+                author: names.get(comment.user_id) || (currentUser && comment.user_id === currentUser.id ? 'You' : 'IYS member'),
+                text: comment.body || '',
+            });
+        });
+        return rows.map((row) => {
+            const rowLikes = likesBy.get(row.id) || [];
+            return {
+                ...row,
+                _author: names.get(row.owner_id) || (currentUser && row.owner_id === currentUser.id ? 'You' : 'IYS member'),
+                _likes: rowLikes.length,
+                _liked: Boolean(currentUser && rowLikes.includes(currentUser.id)),
+                _comments: commentsBy.get(row.id) || [],
+            };
+        });
+    }
+
     async function tableReady() {
         const { error } = await client.from(TABLE).select('id').limit(1);
         if (error) throw error;
@@ -430,6 +665,7 @@
         if (!shelf) return;
         const count = $('#swShelfCount');
         const clear = $('#swShelfClear');
+        const seq = ++shelfRenderSeq;
         shelfRows = [];
         if (!client) {
             shelf.innerHTML = '<p class="swc-empty">The community service is unavailable right now. Please try again later.</p>';
@@ -440,6 +676,7 @@
         if (count) count.textContent = '';
         try {
             let rows = await fetchPublished(60);
+            if (seq !== shelfRenderSeq) return;
             if (!rows.length) {
                 shelf.innerHTML = '<p class="swc-empty">No community software has been published yet. Check back soon.</p>';
                 if (clear) clear.hidden = true;
@@ -447,11 +684,15 @@
                 return;
             }
             rows = await createIconUrls(rows);
+            rows = await decorateShelfRows(rows);
+            if (seq !== shelfRenderSeq) return;
             shelfRows = rows;
             shelf.innerHTML = rows.map(cardMarkup).join('') + '<p class="swc-empty" id="swShelfNoMatches" hidden></p>';
             updateCardExpanders(shelf);
+            bindShelfCommentDetails(shelf);
             applyShelfSearch();
         } catch (error) {
+            if (seq !== shelfRenderSeq) return;
             console.warn('[software community] shelf', error);
             shelfRows = [];
             if (count) count.textContent = '';
@@ -905,7 +1146,16 @@
         initForm();
         initShelfSearch();
         updateAdminLink();
+        const shelf = $('#softwareShelf');
+        if (shelf) {
+            shelf.addEventListener('error', (event) => {
+                const img = event.target;
+                if (img instanceof HTMLImageElement && img.closest('.swc-author-avatar, .swc-comment-avatar')) img.remove();
+            }, true);
+        }
         (async () => {
+            await readSession();
+            await renderShelf();
             try {
                 await tableReady();
             } catch {
@@ -915,16 +1165,17 @@
                 if (notice) notice.hidden = false;
                 return;
             }
-            await readSession();
             await applyAuthState();
             try {
-                client.auth.onAuthStateChange((_event, session) => {
-                    currentUser = session?.user || null;
-                    applyAuthState();
+                client.auth.onAuthStateChange(async (_event, session) => {
+                    const nextUser = session?.user || null;
+                    const changed = (nextUser?.id || null) !== (currentUser?.id || null);
+                    currentUser = nextUser;
+                    await applyAuthState();
+                    if (changed) await renderShelf();
                 });
             } catch { /* the account menu still works without this */ }
         })();
-        renderShelf();
     }
 
     function reviewFilterCounts() {
@@ -1190,6 +1441,20 @@
             intro.classList.toggle('is-expanded', expanded);
             button.setAttribute('aria-expanded', String(expanded));
             button.textContent = expanded ? 'Show less' : 'Read more';
+        });
+
+        document.addEventListener('click', (event) => {
+            const button = event.target?.closest?.('[data-software-star]');
+            if (!button) return;
+            event.preventDefault();
+            handleShelfStar(button);
+        });
+
+        document.addEventListener('submit', (event) => {
+            const form = event.target?.closest?.('[data-software-comment-form]');
+            if (!form) return;
+            event.preventDefault();
+            handleShelfCommentSubmit(form);
         });
 
         let resizeTimer = 0;

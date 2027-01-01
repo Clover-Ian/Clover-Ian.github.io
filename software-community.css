@@ -519,6 +519,103 @@
     min-width: 0;
 }
 
+.swc-card-byline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.swc-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.swc-author-copy {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.swc-author-name {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.swc-author-avatar,
+.swc-comment-avatar {
+    position: relative;
+    display: grid;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e9f0ff;
+    color: #34508f;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    place-items: center;
+}
+
+.swc-comment-avatar {
+    width: 22px;
+    height: 22px;
+    font-size: 9px;
+}
+
+.swc-author-avatar img,
+.swc-comment-avatar img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.swc-star {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border: 1px solid #d5e2f7;
+    border-radius: 999px;
+    background: #f7faff;
+    color: #40557d;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.swc-star:hover {
+    border-color: #a9bfff;
+    background: #eef4ff;
+}
+
+.swc-star.is-starred {
+    border-color: #e7c36a;
+    background: #fff8e6;
+    color: #8a6200;
+}
+
+.swc-star-glyph {
+    font-size: 16px;
+    line-height: 1;
+}
+
 .swc-card-icon {
     flex: none;
     width: 62px;
@@ -607,6 +704,130 @@
     align-items: center;
     gap: 10px;
     margin-top: auto;
+}
+
+.swc-comments {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.swc-comments > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    list-style: none;
+}
+
+.swc-comments > summary::-webkit-details-marker {
+    display: none;
+}
+
+.swc-comments > summary::after {
+    content: "▾";
+    flex: none;
+    font-size: 14px;
+    line-height: 1;
+    transition: transform 140ms ease;
+}
+
+.swc-comments[open] > summary::after {
+    transform: rotate(180deg);
+}
+
+.swc-comments > summary:hover {
+    color: var(--ink);
+}
+
+.swc-comments > summary:focus-visible {
+    border-radius: 6px;
+    outline: 3px solid rgb(49 91 255 / 55%);
+    outline-offset: 3px;
+}
+
+.swc-comment-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.swc-comment-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.swc-comment-list:empty {
+    display: none;
+}
+
+.swc-comment {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.swc-comment-body {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.swc-comment-body strong {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.swc-comment-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.swc-comment-form input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid #cfd9ee;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 13px;
+}
+
+.swc-comment-form input::placeholder {
+    color: #7a88a6;
+}
+
+.swc-comment-form .swc-button {
+    flex: none;
+    min-height: 38px;
+    padding: 8px 14px;
+}
+
+.swc-comment-signin {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.swc-comment-signin a {
+    color: var(--swc-accent);
+    font-weight: 600;
 }
 
 .swc-empty,

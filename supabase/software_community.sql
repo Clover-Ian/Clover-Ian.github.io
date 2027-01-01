@@ -10,6 +10,8 @@
 --
 -- Public visitors can read approved submissions only. Signed-in owners can see
 -- their own pending/rejected rows. Admins can see and update every row.
+-- Stars (likes) and comments are created by software_engagement.sql — run that
+-- file too.
 
 create table if not exists public.software_submissions (
     id              uuid primary key default gen_random_uuid(),
