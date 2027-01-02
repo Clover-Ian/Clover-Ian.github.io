@@ -3,6 +3,28 @@
     <channel>
         <title>IYS PDF</title>
         <item>
+            <title>4.1.3</title>
+            <pubDate>Sat, 02 Jan 2027 10:30:19 +0800</pubDate>
+            <sparkle:version>82</sparkle:version>
+            <sparkle:shortVersionString>4.1.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>IYS PDF 4.1.3</h2>
+<h3>Printing</h3>
+<ul>
+<li>The Print dialog now shows the standard macOS print options for paper size, orientation, copies and page range.</li>
+<li>Printer options such as colour, double-sided printing, media type and quality, layout, paper handling, watermark and printer information now appear when the selected printer supports them.</li>
+<li>Paper size and orientation can be changed directly in the Print panel. Borderless printing and other device-specific choices are provided by the printer driver when the selected printer and paper support them.</li>
+<li>Pages continue to print scaled to fit the paper size.</li>
+</ul>
+<h3>Requirements</h3>
+<p>macOS 26 or later and Apple Silicon (arm64).</p>
+]]></description>
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@47280555d56e17ad96088285142a98ef94ac65dc/updates/pdf/IYS-PDF_v4.1.3_macOS_Arm64.zip"
+                       length="3764605" type="application/octet-stream"
+                       sparkle:edSignature="iELLp8fpJpSF7kwq2aU4ijXDQNzYkuiTq+6xyqsMtzQlXqcVyfdXLwW7oMouUuUGwjHFUnQNZ1h53utbBS4nDg==" />
+        </item>
+        <item>
             <title>4.1.2</title>
             <pubDate>Sat, 02 Jan 2027 09:51:49 +0800</pubDate>
             <sparkle:version>81</sparkle:version>
