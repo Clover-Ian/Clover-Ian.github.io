@@ -3,6 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
+            <title>4.1.5</title>
+            <pubDate>Sat, 02 Jan 2027 11:57:57 +0800</pubDate>
+            <sparkle:version>84</sparkle:version>
+            <sparkle:shortVersionString>4.1.5</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>IYS PDF 4.1.5</h2>
+<h3>Keyboard</h3>
+<ul>
+<li>The Up arrow now goes to the previous page, matching the Down arrow's next-page behaviour when a page is focused.</li>
+<li>Arrow navigation still stays out of the way while typing, editing text, or when a mark is selected.</li>
+<li>The toolbar Previous page hint and the Shortcuts window now show ↑ / ↓. ⌘↑ and ⌘↓ continue to work.</li>
+</ul>
+<h3>Requirements</h3>
+<p>macOS 26 or later and Apple Silicon (arm64).</p>
+]]></description>
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@5b2f087621a405cf9792916d5ceb8577b682eb0f/updates/pdf/IYS-PDF_v4.1.5_macOS_Arm64.zip"
+                       length="3767746" type="application/octet-stream"
+                       sparkle:edSignature="/QXjRNK5ngxwKMU5alW+AZ31l0n2a/72LgQfVJi4iA04XG6vr4plZrtozm1uCZaQJ034PniMpuZBw5qLeWNeCw==" />
+        </item>
+        <item>
             <title>4.1.4</title>
             <pubDate>Sat, 02 Jan 2027 11:39:57 +0800</pubDate>
             <sparkle:version>83</sparkle:version>
