@@ -59,7 +59,7 @@
     },
     apps: {
       title: 'Buy App Pro.',
-      lead: 'Standalone upgrade for IYS Archiver. IYM AutoClicker is sold separately, not here.',
+      lead: 'Standalone upgrades for IYS PDF and IYS Archiver. IYM AutoClicker is sold separately, not here.',
       heading: 'Choose an app',
       sub: 'App keys are sold on their own pages.',
       plans: []
@@ -67,6 +67,7 @@
   };
 
   const APP_LINKS = [
+    { label: 'IYS PDF Pro', note: 'From $2 · 30 days', href: 'IYS PDF Pro - buy.html' },
     { label: 'IYS Archiver Pro', note: 'From $1 · 30 days', href: 'IYS Archiver Pro - buy.html' }
   ];
 

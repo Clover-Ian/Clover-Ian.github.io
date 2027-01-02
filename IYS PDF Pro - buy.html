@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* Keep the navigation in place during the first paint. */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+</style>
+
+    <script src="search.js?v=20270102a" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Buy an IYS PDF Pro key: IYS-hosted AI models in IYS PDF. $2 for 30 days, $4 for 90 days or $8 for 365 days. Keys are issued by email and tied to your IYS account.">
+    <title>Buy IYS PDF Pro</title>
+    <link rel="icon" type="image/png" href="IYS PDF.png?v=20261222">
+    <link rel="apple-touch-icon" href="IYS PDF.png?v=20261222">
+    <link rel="stylesheet" href="style.css?v=20261230a">
+    <script src="version-check.js?v=20261221.0850"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261224a" defer></script>
+    <script src="account-nav.js?v=20261223b" defer></script>
+    <script src="ai-assistant.js?v=20270102a" defer></script>
+    <script src="mega-menu.js?v=20270102a" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="announcements.js?v=20261229b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
+</head>
+<body class="corner-background">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links"><span class="nav-main">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a class="current" href="IYS Software.html" aria-current="page">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a href="IYS Website.html" data-mega="explore">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Membership</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="buy-hero">
+            <p class="eyebrow">IYS PDF Pro</p>
+            <h1>Unlock IYS-hosted AI.</h1>
+            <p class="hero-copy">
+                Chat about the PDF and let Work make changes, with IYS-hosted models
+                right beside the page. Every editing, OCR, QR and page tool stays free.
+            </p>
+            <p><a class="text-link" href="IYS PDF Pro.html">← Back to IYS PDF Pro</a></p>
+        </section>
+
+        <section class="buy-section content-width" aria-labelledby="buy-plan-heading">
+            <div class="buy-price-card">
+                <header class="buy-price-head">
+                    <p class="eyebrow">Pro licence</p>
+                    <h2 id="buy-plan-heading" class="buy-price-line">
+                        <span class="buy-price" data-price-label>$2</span>
+                        <span class="buy-price-meta">USD</span>
+                        <span class="buy-price-meta" data-days-label>30 days</span>
+                    </h2>
+                    <p class="buy-price-sub">For IYS-hosted AI models in IYS PDF. One key, one IYS account; when the period runs out, buy another.</p>
+                </header>
+
+                <div class="buy-plans" role="radiogroup" aria-label="Licence period">
+                    <button type="button" class="buy-plan is-selected" data-plan data-days="30 days" data-price="$2" aria-pressed="true">
+                        <span class="buy-plan-days">One month</span>
+                        <span class="buy-plan-price">$2</span>
+                        <span class="buy-plan-note">30 days</span>
+                    </button>
+                    <button type="button" class="buy-plan" data-plan data-days="90 days" data-price="$4" aria-pressed="false">
+                        <span class="buy-plan-days">Three months</span>
+                        <span class="buy-plan-price">$4</span>
+                        <span class="buy-plan-note">90 days · save $2</span>
+                    </button>
+                    <button type="button" class="buy-plan" data-plan data-days="365 days" data-price="$8" aria-pressed="false">
+                        <span class="buy-plan-days">One year</span>
+                        <span class="buy-plan-price">$8</span>
+                        <span class="buy-plan-note">365 days · save $16</span>
+                    </button>
+                </div>
+
+                <ul class="buy-checklist">
+                    <li>IYS-hosted AI models included</li>
+                    <li>Chat and Work in the PDF window</li>
+                    <li>One licence on your IYS account</li>
+                    <li>All PDF tools remain free</li>
+                    <li>No subscription — nothing renews</li>
+                    <li>Separate from site membership</li>
+                </ul>
+
+                <a class="buy-cta" data-buy href="mailto:iys-ian@outlook.com?subject=IYS%20PDF%20Pro%20key%20%E2%80%94%2030%20days&amp;body=Hello%2C%0A%0AI%27d%20like%20an%20IYS%20PDF%20Pro%20key%20for%2030%20days%20(%242).%0A%0AmacOS%20version%3A%20%0AIYS%20account%20email%3A%20%0APayment%20method%20(WeChat%20Pay%20%2F%20AliPay%20%2F%20PayPal)%3A%20%0A">Email me a key — 30 days, $2</a>
+
+                <script>
+                (function () {
+                    var plans = Array.prototype.slice.call(document.querySelectorAll('[data-plan]'));
+                    var cta = document.querySelector('[data-buy]');
+                    var priceLabel = document.querySelector('[data-price-label]');
+                    var daysLabel = document.querySelector('[data-days-label]');
+
+                    function choose(plan) {
+                        plans.forEach(function (item) {
+                            var on = item === plan;
+                            item.classList.toggle('is-selected', on);
+                            item.setAttribute('aria-pressed', String(on));
+                        });
+                        var days = plan.dataset.days;
+                        var price = plan.dataset.price;
+                        if (priceLabel) priceLabel.textContent = price;
+                        if (daysLabel) daysLabel.textContent = days;
+                        if (cta) {
+                            var body = 'Hello,\n\nI\'d like an IYS PDF Pro key for ' + days + ' (' + price + ').\n\nmacOS version: \nIYS account email: \nPayment method (WeChat Pay / AliPay / PayPal): \n';
+                            cta.textContent = 'Email me a key — ' + days + ', ' + price;
+                            cta.href = 'mailto:iys-ian@outlook.com'
+                                + '?subject=' + encodeURIComponent('IYS PDF Pro key — ' + days)
+                                + '&body=' + encodeURIComponent(body);
+                        }
+                    }
+
+                    plans.forEach(function (plan) {
+                        plan.addEventListener('click', function () { choose(plan); });
+                    });
+                })();
+                </script>
+
+                <p class="buy-methods">
+                    Pay with <strong>WeChat Pay</strong>, <strong>AliPay</strong> or <strong>PayPal</strong> —
+                    pick one in the email and we'll send the matching payment link.
+                </p>
+
+                <p class="buy-fineprint">
+                    Keys are issued by hand. Replies take up to a week, and the key is tied to
+                    the IYS account you sign in with — it cannot be passed on.
+                </p>
+            </div>
+
+            <p class="buy-help">
+                Not sure yet, or something is in the way?
+                <a href="mailto:iys-ian@outlook.com?subject=IYS%20PDF%20Pro%20question">Email iys-ian@outlook.com</a>
+                and ask before paying.
+            </p>
+        </section>
+
+        <section class="buy-section content-width" aria-labelledby="buy-how-heading">
+            <h2 id="buy-how-heading" class="buy-section-title">How it works</h2>
+            <ol class="buy-steps">
+                <li class="buy-step">
+                    <span class="buy-step-number" aria-hidden="true">1</span>
+                    <h3>Send the email</h3>
+                    <p>The button above opens your mail app with the details already written. Add your macOS version and the email you use for IYS.</p>
+                </li>
+                <li class="buy-step">
+                    <span class="buy-step-number" aria-hidden="true">2</span>
+                    <h3>Pay and get the key</h3>
+                    <p>We reply with a payment link and an <code>IYS-</code> key. Usually within a week; often the same day.</p>
+                </li>
+                <li class="buy-step">
+                    <span class="buy-step-number" aria-hidden="true">3</span>
+                    <h3>Paste it in the app</h3>
+                    <p>Open IYS PDF, go to Settings → IYS Key, paste the key and press Unlock. The licence stays with your IYS account.</p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="buy-section content-width" aria-labelledby="buy-features-heading">
+            <div class="buy-section-intro">
+                <p class="eyebrow">What you get</p>
+                <h2 id="buy-features-heading">IYS AI, in the same window.</h2>
+                <p class="buy-section-copy">
+                    IYS PDF Pro adds IYS-hosted models to the PDF editor. Chat, Work, OCR and every page tool stay in one place.
+                </p>
+            </div>
+
+            <div class="details-grid">
+                <article class="detail-card">
+                    <h3>IYS-hosted models</h3>
+                    <p>Use IYS-hosted AI without adding a provider API key.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Chat</h3>
+                    <p>Summarise the document and ask questions about it without changing the page.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Work</h3>
+                    <p>Add text and shapes, draw paths, highlight text, manage pages and create SVG artwork. Every edit is undoable.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>One account licence</h3>
+                    <p>The licence lives on your IYS account and syncs to IYS PDF on the Macs you sign in on.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Free tools stay free</h3>
+                    <p>Mark-up, text editing, images, OCR, QR reading and page tools remain free.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>OCR on demand</h3>
+                    <p>Scanned pages are OCR'd when search or IYS AI needs them, then cached for follow-up questions.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="buy-section content-width" aria-labelledby="buy-faq-heading">
+            <h2 id="buy-faq-heading" class="buy-section-title">Questions</h2>
+
+            <div class="buy-faq">
+                <details>
+                    <summary>Do I need Pro to use IYS PDF?</summary>
+                    <p>No. Editing, text, images, OCR search, QR reading and page tools are free. Pro adds IYS-hosted AI models; on the free tier you can still use your own provider API key.</p>
+                </details>
+                <details>
+                    <summary>Is this a subscription?</summary>
+                    <p>No. You buy one period — 30 days for $2, 90 days for $4 or 365 days for $8 — and nothing renews on its own.</p>
+                </details>
+                <details>
+                    <summary>Is this the same as site membership?</summary>
+                    <p>No. IYS PDF Pro is its own licence, separate from VIP, SVIP and IYSVIP. It unlocks IYS-hosted models in IYS PDF; all PDF tools are free.</p>
+                </details>
+                <details>
+                    <summary>Why by email instead of a checkout page?</summary>
+                    <p>Keys are issued by hand, so there is no card form and no payment provider in the middle. You get a real person on the other end, and we can sort out an unusual setup before you pay.</p>
+                </details>
+                <details>
+                    <summary>How do I pay?</summary>
+                    <p>WeChat Pay, AliPay or PayPal — say which one in the email and we send the matching link with the reply. No card details are collected on this site.</p>
+                </details>
+                <details>
+                    <summary>How long does the key take?</summary>
+                    <p>Up to a week, usually much less. One person runs this, so please allow the time.</p>
+                </details>
+                <details>
+                    <summary>Can I use the same key on a second Mac?</summary>
+                    <p>Yes, as long as you sign in with the same IYS account. The licence belongs to the account, not to a machine.</p>
+                </details>
+                <details>
+                    <summary>What do I need?</summary>
+                    <p>macOS 26 or later on an Apple Silicon Mac, and a free IYS account to hold the licence.</p>
+                </details>
+                <details>
+                    <summary>What if it doesn't work for me?</summary>
+                    <p>See the <a href="refund.html">refund policy</a>, or email <a href="mailto:iys-ian@outlook.com">iys-ian@outlook.com</a> and we'll sort it out.</p>
+                </details>
+            </div>
+        </section>
+
+        <section class="buy-section content-width">
+            <div class="action-row">
+                <a class="button-link" href="IYS PDF Pro.html">See all Pro features</a>
+                <a class="text-link" href="https://github.com/Clover-Ian/IYS-PDF/releases/latest" target="_blank" rel="noopener noreferrer">Download IYS PDF <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Questions? <a href="mailto:iys-ian@outlook.com">Email IYS</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
