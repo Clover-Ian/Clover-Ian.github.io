@@ -3,6 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
+            <title>4.1.2</title>
+            <pubDate>Sat, 02 Jan 2027 09:51:49 +0800</pubDate>
+            <sparkle:version>81</sparkle:version>
+            <sparkle:shortVersionString>4.1.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>IYS PDF 4.1.2</h2>
+<h3>Opening PDFs</h3>
+<ul>
+<li>Fixed a bug where opening another PDF while viewing page x could make the new document's thumbnails select page x even though it opened at page 1.</li>
+<li>A newly opened document now always starts at page 1, with its thumbnails and page field in sync. Switching between tabs restores the page that belongs to that document.</li>
+<li><strong>Open…</strong> in the toolbar and menu now opens a new tab instead of replacing the document that is already open. Dropping a PDF on the window and double-clicking one in Finder keep opening a new tab as before.</li>
+</ul>
+<h3>Requirements</h3>
+<p>macOS 26 or later and Apple Silicon (arm64).</p>
+]]></description>
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@e7c3763224ec39ffc8f0a8769ef1af097ca34cfc/updates/pdf/IYS-PDF_v4.1.2_macOS_Arm64.zip"
+                       length="3764503" type="application/octet-stream"
+                       sparkle:edSignature="IVw80WCvsHCaslbu7SDb6sVpfs0sWGz/aYBGsj7h/caMTVZ3R09PJ9CEClu0nG6o/6vdGKHal+EnRSBI7vxKAA==" />
+        </item>
+        <item>
             <title>4.1.1</title>
             <pubDate>Wed, 30 Dec 2026 15:46:11 +0800</pubDate>
             <sparkle:version>80</sparkle:version>
