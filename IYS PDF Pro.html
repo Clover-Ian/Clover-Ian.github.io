@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+/* Keep the navigation in place during the first paint. */
+.site-header .navigation {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 54px;
+}
+.site-header .brand { display: inline-flex; align-items: center; }
+.site-header .nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1 1 auto;
+}
+.site-header .navigation .nav-main {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 26px; white-space: nowrap;
+}
+@media (max-width: 1080px) {
+    .site-header .navigation .nav-main {
+        position: static; top: auto; transform: none; gap: 16px;
+    }
+}
+</style>
+
+    <script src="search.js?v=20270102a" defer></script>
+    <script src="mobile-nav.js?v=2" defer></script>
+    <script src="season.js?v=2"></script>
+    <script src="account-boot.js?v=1"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IYS PDF Pro adds IYS-hosted AI models to IYS PDF: Chat about the document, use Work to make edits, and keep one licence on your IYS account.">
+    <title>IYS PDF Pro</title>
+    <link rel="icon" type="image/png" href="IYS PDF.png?v=20261222">
+    <link rel="apple-touch-icon" href="IYS PDF.png?v=20261222">
+    <link rel="stylesheet" href="style.css?v=20261230a">
+    <script src="version-check.js?v=20261221.0850"></script>
+    <script src="supabase.js?v=20261116d" defer></script>
+    <script src="supabase-config.js?v=20261116d" defer></script>
+    <script src="license.js?v=20261224a" defer></script>
+    <script src="account-nav.js?v=20261223b" defer></script>
+    <script src="ai-assistant.js?v=20270102a" defer></script>
+    <script src="mega-menu.js?v=20270102a" defer></script>
+    <script src="download-activity.js?v=20261222a" defer></script>
+    <script src="download.js?v=20261223b" defer></script>
+    <script src="presence.js?v=20261219.2033" defer></script>
+    <script src="announcements.js?v=20261229b" defer></script>
+    <script src="messages.js?v=20261116e" defer></script>
+    <script src="scroll-center.js?v=20261126a" defer></script>
+</head>
+<body class="corner-background">
+    <header class="site-header">
+        <nav class="navigation" aria-label="Main navigation">
+            <a class="brand" href="index.html" aria-label="IYS home">IYS</a>
+            <div class="nav-links"><span class="nav-main">
+                <a href="IYS AI.html">IYS AI</a>
+                <a href="IYM.html">IYM</a>
+                <a class="current" href="IYS Software.html" aria-current="page">Software</a>
+                <a href="IYS Studio.html">Studio</a>
+                <a href="IYS Website.html" data-mega="explore">Website</a>
+                <a href="IYS Developer.html">Developer</a>
+                <a href="IYS Limited.html">Limited</a>
+                <a href="IYS Pro.html">Membership</a>
+                <a href="mailto:iys-ian@outlook.com">Contact</a></span>
+                <button type="button" class="nav-search" aria-label="Search IYS"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                <a class="account-nav-link" href="IYS Account Sign In.html">Sign in</a>
+                <a class="account-nav-link account-signup-link" href="IYS Account Sign Up.html">Sign up</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <p class="eyebrow">Everything in IYS PDF</p>
+            <h1>IYS PDF Pro</h1>
+            <p class="hero-copy">Every PDF editing, OCR, QR and page tool is free. Pro adds IYS-hosted AI models right beside the page.</p>
+            <div class="action-row">
+                <a class="button-link" href="mailto:iys-ian@outlook.com?subject=IYS%20PDF%20Pro%20key&amp;body=Hello%2C%0A%0AI%27d%20like%20to%20buy%20an%20IYS%20PDF%20Pro%20licence.%0A%0AIYS%20account%20email%3A%20">Buy IYS PDF Pro</a>
+                <a class="text-link" href="IYS PDF.html">Explore IYS PDF <span aria-hidden="true">→</span></a>
+            </div>
+        </section>
+
+        <section class="product-section content-width" aria-labelledby="pdf-pro-features">
+            <div class="product-heading">
+                <img class="product-icon" loading="lazy" decoding="async" src="IYS PDF.png?v=20261222" alt="IYS PDF app icon">
+                <div>
+                    <p class="eyebrow">IYS-hosted AI</p>
+                    <h2 id="pdf-pro-features">AI that works on the page.</h2>
+                    <p>IYS PDF Pro adds IYS-hosted AI models to the editor. The licence lives on your IYS account and syncs to IYS PDF.</p>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <article class="detail-card">
+                    <h3>IYS-hosted models included</h3>
+                    <p>Use IYS-hosted AI inside the PDF window without adding a provider API key.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Chat</h3>
+                    <p>Summarise the document and ask questions about it. Chat is read-only and does not change the page.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>Work</h3>
+                    <p>Add text and shapes, draw smooth paths, highlight text, add, move or delete pages, and run web or image searches. SVG artwork is supported, and every edit is undoable.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>One account licence</h3>
+                    <p>Your licence lives on your IYS account and syncs to IYS PDF. Activate it in Settings → IYS Key.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>All PDF tools stay free</h3>
+                    <p>Mark-up, text editing, images, OCR, QR reading and page tools are free. On the free tier you can still use your own provider API key.</p>
+                </article>
+                <article class="detail-card">
+                    <h3>OCR on demand</h3>
+                    <p>Scanned pages are OCR'd when OCR search or IYS AI needs them, and the result is cached for follow-up questions.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="product-section content-width" aria-labelledby="pdf-pro-access">
+            <div class="studio-panel member-license">
+                <div>
+                    <p class="eyebrow">IYS PDF Pro</p>
+                    <h2 id="pdf-pro-access">One licence,<br>stored on your account.</h2>
+                </div>
+                <div>
+                    <p>IYS PDF Pro is its own licence, separate from the site membership labels. It adds IYS-hosted AI models to IYS PDF; every editing, OCR, QR and page tool stays free.</p>
+                    <p><a class="button-link" href="mailto:iys-ian@outlook.com?subject=IYS%20PDF%20Pro%20key&amp;body=Hello%2C%0A%0AI%27d%20like%20to%20buy%20an%20IYS%20PDF%20Pro%20licence.%0A%0AIYS%20account%20email%3A%20">Buy IYS PDF Pro</a></p>
+                    <p><a class="text-link" href="IYS Pro.html#software">Compare app Pro <span aria-hidden="true">→</span></a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <p>Questions? <a href="mailto:iys-ian@outlook.com">Email IYS</a>.</p>
+            <nav class="footer-policy-links" aria-label="Policies">
+                <a href="terms.html">Terms of Service</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="refund.html">Refund Policy</a>
+            </nav>
+            <p class="copyright">© IYS. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

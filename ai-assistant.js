@@ -18,7 +18,7 @@
     'There is also a Pro page: clover-ian.github.io Pro covers the whole site, IYS AI and every developer tool with one key.',
     'Plans are 30 days for $2, 90 days for $4 and 365 days for $8. Keys are bought from Ian, then pasted in',
     'Settings, Pro tab. One key works on one account only, and buying again queues the new key after the current one.',
-    'The macOS apps (IYS Archiver Pro, IYM AutoClicker Pro) are separate purchases with their own keys.',
+    'The macOS apps (IYS PDF Pro, IYS Archiver Pro, IYM AutoClicker Pro) are separate purchases with their own keys.',
     'Answer briefly and helpfully, in the language the visitor writes in.',
     'If asked about something that is not on the site, say you are not sure instead of inventing pages or features.',
     'Never claim to have access to private data, accounts, orders or keys.',
