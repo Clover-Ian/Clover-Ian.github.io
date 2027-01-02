@@ -3,6 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
+            <title>4.1.4</title>
+            <pubDate>Sat, 02 Jan 2027 11:39:57 +0800</pubDate>
+            <sparkle:version>83</sparkle:version>
+            <sparkle:shortVersionString>4.1.4</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>IYS PDF 4.1.4</h2>
+<h3>Opening from Finder</h3>
+<ul>
+<li>Fixed a bug where opening a PDF from Finder while the IYS PDF window was minimized could activate the app without showing any window. The window is now restored and the PDF opens in a tab.</li>
+<li>Fixed reopening the document window after it had been closed in localized interfaces: the window command was looked up by its English title, which did not match translated menus.</li>
+<li>Finder opens are now handled once instead of being processed twice.</li>
+</ul>
+<h3>Requirements</h3>
+<p>macOS 26 or later and Apple Silicon (arm64).</p>
+]]></description>
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@4d4a07aee3da95adf88b6c093584823bfdbb1eea/updates/pdf/IYS-PDF_v4.1.4_macOS_Arm64.zip"
+                       length="3766538" type="application/octet-stream"
+                       sparkle:edSignature="sTkjN4G+RARFu4lo1a8oE2uTP6CxA68eUfxyvNmI2R+v0gCO4fRJf5v3jmMXjmCiEhoiNRbbsbSZwVRwn/evCg==" />
+        </item>
+        <item>
             <title>4.1.3</title>
             <pubDate>Sat, 02 Jan 2027 10:30:19 +0800</pubDate>
             <sparkle:version>82</sparkle:version>
