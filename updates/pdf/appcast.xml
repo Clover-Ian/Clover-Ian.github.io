@@ -3,6 +3,27 @@
     <channel>
         <title>IYS PDF</title>
         <item>
+            <title>4.1.6</title>
+            <pubDate>Sat, 02 Jan 2027 14:14:18 +0800</pubDate>
+            <sparkle:version>85</sparkle:version>
+            <sparkle:shortVersionString>4.1.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[
+<h2>IYS PDF 4.1.6</h2>
+<h3>Printing</h3>
+<ul>
+<li>Fixed the Print panel defaulting to US Letter when the interface language is English, even on a Mac whose region uses A4. The default paper now follows the system region.</li>
+<li>Changing the interface language no longer changes the regional format or the default print paper size.</li>
+<li>Existing installations remove the old language-derived regional override automatically and use the system region's paper for printing.</li>
+</ul>
+<h3>Requirements</h3>
+<p>macOS 26 or later and Apple Silicon (arm64).</p>
+]]></description>
+            <enclosure url="https://cdn.jsdelivr.net/gh/Clover-Ian/Clover-Ian.github.io@f13c4115984a4bd4f7983af7cee16f34e4dc8e11/updates/pdf/IYS-PDF_v4.1.6_macOS_Arm64.zip"
+                       length="3775246" type="application/octet-stream"
+                       sparkle:edSignature="AZAgbINM9Y39w/7OMy6Ltxs2iXottsVrlMEYmt6GKUmm1gOtW3scIE7P+IscCX2weAr20vZxW2alIyUmaW/PBA==" />
+        </item>
+        <item>
             <title>4.1.5</title>
             <pubDate>Sat, 02 Jan 2027 11:57:57 +0800</pubDate>
             <sparkle:version>84</sparkle:version>
