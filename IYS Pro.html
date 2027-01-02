@@ -27,6 +27,12 @@
         position: static; top: auto; transform: none; gap: 16px;
     }
 }
+
+/* Plan cards take the visitor straight to the matching checkout tier. */
+.pro-plan,
+.pro-plan:hover {
+    text-decoration: none;
+}
 </style>
     
     <script src="search.js?v=20270102a" defer></script>
@@ -78,7 +84,8 @@
             <p class="eyebrow">IYS Pro</p>
             <h1>Pay once for the thing you use.</h1>
             <p class="hero-copy">
-                VIP, SVIP and IYSVIP are honorary membership labels. What your key unlocks is set by its products — a VIP can cover several or all products, and an SVIP can cover just one app.
+                VIP, SVIP and IYSVIP are membership tiers. SVIP sits above VIP with the higher membership label;
+                IYSVIP is the top tier and covers every product. What a key unlocks is set by its products.
             </p>
         </section>
 
@@ -92,48 +99,51 @@
             </div>
 
             <div class="pro-plan-row" data-plans>
-                <button type="button" class="pro-plan" data-plan="30" data-price="2">
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=vip&amp;plan=30">
                     <span class="pro-plan-name">30 days</span>
                     <span class="pro-plan-price">$2</span>
                     <span class="pro-plan-note">Roughly $0.07 a day.</span>
-                </button>
-                <button type="button" class="pro-plan" data-plan="90" data-price="4">
+                    <span class="pro-plan-cta">Buy VIP →</span>
+                </a>
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=vip&amp;plan=90">
                     <span class="pro-plan-name">90 days</span>
                     <span class="pro-plan-price">$4</span>
                     <span class="pro-plan-note">A term's worth of use.</span>
-                </button>
-                <button type="button" class="pro-plan" data-plan="365" data-price="8">
+                    <span class="pro-plan-cta">Buy VIP →</span>
+                </a>
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=vip&amp;plan=365">
                     <span class="pro-plan-name">365 days</span>
                     <span class="pro-plan-price">$8</span>
                     <span class="pro-plan-note">Best value — under $0.03 a day.</span>
-                </button>
+                    <span class="pro-plan-cta">Buy VIP →</span>
+                </a>
             </div>
 
             <div class="pro-plan-row">
-                <div class="pro-plan is-disabled" aria-disabled="true">
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=svip&amp;plan=1y">
                     <span class="pro-plan-name">SVIP</span>
-                    <span class="pro-plan-price">from $12 / year</span>
-                    <span class="pro-plan-note">Honorary membership label. Product access is set on the key.</span>
-                    <span class="pro-plan-cta">Coming soon</span>
-                </div>
-                <div class="pro-plan is-disabled" aria-disabled="true">
+                    <span class="pro-plan-price">$12 / year</span>
+                    <span class="pro-plan-note">The step above VIP — the higher membership label.</span>
+                    <span class="pro-plan-cta">Buy SVIP →</span>
+                </a>
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=iysvip&amp;plan=1y">
                     <span class="pro-plan-name">IYSVIP · 1 year</span>
                     <span class="pro-plan-price">$30</span>
-                    <span class="pro-plan-note">¥216 · honorary IYSVIP membership.</span>
-                    <span class="pro-plan-cta">Coming soon</span>
-                </div>
-                <div class="pro-plan is-disabled" aria-disabled="true">
+                    <span class="pro-plan-note">¥216 · top tier, every product.</span>
+                    <span class="pro-plan-cta">Buy IYSVIP →</span>
+                </a>
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=iysvip&amp;plan=2y">
                     <span class="pro-plan-name">IYSVIP · 2 years</span>
                     <span class="pro-plan-price">$48</span>
                     <span class="pro-plan-note">¥346 · about $2 a month.</span>
-                    <span class="pro-plan-cta">Coming soon</span>
-                </div>
-                <div class="pro-plan is-disabled" aria-disabled="true">
+                    <span class="pro-plan-cta">Buy IYSVIP →</span>
+                </a>
+                <a class="pro-plan" href="IYS Pro Checkout.html?tier=iysvip&amp;plan=5y">
                     <span class="pro-plan-name">IYSVIP · 5 years</span>
                     <span class="pro-plan-price">$88</span>
                     <span class="pro-plan-note">¥634 · best value.</span>
-                    <span class="pro-plan-cta">Coming soon</span>
-                </div>
+                    <span class="pro-plan-cta">Buy IYSVIP →</span>
+                </a>
             </div>
 
             <div class="pro-features">
@@ -244,11 +254,6 @@
                     <span role="cell">IYS AI models</span>
                     <span role="cell">Qwen only</span>
                     <span role="cell">Every model</span>
-                </div>
-                <div class="compare-row" role="row">
-                    <span role="cell">Your own API keys</span>
-                    <span role="cell">—</span>
-                    <span role="cell">Connect and use them</span>
                 </div>
                 <div class="compare-row" role="row">
                     <span role="cell">Photo URL</span>

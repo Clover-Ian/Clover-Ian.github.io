@@ -39,18 +39,18 @@
     },
     svip: {
       title: 'Buy SVIP.',
-      lead: 'SVIP is an honorary membership label — not a limit on how many products your key covers.',
+      lead: 'SVIP is the step above VIP — the higher membership label. Product access is set on the key.',
       heading: 'One year',
-      sub: 'Tell us which products you need after paying. Product access is set on the key.',
+      sub: 'One year. Tell us which products you need after paying.',
       plans: [
         { id: 'svip-1y', days: '1 year', price: '12', note: 'Honorary SVIP membership' }
       ]
     },
     iysvip: {
       title: 'Buy IYSVIP.',
-      lead: 'IYSVIP is an honorary membership label, not a product limit.',
+      lead: 'IYSVIP is the top tier and covers every product.',
       heading: 'Pick a duration',
-      sub: 'Tell us which products you need after paying. Buying again queues it after the current key.',
+      sub: 'Buying again queues it after the current key.',
       plans: [
         { id: 'iysvip-1y', days: '1 year', price: '30', note: '¥216 · about $2.50 a month' },
         { id: 'iysvip-2y', days: '2 years', price: '48', note: '¥346 · about $2 a month' },
@@ -118,13 +118,6 @@
   function setTier(tierKey) {
     const tier = TIERS[tierKey];
     if (!tier) return;
-
-    const target = document.querySelector(`[data-tier="${tierKey}"]`);
-    if (target?.disabled) {
-      say('SVIP and IYSVIP are not open yet — VIP is available now.');
-      setTier('vip');
-      return;
-    }
 
     document.querySelectorAll('[data-tier]').forEach((item) => {
       const on = item.dataset.tier === tierKey;
