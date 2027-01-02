@@ -24,10 +24,10 @@
       ],
     },
     pro: {
-      title: 'Membership',
+      title: 'Pro',
       columns: [
         { heading: 'clover-ian.github.io', links: [
-          ['Membership — VIP, SVIP, IYSVIP', 'IYS Pro.html#website'],
+          ['Pro — VIP, SVIP, IYSVIP', 'IYS Pro.html#website'],
           ['Activate a key', 'IYS Account Profile.html?tab=license'],
         ] },
         { heading: 'Software', links: [
